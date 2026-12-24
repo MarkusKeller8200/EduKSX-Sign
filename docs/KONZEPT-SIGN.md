@@ -123,7 +123,7 @@ automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei 
 
 | Punkt | Umgesetzt | Fehlt | Issue | Status |
 | --- | --- | --- | --- | --- |
-| Signaturdienst (F-13, NF-01) | Anbindung an EduKSX-Connectors, geprüft gegen den nachgestellten Vertrag; Testdienst ohne Rechtswirkung mit Code per E-Mail | Vertrag und Zugang, Probelauf mit dem echten Dienst, Einheit der Feldpositionen, Code auf das Mobiltelefon (Sache des Anbieters) | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | In Arbeit |
+| Signaturdienst (F-13, NF-01) | Anbindung an DeepSign über EduKSX-Connectors (Vertrag 2.0), geprüft gegen dessen API mit nachgebautem DeepSign; Testdienst ohne Rechtswirkung mit Code per E-Mail | Zugang und Vertrag, Probelauf mit dem echten Dienst samt Lage der Felder ([Anleitung](SIGNATURDIENST.md)), Code auf das Mobiltelefon (Sache des Anbieters) | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | In Arbeit |
 | Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
 | Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | In Arbeit |
 | Dateien (NF-02) | verschlüsselt mit Prüfsumme; ClamAV anbindbar, in Produktion Pflicht | Objektspeicher in der Schweiz und ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
@@ -205,7 +205,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Vertrag und Kosten je Signatur, Organisationszertifikat für das Siegel ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10), [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11)) | OFFEN | Offen |
 | Welche Dokumente der Schule brauchen welche Signaturstufe? ([#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15)) | ZU PRÜFEN | Offen |
 | Komponenten für PDF-Anzeige (pdf.js), Word-Bearbeitung (eigener Code) und PDF/A-Umwandlung (LibreOffice, Ghostscript, qpdf), Lizenzen in `docs/third-party.json` | ZU PRÜFEN | Im Test |
-| Einheit der Feldpositionen beim Anbieter (Punkte oder Millimeter), offen in EduKSX-Architektur `spec/` ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10)) | ZU PRÜFEN | Offen |
+| Lage der Felder beim Anbieter: EduKSX-Connectors verlangt Punkte ab dem unteren Rand, so umgesetzt; am Testkonto zu bestätigen ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10)) | ZU PRÜFEN | Offen |
 | SG5 bis SG9 (SG8: [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13), SG9: [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14)) | EMPFOHLEN / OFFEN | Offen |
 
 ## 9. Quellen

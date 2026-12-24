@@ -12,7 +12,7 @@
 | Signaturprozess, Eingang, Ergebnis mit Protokoll | F-07 bis F-11, F-13, F-18 | unveröffentlicht | Im Test |
 | Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | unveröffentlicht | Im Test |
 | Prüfbericht | F-17 | unveröffentlicht | Im Test |
-| Anbindung an EduKSX-Connectors (Signatur) | NF-01, SG4 | unveröffentlicht | In Arbeit |
+| Anbindung an DeepSign über EduKSX-Connectors, Vertrag 2.0 ([Anleitung](SIGNATURDIENST.md)) | NF-01, SG4 | unveröffentlicht | Im Test |
 | Siegel, Abgleich (nur Test) | F-12, F-15 | unveröffentlicht | In Arbeit |
 | Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
 | Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |
@@ -30,4 +30,4 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. 
   Dienst, Abschluss, läuft in der Warteschlange), `Maintenance` (Zeitplan).
 - `app/Signature`, `app/Seals`, `app/Sync` Treiber `connectors`, `fake`, `off`; `fake` ist in Produktion gesperrt.
 - `app/Modules` Anfragen anderer Module und Rückmeldungen. API unter `/api/v1`, beschrieben in `openapi/sign-v1.json`.
-- Prüfen: `composer ci:check` (91 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
+- Prüfen: `composer ci:check` (98 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.

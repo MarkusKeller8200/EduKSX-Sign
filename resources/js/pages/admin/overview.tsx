@@ -14,7 +14,7 @@ import AppShell from '@/layouts/app-shell';
 const STATES: Record<string, [string, BadgeVariant]> = {
     off: ['nicht eingerichtet', 'outline'],
     fake: ['Testbetrieb, ohne Rechtswirkung', 'warning'],
-    connectors: ['verbunden über EduKSX-Connectors', 'success'],
+    connectors: ['eingerichtet über EduKSX-Connectors', 'success'],
     on: ['eingeschaltet', 'success'],
     ok: ['in Ordnung', 'success'],
     degraded: ['eingeschränkt', 'warning'],
