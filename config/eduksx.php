@@ -70,7 +70,12 @@ return [
             'sign:signature_processes.write' => 'Signaturprozesse starten und zurückziehen',
             'sign:seals.write' => 'Siegel der Organisation anbringen',
         ],
-        'scope_abilities' => [],
+        // Dienst-Token handeln nie als Person; vergeben darf sie, wer Zugänge verwaltet, Siegel nur mit eigenem Siegelrecht
+        'scope_abilities' => [
+            'sign:signature_processes.read' => ['service_accounts.manage'],
+            'sign:signature_processes.write' => ['service_accounts.manage'],
+            'sign:seals.write' => ['seals.write'],
+        ],
         'ability' => 'service_accounts.manage',
         'manage_all_ability' => 'service_accounts.manage',
         'legacy_prefixes' => [],

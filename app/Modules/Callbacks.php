@@ -84,7 +84,7 @@ final class Callbacks
         $hosts = array_map('strtolower', (array) config('sign.callbacks.hosts'));
 
         return is_array($parts) && isset($parts['host']) && ! isset($parts['user']) && in_array(strtolower($parts['host']), $hosts, true)
-            && (($parts['scheme'] ?? '') === 'https' || (($parts['scheme'] ?? '') === 'http' && ! app()->isProduction()));
+            && (($parts['scheme'] ?? '') === 'https' || (($parts['scheme'] ?? '') === 'http' && app()->environment('local')));
     }
 
     /** @return list<string> Schlüssel eines Moduls; während eines Wechsels mehrere */

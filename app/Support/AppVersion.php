@@ -29,8 +29,13 @@ final class AppVersion
             // AGPL-3.0 §13: Quellcode der laufenden Version
             'sourceUrl' => $repository.($known ? '/tree/'.$build : ''),
             'issuesUrl' => config('sign.footer.issues') ?: null,
-            'donateUrl' => config('sign.footer.donate'),
-            'pagesUrl' => config('sign.footer.pages'),
+            'links' => array_values(array_filter([
+                ['label' => 'Impressum', 'href' => '/impressum'],
+                ['label' => 'API', 'href' => '/api/docs'],
+                ['label' => 'KI-Hinweise', 'href' => '/ki-hinweise'],
+                ['label' => 'Projektseite', 'href' => (string) config('sign.footer.pages'), 'external' => true],
+                ['label' => 'Projekt unterstützen', 'href' => (string) config('sign.footer.donate'), 'external' => true],
+            ], fn (array $link): bool => $link['href'] !== '')),
         ];
     }
 }

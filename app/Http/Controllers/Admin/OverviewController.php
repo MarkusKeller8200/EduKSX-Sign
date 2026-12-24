@@ -24,7 +24,7 @@ final class OverviewController
                 ['name' => 'Signaturdienst', 'state' => Drivers::signature()], ['name' => 'Siegel der Organisation', 'state' => Drivers::seal()],
                 ['name' => 'Abgleich mit OneDrive', 'state' => Drivers::sync()], ['name' => 'Virenprüfung', 'state' => $scanner->active() ? 'on' : 'off'],
             ],
-            'health' => Health::check()->toArray(),
+            'health' => Health::report(),
             'numbers' => [
                 ['label' => 'Aktive Konten', 'value' => User::query()->whereNull('disabled_at')->count()], ['label' => 'Dokumente', 'value' => Document::query()->count()],
                 ['label' => 'Laufende Prozesse', 'value' => SignatureProcess::query()->where('status', 'running')->count()],

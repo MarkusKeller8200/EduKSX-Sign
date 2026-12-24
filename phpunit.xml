@@ -28,6 +28,7 @@
         <env name="SIGN_SIGNATURE_DRIVER" value="fake"/>
         <env name="SIGN_SEAL_DRIVER" value="fake"/>
         <env name="SIGN_SYNC_DRIVER" value="fake"/>
+        <env name="SIGN_SYNC_FAKE_PATH" value="/tmp/eduksx-sign-test-cloud"/>
         <env name="SIGN_CALLBACK_KEYS" value="time=test-schluessel-rueckmeldung-0123456789"/>
         <env name="SIGN_CALLBACK_HOSTS" value="time.eduksx.example"/>
         <env name="DEEPSIGN_WEBHOOK_SECRET" value="nur-fuer-tests-webhook-geheimnis"/>

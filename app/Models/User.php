@@ -26,6 +26,7 @@ use Illuminate\Notifications\Notifiable;
  * @property CarbonImmutable|null $password_changed_at
  * @property CarbonImmutable|null $disabled_at
  * @property int $lock_version
+ * @property CarbonImmutable $created_at
  */
 class User extends Authenticatable
 {

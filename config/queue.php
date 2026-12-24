@@ -117,7 +117,7 @@ return [
     | support for storing failed jobs in a simple file or in a database.
     |
     | Supported drivers: "database-uuids", "dynamodb", "file", "null"
-    | Nur mit "database-uuids" speichert die Registry Fehler ohne Werte aus Abfragen (#443, App\Support\FailedJobs).
+    | Nur mit "database-uuids" speichert das Modul Fehler ohne Werte aus Abfragen.
     |
     */
 

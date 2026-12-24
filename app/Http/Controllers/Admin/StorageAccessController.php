@@ -47,7 +47,7 @@ final class StorageAccessController
     {
         $user = PageController::user($request);
         $data = $request->validate(['owner_id' => ['required', 'uuid'], 'reason' => ['required', 'string', 'min:10', 'max:500']]);
-        $owner = User::query()->find($data['owner_id']);
+        $owner = User::query()->whereKey($data['owner_id'])->first();
         if ($owner === null || $owner->id === $user->id) {
             throw ValidationException::withMessages(['owner_id' => 'Bitte eine andere Person wählen.']);
         }

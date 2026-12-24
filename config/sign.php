@@ -3,8 +3,11 @@
 // Einstellungen des Moduls EduKSX-Sign. Schlüssel und Tokens stehen nur in der Umgebung, nie im Repository.
 
 return [
+    // Adressen vertrauter Reverse Proxys; Vorgabe: der eigene Rechner und private Netze (Docker)
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('SIGN_TRUSTED_PROXIES', '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'))))),
+
     // Organisation (Mandant) dieser Instanz; Plattform-ID
-    'organization_id' => env('EDUKSX_ORGANIZATION_ID', '01937a00-0000-7000-8000-000000000001'),
+    'organization_id' => env('EDUKSX_ORGANIZATION_ID') ?: '01937a00-0000-7000-8000-000000000001',
 
     // Name für Siegel und Absenderangaben
     'organization_name' => env('SIGN_ORGANIZATION_NAME', 'Schule Muster'),

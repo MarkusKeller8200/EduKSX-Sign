@@ -40,8 +40,18 @@ final class PdfInspector
             $pages,
             preg_match('/^Encrypted:\s+yes/m', $output) === 1,
             self::hasSignatures($path),
-            preg_match('/^PDF subtype:\s+PDF\/A-(\S+)/m', $output, $m) === 1 ? 'PDF/A-'.$m[1] : null,
+            $this->pdfaLevel($path, $work),
         );
+    }
+
+    /** PDF/A-Angabe aus den XMP-Metadaten («PDF/A-2b»): die Selbstauskunft der Datei, keine Prüfung. */
+    private function pdfaLevel(string $path, WorkFiles $work): ?string
+    {
+        $xmp = $this->tools->run('pdfinfo', ['-meta', $path], $work);
+        $value = fn (string $name): ?string => preg_match('/pdfaid:'.$name.'\s*(?:=\s*["\']|>)\s*([0-9A-Za-z]{1,2})/', $xmp, $m) === 1 ? strtolower($m[1]) : null;
+        $part = $value('part');
+
+        return $part === null ? null : 'PDF/A-'.$part.($value('conformance') ?? '');
     }
 
     /** Enthält das PDF Signaturen? Sucht blockweise, damit grosse Dateien wenig Speicher brauchen. */

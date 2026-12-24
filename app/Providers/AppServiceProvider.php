@@ -14,6 +14,7 @@ use App\Signature\SignatureService;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\StepUp;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
         }
         if (! defined('K_ALLOWED_PATHS')) {
             define('K_ALLOWED_PATHS', [resource_path('fonts/pdf'), sys_get_temp_dir()]);
+        }
+
+        // TCPDF lädt beim Start seine Hauptschrift; die eingebauten (helvetica) sind für PDF/A nicht erlaubt und fehlen
+        if (! defined('K_TCPDF_EXTERNAL_CONFIG')) {
+            define('K_TCPDF_EXTERNAL_CONFIG', true);
+            define('PDF_FONT_NAME_MAIN', 'dejavusans');
         }
 
         $this->app->singleton(VirusScanner::class, fn (): VirusScanner => match ((string) config('sign.virus_scan.driver')) {
@@ -48,6 +55,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Hinter einem Reverse Proxy: HTTPS und Client-IP aus den Kopfzeilen, aber nur von vertrauten Adressen
+        TrustProxies::at((array) config('sign.trusted_proxies'));
         Abilities::registerGates(fn (mixed $user): array => $user instanceof User ? $user->roleNames() : []);
 
         StepUp::verifyUsing(fn (mixed $user, string $code): bool => $user instanceof User && app(TwoFactor::class)->check($user, $code));

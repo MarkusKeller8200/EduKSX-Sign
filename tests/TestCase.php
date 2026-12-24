@@ -33,7 +33,7 @@ abstract class TestCase extends BaseTestCase
     /** Angemeldet mit bestätigtem zweitem Faktor und frisch bestätigter Identität. */
     protected function signedIn(User $user): static
     {
-        return $this->actingAs($user)->withSession(['second_factor' => true, 'eduksx.step_up_at' => now()->getTimestamp()]);
+        return $this->actingAs($user)->withSession(['auth.two_factor_confirmed_at' => now()->getTimestamp(), 'eduksx.step_up_at' => now()->getTimestamp(), 'eduksx.step_up_accounts' => []]);
     }
 
     /** Kleines PDF mit $placeholders Unterschriftsplatzhaltern. */

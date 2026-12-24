@@ -64,7 +64,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            // Lokale Konten der Verwaltung (Entscheid U6) bis Entra-OIDC; später Ident als weiterer Anbieter
+            // Lokale Konten der Verwaltung bis Entra-OIDC; später Ident als weiterer Anbieter
             'model' => env('AUTH_MODEL', User::class),
         ],
 

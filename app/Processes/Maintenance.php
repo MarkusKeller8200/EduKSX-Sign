@@ -80,7 +80,7 @@ final class Maintenance
         $limit = LocalTime::today()->subDays((int) config('sign.retention.expire_after_due_days'))->toDateString();
         foreach (SignatureProcess::query()->where('status', ProcessStatus::Running->value)->whereNotNull('due_on')->where('due_on', '<', $limit)->pluck('id') as $id) {
             DB::transaction(function () use ($id): void {
-                $process = SignatureProcess::query()->lockForUpdate()->find($id);
+                $process = SignatureProcess::query()->lockForUpdate()->whereKey($id)->first();
                 if ($process !== null && $process->isRunning() && $process->participants->filter->isPending()->isNotEmpty()) {
                     ProcessLog::add($process, 'expired', 'Verfallen: Die Frist ist seit '.config('sign.retention.expire_after_due_days').' Tagen vorbei.');
                     $this->processes->close($process, ProcessStatus::Expired);

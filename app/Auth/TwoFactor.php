@@ -47,7 +47,7 @@ final class TwoFactor
         if (! is_array($pending) || now()->getTimestamp() - (int) $pending[1] > self::PENDING_SECONDS) {
             return null;
         }
-        $user = User::query()->find($pending[0]);
+        $user = User::query()->whereKey($pending[0])->first();
 
         return $user !== null && $user->isActive() ? $user : null;
     }

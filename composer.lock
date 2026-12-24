@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3b5269336d4f5a911d8e5750dd0645f9",
+    "content-hash": "3e96d78c3966e164c8ffc3e7c5698092",
     "packages": [
         {
             "name": "brick/math",
@@ -7646,7 +7646,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-12T10:57:32+00:00"
+            "time": "2026-12-12T10:57:32+00:00",
+            "published-time": "2026-12-12T10:58:27+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-color",

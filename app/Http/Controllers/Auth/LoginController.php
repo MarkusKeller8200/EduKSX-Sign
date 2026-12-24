@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Auth\TwoFactor;
 use App\Models\User;
 use Closure;
+use Com\Tecnick\Barcode\Barcode;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\LoginThrottle;
 use EduKSX\Core\Auth\PasskeyFailed;
@@ -86,7 +87,10 @@ final class LoginController
         }
         $secret = $user->two_factor_secret ?? $this->twoFactor->start($user);
 
-        return Inertia::render('auth/setup', ['account' => $user->email, 'secret' => trim(chunk_split($secret, 4, ' ')), 'uri' => Totp::uri($secret, $user->email)]);
+        $uri = Totp::uri($secret, $user->email);
+        $qr = (new Barcode)->getBarcodeObj('QRCODE,M', $uri, 192, 192, 'black')->getSvgCode();
+
+        return Inertia::render('auth/setup', ['account' => $user->email, 'secret' => trim(chunk_split($secret, 4, ' ')), 'uri' => $uri, 'qr' => 'data:image/svg+xml;base64,'.base64_encode($qr)]);
     }
 
     public function confirm(Request $request): RedirectResponse
