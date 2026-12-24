@@ -34,7 +34,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
     && rm -rf node_modules tests
 
 # ---------- Laufzeit ----------
-FROM php:8.5-apache@sha256:482f5e761acf3dae9115046094165205ec33f6492de9d0f1fc714a634f2b2d5e AS app
+FROM php:8.6-apache@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac AS app
 
 # Schriften: DejaVu, Liberation (Masse wie Arial und Times), Carlito und Caladea (Masse wie Calibri und Cambria), damit
 # Word-Dokumente beim Umwandeln gleich umbrechen.
