@@ -111,7 +111,7 @@ return [
         'repository' => 'https://github.com/MarkusKeller8200/EduKSX-Sign',
         'issues' => env('SIGN_ISSUES_URL', 'https://github.com/MarkusKeller8200/EduKSX-Sign/issues/new/choose'),
         'build' => env('SIGN_BUILD', ''),
-        'donate' => 'https://ko-fi.com/markussxch',
-        'pages' => 'https://markuskeller8200.github.io/EduKSX-Sign/',
+        'donate' => env('SIGN_DONATE_URL', 'https://ko-fi.com/markussxch'),
+        'pages' => env('SIGN_PAGES_URL', 'https://markuskeller8200.github.io/EduKSX-Sign/'),
     ],
 ];

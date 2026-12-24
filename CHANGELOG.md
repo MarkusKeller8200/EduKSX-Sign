@@ -16,3 +16,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Für andere Module:** Prozess in einem Aufruf starten, Siegel, Prüfung und signierte Rückmeldung (`openapi/sign-v1.json`).
 - **Administration:** Konten, Zugänge für Module, Einsicht in eine fremde Ablage nur mit Begründung und Protokoll.
 - **Betrieb:** Docker-Image und `scripts/deploy-lokal.sh` für Checkout, Merge und Start im eigenen Docker.
+- **Sitemap und Pflichtseiten:** Sitemap aus den Menüdaten nach Rechten, «Das ist neu» in Einfacher Sprache, Hilfe nach Rolle mit Bildern, Hinweise zu KI.
+- **Angaben der Schule:** Name, Anschrift und Kontakte pflegt die Administration; sie stehen im Impressum und unter «Datenschutz».
+- **Startpasswörter:** `scripts/deploy-lokal.sh` schreibt sie in eine Datei auf dem eigenen Computer, `--neue-passwoerter` setzt die Testkonten zurück.

@@ -9,20 +9,32 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 **Stand Code und CI**
 
-- Das ganze Modul liegt im Branch `claude/project-thread-6rfkw1`; Merge nur durch bzw. nach Freigabe von Projektverantwortliche:r.
+- Das Modul liegt auf `main` (PR 3 vom 24.12.2026). Nachträge aus der Fünf-Punkte-Prüfung kommen als eigener PR.
+- Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
 - Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
-- Prüfen: `composer ci:check` (85 Tests, parallel rund 7 Sekunden).
+- Prüfen: `composer ci:check` (89 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 
-| Punkt | Wer | Status |
-| --- | --- | --- |
-| Modul lokal testen (`scripts/deploy-lokal.sh`) und abnehmen | Projektverantwortliche:r | Offen |
-| Einstellungen auf GitHub anwenden (Regeln für `main`, Beschreibung, Umgebungen, Dependabot): Workflow «Einstellungen anwenden» oder `apply.py --nur-github` | Projektverantwortliche:r | Offen |
-| DSFA bzw. Vorabkontrolle (#2) | Projektverantwortliche:r | Offen |
-| Profile für Siegel und OneDrive in EduKSX-Connectors | EduKSX-Connectors | Offen |
-| Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | Offen |
-| SG8, SG9, Austritt und Fristen entscheiden | Projektverantwortliche:r | Offen |
+| Punkt | Wer | Issue | Status |
+| --- | --- | --- | --- |
+| Modul lokal testen (`scripts/deploy-lokal.cmd`) und abnehmen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#9](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/9) | Offen |
+| DSFA bzw. Vorabkontrolle, Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
+| Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
+| Konformität: nach dem Merge «Konformität prüfen» nochmals laufen lassen | Agent | [#5](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/5) | In Arbeit |
+| Signaturdienst: Vertrag und Probelauf | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
+| Siegel: Profil und Zertifikat | EduKSX-Connectors, Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | Offen |
+| Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | Offen |
+| Entscheid SG8, Bild der Unterschrift | Projektverantwortliche:r | [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13) | Offen |
+| Entscheid SG9, externe Personen | Projektverantwortliche:r | [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14) | Offen |
+| Signaturstufen für die Dokumente der Schule | Projektverantwortliche:r | [#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15) | Offen |
+| Austritt und Fristen | Projektverantwortliche:r | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Offen |
+| Anmeldung über OIDC, Notfallkonten | Agent nach Freigabe | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | Offen |
+| Test mit EduKSX-Time und Staffing | Agent nach Freigabe | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | Offen |
+| Grosse Dateien messen | Agent nach Freigabe | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Offen |
+| Rechteübersicht im Konto, fertige Version von `@eduksx/ui` | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | Offen |
+| Betrieb: Speicher, Virenprüfung, Mandantentrennung | Projektverantwortliche:r | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | Offen |
+| Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | – | Offen |
 
 **Hinweise für die Arbeit**
 
@@ -32,6 +44,12 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
   gesendet: Es ist offen, ob Einladungen hinausgingen. Vor einem neuen Versuch beim Anbieter nachsehen.
 - Umlaute in Dateinamen und Word-Umwandlung brauchen die Schriften aus dem Image; in der Entwicklung `php artisan sign:werkzeuge`.
 
+- Neue Seiten in `resources/js/lib/nav.tsx` (Menü) oder `sitemap-pages.ts` (ohne Menüpunkt) eintragen, sonst scheitert `SitemapTest`.
+- Bei jeder Version «Das ist neu» in `resources/js/pages/info/versionen.tsx` ergänzen. Ändert sich eine Seite sichtbar, die Bilder der
+  Hilfe (`public/images/hilfe`) mit erfundenen Daten neu aufnehmen.
+- `scripts/deploy-lokal.sh` schreibt die Startpasswörter der Testkonten nach `eduksx-signr-startpasswoerter.txt` im Benutzerordner. Der
+  Inhalt gehört nie in Chat, Issue oder Repository.
+
 **Arbeitsregeln** (siehe AGENTS.md): Jedes Thema als Issue mit `triage`, Releases, Tags und `VERSION` nur nach Freigabe, Löschen nur nach Rückfrage.
 
 ## Sitzungen
@@ -40,6 +58,11 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 - Blueprint angewendet, Modul nach KONZEPT-SIGN umgesetzt, geprüft und dokumentiert.
 - Vorlage: EduKSX-Planner enthält nur Konzepte und keinen Code. Als Vorlage diente der klickbare Prototyp «signatur» in EduKSX-Prototyp.
+
+### Sitzung 2026-12-24 (2) – Fünf-Punkte-Prüfung
+
+- Oberfläche mit EduKSX-UI und KONZEPT-MODULVORLAGE verglichen, Lücken geschlossen. Datei mit Startpasswörtern, Issues und Meilensteine
+  ergänzt. Fehler «database is locked» bei gleichzeitigen Anmeldungen mit SQLite behoben.
 
 ## Entscheide
 

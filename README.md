@@ -15,11 +15,13 @@ Voraussetzung: Git und Docker (Windows: Git for Windows und Docker Desktop).
 - **macOS, Linux, Git Bash:** `bash scripts/deploy-lokal.sh`
 
 Das Skript holt den Stand von GitHub in eine eigene Kopie, führt den Arbeits-Branch lokal mit `main` zusammen, baut das Image und
-startet den Container `eduksx-signr` auf <http://localhost:8085>. Beim ersten Mal zeigt es drei Testkonten mit Startpasswort. Ein
-zweiter Aufruf ersetzt den Container; die Daten bleiben. Startet der neue Stand nicht, läuft der vorherige weiter.
+startet den Container `eduksx-signr` auf <http://localhost:8085>. Beim ersten Mal legt es drei
+Testkonten an und schreibt ihre Startpasswörter in die Datei `eduksx-signr-startpasswoerter.txt` im eigenen Benutzerordner (Windows:
+`C:\Users\<Name>\`). Sie liegt nur dort; nach der ersten Anmeldung löschen. Ein zweiter Aufruf ersetzt den Container; die Daten bleiben. Startet der neue Stand nicht, läuft der vorherige weiter.
 
 | Aufruf | Wirkung |
 | --- | --- |
+| `--neue-passwoerter` | nur die Testkonten zurücksetzen und die Datei neu schreiben |
 | `--codes` | Bestätigungscodes der letzten 15 Minuten zeigen (Mails gehen ins Protokoll) |
 | `--nur-main` | nur `main` |
 | `--branch <name>` | anderer Branch |

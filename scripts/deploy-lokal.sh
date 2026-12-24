@@ -6,6 +6,7 @@
 #   bash deploy-lokal.sh --branch <name>        anderer Branch
 #   bash deploy-lokal.sh --nur-main             nur den Stand von main
 #   bash deploy-lokal.sh --pr-mergen            danach den Pull Request auf GitHub mergen (fragt nach, braucht «gh»)
+#   bash deploy-lokal.sh --neue-passwoerter     nur die Testkonten zurücksetzen und die Datei mit den Startpasswörtern neu schreiben
 #   bash deploy-lokal.sh --codes                Bestätigungscodes der letzten 15 Minuten zeigen (Mails gehen ins Protokoll)
 #
 # Gearbeitet wird in einer eigenen Kopie des Repositorys; der eigene Arbeitsordner bleibt unberührt. Der Merge entsteht
@@ -17,6 +18,8 @@ CONTAINER="${SIGN_CONTAINER:-eduksx-signr}"     # Name von Container, Image und 
 PORT="${SIGN_PORT:-8085}"                       # http://localhost:<PORT>, nur auf diesem Rechner erreichbar
 BRANCH="claude/project-thread-6rfkw1"           # wird in main gemergt; fehlt er auf GitHub, gilt main allein
 KOPIE="${SIGN_KOPIE:-$HOME/eduksx-sign-deploy}" # eigene Kopie des Repositorys
+# Startpasswörter der erfundenen Testkonten: nur auf diesem Rechner, ausserhalb der Kopie, nie auf GitHub
+PASSWORTDATEI="${SIGN_PASSWORTDATEI:-$HOME/$CONTAINER-startpasswoerter.txt}"
 # -----------------------
 REPO="${SIGN_REPO:-https://github.com/MarkusKeller8200/EduKSX-Sign.git}"
 GITHUB="MarkusKeller8200/EduKSX-Sign"
@@ -24,6 +27,8 @@ KENNZEICHEN="ch.eduksx.deploy=sign-lokal"
 
 schritt() { printf '\n==> %s\n' "$*"; }
 abbruch() { printf '\nAbbruch: %s\n' "$*" >&2; exit 1; }
+# «besitzer/name» einer Adresse: Git kann HTTPS nach eigener Einstellung (insteadOf) auf SSH umschreiben
+kennung() { printf '%s\n' "$1" | sed -E 's#/+$##; s#\.git$##; s#:#/#g' | awk -F/ '{ print tolower($(NF - 1) "/" $NF) }'; }
 vorhanden() { docker container inspect "$1" > /dev/null 2>&1; }
 # Git Bash schreibt Pfade wie «/var/www» sonst in Windows-Pfade um; nur bei Docker abschalten, Git braucht das
 docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
@@ -45,7 +50,7 @@ auschecken_und_mergen() {
         git clone --quiet --config core.autocrlf=false "$REPO" "$KOPIE"
     fi
     cd "$KOPIE"
-    [ "$(git remote get-url origin)" = "$REPO" ] || abbruch "$KOPIE gehört zu einem anderen Repository."
+    [ "$(kennung "$(git remote get-url origin)")" = "$(kennung "$REPO")" ] || abbruch "$KOPIE gehört zu einem anderen Repository."
     [ -z "$(git status --porcelain)" ] || abbruch "In $KOPIE gibt es eigene Änderungen. Bitte zuerst sichern («git status»)."
     git fetch --quiet --prune origin
     git checkout --quiet -B deploy-lokal origin/main
@@ -128,12 +133,45 @@ ausrollen() {
     abbruch "Der Container startet nicht. Meldungen stehen oben. Ist Port $PORT belegt, einen anderen wählen: SIGN_PORT=8086."
 }
 
-testkonten() {
+# Pfad so, wie der Explorer ihn kennt (C:\Users\…); ausserhalb von Windows unverändert
+anzeigepfad() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
+
+passwortdatei() { # $1 = Ausgabe von sign:testdaten
+    if ! printf '%s\n' "$1" | grep '@' | grep -qv 'besteht schon'; then
+        if [ -f "$PASSWORTDATEI" ]; then
+            echo "Die Testkonten bestehen schon. Startpasswörter: $(anzeigepfad "$PASSWORTDATEI")"
+        else
+            echo "Die Testkonten bestehen schon, die Datei mit den Startpasswörtern fehlt. Neu schreiben: deploy-lokal --neue-passwoerter"
+        fi
+        return 0
+    fi
+    # Zuerst leeren und nur für die eigene Person lesbar machen, dann schreiben
+    (umask 077 && rm -f "$PASSWORTDATEI" && {
+        echo "EduKSX-Sign, Testkonten auf diesem Computer (erfundene Personen)"
+        echo "Adresse: http://localhost:$PORT"
+        echo "Erstellt: $(date '+%d.%m.%Y %H:%M')"
+        echo
+        printf '%s\n' "$1"
+        echo
+        echo "Jedes Startpasswort gilt bis zur ersten Anmeldung. Danach wählen Sie ein eigenes und richten den zweiten Faktor ein."
+        echo "Diese Datei nicht weitergeben und nach der ersten Anmeldung löschen."
+        echo "Neue Startpasswörter: deploy-lokal --neue-passwoerter"
+    } > "$PASSWORTDATEI") || abbruch "$PASSWORTDATEI lässt sich nicht schreiben. Danach: deploy-lokal --neue-passwoerter"
+    echo "Startpasswörter geschrieben: $(anzeigepfad "$PASSWORTDATEI")"
+}
+
+testkonten() { # $1 = leer oder --neue-passwoerter
+    local ausgabe
+    schritt "Testkonten"
+    ausgabe="$(docker exec --user www-data "$CONTAINER" php artisan sign:testdaten --no-ansi ${1:+"$1"} 2>&1 | tr -d '\r' | grep -v '^{')" \
+        || { printf '%s\n' "$ausgabe" >&2; abbruch "Die Testkonten liessen sich nicht anlegen. Der Container läuft."; }
+    passwortdatei "$ausgabe"
+}
+
+werkzeuge() {
     schritt "Umwandlung in PDF/A prüfen"
     docker exec --user www-data "$CONTAINER" php artisan sign:werkzeuge --no-ansi \
         || echo "Achtung: Der Container läuft, aber die Umwandlung geht nicht. Protokoll: docker logs $CONTAINER"
-    schritt "Testkonten (Startpasswörter erscheinen nur beim ersten Mal)"
-    docker exec --user www-data "$CONTAINER" php artisan sign:testdaten --no-ansi 2>&1 | grep -v '^{'
 }
 
 pr_mergen() {
@@ -153,23 +191,31 @@ pr_mergen() {
 }
 
 main() {
-    local stand commit mergen=""
+    local stand commit mergen="" neu=""
     while [ $# -gt 0 ]; do
         case "$1" in
             --branch) BRANCH="${2:?--branch braucht einen Namen}"; shift 2 ;;
             --nur-main) BRANCH=""; shift ;;
             --pr-mergen) mergen=ja; shift ;;
             --codes) docker logs --since 15m "$CONTAINER" 2>&1 | grep -oE 'Code: [0-9]{6}' || echo "Kein Code in den letzten 15 Minuten."; return 0 ;;
-            *) abbruch "Unbekannte Angabe: $1 (erlaubt: --branch <name>, --nur-main, --pr-mergen, --codes)" ;;
+            --neue-passwoerter) neu=ja; shift ;;
+            *) abbruch "Unbekannte Angabe: $1 (erlaubt: --branch <name>, --nur-main, --pr-mergen, --neue-passwoerter, --codes)" ;;
         esac
     done
     voraussetzungen
+    if [ -n "$neu" ]; then
+        vorhanden "$CONTAINER" || abbruch "Der Container «$CONTAINER» läuft nicht. Bitte zuerst ohne diese Angabe ausrollen."
+        testkonten --neue-passwoerter
+        return 0
+    fi
     auschecken_und_mergen
     bauen
     ausrollen
+    werkzeuge
     testkonten
     schritt "Fertig: $stand ($commit) läuft als «$CONTAINER»"
     echo "Adresse:            http://localhost:$PORT"
+    if [ -f "$PASSWORTDATEI" ]; then echo "Startpasswörter:    $(anzeigepfad "$PASSWORTDATEI")"; fi
     echo "Bestätigungscodes:  deploy-lokal --codes"
     echo "Anhalten, starten:  docker stop $CONTAINER, docker start $CONTAINER"
     if [ -n "$mergen" ]; then pr_mergen; fi

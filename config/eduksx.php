@@ -12,6 +12,7 @@ return [
         'name' => 'EduKSX-Sign',
         'operation_mode' => 'isolated',
         'api_versions' => ['v1'],
+        // Stand, den eduksx/core umsetzt; 1.6 und 1.4 sind in EduKSX-Architektur noch im Test
         'standards' => ['db' => '1.5', 'api' => '1.1.1'],
         'scopes_offered' => ['sign:signature_processes.read', 'sign:signature_processes.write', 'sign:seals.write'],
         'scopes_required' => [],
@@ -29,7 +30,7 @@ return [
         'ui' => null,
     ],
 
-    // Rechte und Rollen (docs/KONZEPT-ROLLEN.md); Übersicht: php artisan eduksx:rollen-rechte
+    // Rechte und Rollen (EduKSX-Architektur docs/KONZEPT-ROLLEN.md); Übersicht: php artisan eduksx:rollen-rechte
     'access' => [
         'abilities' => [
             'documents.read' => ['scope_action' => 'read', 'label' => 'Eigene Ablage ansehen'],
@@ -42,6 +43,7 @@ return [
             'seals.write' => ['scope_action' => 'write', 'label' => 'Siegel der Organisation anbringen'],
             'administration.access' => ['scope_action' => 'admin', 'label' => 'Administration öffnen', 'class' => 'privileged'],
             'users.manage' => ['scope_action' => 'admin', 'label' => 'Konten verwalten', 'class' => 'privileged'],
+            'settings.manage' => ['scope_action' => 'admin', 'label' => 'Angaben der Schule pflegen', 'class' => 'privileged'],
             'service_accounts.manage' => ['scope_action' => 'admin', 'label' => 'Zugänge für andere Module verwalten', 'class' => 'privileged'],
             'storage.inspect' => ['scope_action' => 'admin', 'label' => 'Fremde Ablage mit Begründung befristet ansehen', 'class' => 'privileged', 'sensitive' => true],
         ],
@@ -50,7 +52,18 @@ return [
             'editor' => ['reader', 'documents.write', 'processes.write', 'requests.write', 'sync.write', 'seals.verify'],
             'staff' => ['editor'],
             'seal_officer' => ['staff', 'seals.write'],
-            'admin' => ['seal_officer', 'administration.access', 'users.manage', 'service_accounts.manage', 'storage.inspect'],
+            'admin' => ['seal_officer', 'administration.access', 'users.manage', 'settings.manage', 'service_accounts.manage', 'storage.inspect'],
+        ],
+    ],
+
+    // Angaben zur Betreiberin für Impressum und Datenschutz (KONZEPT-MODULVORLAGE W8); gepflegt in der Administration
+    'settings' => [
+        'table' => 'settings',
+        'definitions' => [
+            'operator.name' => ['type' => 'text', 'label' => 'Name der Schule', 'max' => 120, 'group' => 'operator'],
+            'operator.address' => ['type' => 'text', 'label' => 'Anschrift', 'max' => 200, 'group' => 'operator', 'hint' => 'Strasse und Nummer, Postleitzahl und Ort'],
+            'operator.contact' => ['type' => 'text', 'label' => 'Kontakt', 'max' => 200, 'group' => 'operator', 'hint' => 'E-Mail-Adresse oder Telefon einer Stelle, nicht einer Person'],
+            'operator.privacy_contact' => ['type' => 'text', 'label' => 'Kontakt für den Datenschutz', 'max' => 200, 'group' => 'operator', 'hint' => 'E-Mail-Adresse oder Telefon einer Stelle, nicht einer Person'],
         ],
     ],
 
@@ -167,7 +180,8 @@ return [
     'rate_limit' => ['api' => (int) env('EDUKSX_RATE_LIMIT_API', 120)],
 
     // Persönliche Ablage: Suchmaschinen bleiben ganz draussen
-    'search_index' => ['enabled' => false, 'public_paths' => [], 'asset_paths' => ['/build/'], 'setting' => null],
+    // Interne Anwendung: robots.txt sperrt alles, jede Antwort trägt «noindex» (AppServiceProvider: SearchIndex::when)
+    'search_index' => ['enabled' => true, 'public_paths' => [], 'asset_paths' => ['/build/'], 'setting' => null],
 
     'security_headers' => ['frame_src' => ["'self'"], 'hsts' => 'max-age=31536000; includeSubDomains'],
 

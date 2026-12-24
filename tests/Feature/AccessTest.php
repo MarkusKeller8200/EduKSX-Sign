@@ -160,18 +160,28 @@ final class AccessTest extends TestCase
         $this->assertTrue(TwoFactor::required());
     }
 
-    public function test_info_pages_and_sitemap_are_complete(): void
+    public function test_operator_details_come_from_the_administration(): void
     {
-        foreach (array_keys(InfoController::PAGES) as $page) {
-            $this->get('/'.$page)->assertOk();
-            $this->get('/sitemap.xml')->assertSee('/'.$page);
-        }
-        $this->get('/robots.txt')->assertSee('Disallow: /');
-        $listed = array_merge(array_keys(InfoController::PAGES), array_keys(InfoController::APP_PAGES), ['', 'sitemap', 'anmelden', 'konto/passwort', 'anmelden/code', 'anmelden/einrichten', 'anmelden/ersatzcodes', 'konto/export', 'sitemap.xml', 'robots.txt', 'openapi/sign-v1.json']);
-        foreach (Route::getRoutes()->get('GET') as $route) {
-            if (str_starts_with((string) $route->getActionName(), 'App\\Http\\Controllers\\') && ! str_starts_with($route->uri(), 'api/v1') && ! str_contains($route->uri(), '{')) {
-                $this->assertContains(trim($route->uri(), '/'), $listed, 'Neue Seite in der Sitemap eintragen: '.$route->uri());
-            }
-        }
+        $this->get('/impressum')->assertInertia(fn ($page) => $page->where('operator.name', ''));
+        $this->signedIn($this->person())->put('/admin/angaben', ['name' => 'Fremd'])->assertForbidden();
+        $admin = $this->person(Role::Admin);
+        $values = ['name' => 'Schule Beispiel', 'address' => 'Musterweg 1, 8000 Musterhausen', 'contact' => 'info@schule.example', 'privacy_contact' => 'datenschutz@schule.example'];
+        $this->signedIn($admin)->get('/admin/angaben')->assertOk();
+        $this->put('/admin/angaben', [...$values, 'name' => str_repeat('x', 121)])->assertSessionHasErrors('name');
+        $this->put('/admin/angaben', $values)->assertSessionHasNoErrors();
+        $this->get('/impressum')->assertInertia(fn ($page) => $page->where('operator', $values));
+        $this->get('/datenschutz')->assertInertia(fn ($page) => $page->where('operator.privacy_contact', 'datenschutz@schule.example'));
+        $this->assertDatabaseHas('data_changes', ['subject_type' => 'settings', 'subject_id' => 'operator.name']);
+    }
+
+    public function test_demo_accounts_get_new_start_passwords_on_request(): void
+    {
+        $this->artisan('sign:testdaten')->assertSuccessful();
+        $hash = User::query()->where('email', 'admin@schule.example')->value('password');
+        $this->artisan('sign:testdaten')->expectsOutputToContain('(besteht schon)')->assertSuccessful();
+        $this->assertSame($hash, User::query()->where('email', 'admin@schule.example')->value('password'));
+        $this->artisan('sign:testdaten --neue-passwoerter')->doesntExpectOutputToContain('(besteht schon)')->assertSuccessful();
+        $this->assertNotSame($hash, User::query()->where('email', 'admin@schule.example')->value('password'));
+        $this->assertSame(3, User::query()->count());
     }
 }

@@ -13,6 +13,7 @@ use App\Signature\ConnectorsSignatureService;
 use App\Signature\SignatureService;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\StepUp;
+use EduKSX\Core\Http\SearchIndex;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -58,6 +59,9 @@ class AppServiceProvider extends ServiceProvider
         // Hinter einem Reverse Proxy: HTTPS und Client-IP aus den Kopfzeilen, aber nur von vertrauten Adressen
         TrustProxies::at((array) config('sign.trusted_proxies'));
         Abilities::registerGates(fn (mixed $user): array => $user instanceof User ? $user->roleNames() : []);
+
+        // Persönliche Dokumente: nie in Suchmaschinen, auch nicht in der Produktion
+        SearchIndex::when(fn (): bool => false);
 
         StepUp::verifyUsing(fn (mixed $user, string $code): bool => $user instanceof User && app(TwoFactor::class)->check($user, $code));
         StepUp::ownFactorUsing(fn (mixed $user): bool => $user instanceof User && $user->hasTotp());

@@ -1,39 +1,41 @@
-import { Link } from '@inertiajs/react';
-import Prose from '@/components/prose';
+import { Link, usePage } from '@inertiajs/react';
+import { buildSitemap, Sitemap } from '@eduksx/ui';
 import PlainLayout from '@/layouts/plain-layout';
+import { navigation } from '@/lib/nav';
+import {
+    ACCOUNT_PAGES,
+    PAGES_WITHOUT_MENU,
+    PUBLIC_PAGES,
+    section,
+    SIGN_IN_PAGES,
+} from '@/lib/sitemap-pages';
+import type { SharedProps } from '@/types/shared';
 
-type Entry = { href: string; title: string };
-
-function List({ title, entries }: { title: string; entries: Entry[] }) {
-    return (
-        <section>
-            <h2>{title}</h2>
-            <ul>
-                {entries.map((e) => (
-                    <li key={e.href}>
-                        <Link href={e.href}>{e.title}</Link>
-                    </li>
-                ))}
-            </ul>
-        </section>
+/** Alle Seiten, die diese Person öffnen darf: aus dem Menü und der Liste der Seiten ohne Menüpunkt. */
+export default function SitemapPage() {
+    const { auth } = usePage<SharedProps>().props;
+    const pages = Object.fromEntries(
+        Object.entries(PAGES_WITHOUT_MENU).map(([menu, list]) => [
+            menu,
+            list.map(({ ability, ...page }) => ({
+                ...page,
+                hidden: ability !== undefined && !auth?.can[ability],
+            })),
+        ]),
     );
-}
+    const sections = [
+        ...(auth
+            ? [
+                  ...buildSitemap(navigation(auth, 0), pages),
+                  section('konto', 'Mein Konto', ACCOUNT_PAGES),
+              ]
+            : [section('anmelden', 'Anmeldung', SIGN_IN_PAGES)]),
+        section('oeffentlich', 'Öffentliche Seiten', PUBLIC_PAGES),
+    ];
 
-export default function Sitemap({
-    public: open,
-    app,
-}: {
-    public: Entry[];
-    app: Entry[];
-}) {
     return (
         <PlainLayout title="Sitemap">
-            <Prose>
-                {app.length > 0 ? (
-                    <List title="Ihre Seiten" entries={app} />
-                ) : null}
-                <List title="Öffentliche Seiten" entries={open} />
-            </Prose>
+            <Sitemap sections={sections} linkComponent={Link} />
         </PlainLayout>
     );
 }

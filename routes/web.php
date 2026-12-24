@@ -9,12 +9,15 @@ use Illuminate\Support\Facades\Route;
 
 // Öffentliche Seiten ohne Personendaten
 Route::get('/', [InfoController::class, 'start']);
-foreach (array_keys(InfoController::PAGES) as $page) {
-    Route::get('/'.$page, [InfoController::class, 'show'])->defaults('page', $page);
-}
+Route::get('/hilfe', [InfoController::class, 'show'])->defaults('page', 'hilfe');
+Route::get('/datenschutz', [InfoController::class, 'show'])->defaults('page', 'datenschutz');
+Route::get('/rechtliches', [InfoController::class, 'show'])->defaults('page', 'rechtliches');
+Route::get('/impressum', [InfoController::class, 'show'])->defaults('page', 'impressum');
+Route::get('/versionen', [InfoController::class, 'show'])->defaults('page', 'versionen');
+Route::get('/ki-hinweise', [InfoController::class, 'show'])->defaults('page', 'ki-hinweise');
+Route::get('/entwickler', [InfoController::class, 'show'])->defaults('page', 'entwickler');
+Route::get('/api/docs', [InfoController::class, 'show'])->defaults('page', 'api/docs');
 Route::get('/sitemap', [InfoController::class, 'sitemap']);
-Route::get('/sitemap.xml', [InfoController::class, 'sitemapXml']);
-Route::get('/robots.txt', [InfoController::class, 'robots']);
 Route::get('/openapi/sign-v1.json', [InfoController::class, 'openapi']);
 
 Route::middleware('guest')->group(function (): void {
@@ -67,6 +70,10 @@ Route::middleware(['auth', 'second-factor'])->group(function (): void {
                 Route::post('/konten/{id}/zuruecksetzen', [Admin\UserController::class, 'reset']);
                 Route::delete('/konten/{id}', [Admin\UserController::class, 'destroy']);
             });
+        });
+        Route::middleware('can:settings.manage')->group(function (): void {
+            Route::get('/angaben', [Admin\OperatorController::class, 'edit']);
+            Route::put('/angaben', [Admin\OperatorController::class, 'update'])->middleware('eduksx.step-up');
         });
         Route::middleware('can:service_accounts.manage')->group(function (): void {
             Route::get('/module', [Admin\ServiceAccountController::class, 'index']);
