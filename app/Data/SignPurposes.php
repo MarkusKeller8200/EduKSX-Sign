@@ -16,18 +16,18 @@ final class SignPurposes
         Purposes::define([
             'accounts' => [
                 'purpose' => 'Anmeldung und Zuordnung von Unterschriften zu Personen', 'basis' => 'Personalrecht, IDG § 8 (ZU PRÜFEN)', 'scope' => 'organization',
-                'subjects' => $staff, 'recipients' => 'Administration der Schule', 'retention' => 'bis zur Löschung nach dem Austritt',
+                'subjects' => $staff, 'recipients' => 'Administration der Schule', 'retention' => 'bis 90 Tage nach der Sperrung des Kontos',
                 'tables' => ['users', 'auth_passkeys', 'storage_access_grants'], 'operations' => [],
             ],
             'personal_storage' => [
                 'purpose' => 'Persönliche Arbeitsablage für Formulare und Verträge', 'basis' => 'Erfüllung der Aufgaben im Arbeitsverhältnis, IDG § 8 (ZU PRÜFEN)', 'scope' => 'personal',
-                'subjects' => $staff.' und in Dokumenten genannte Personen', 'recipients' => 'nur die besitzende Person', 'retention' => 'bis zur Löschung durch die Person, spätestens nach dem Austritt',
-                'tables' => ['folders', 'documents', 'document_versions', 'document_annotations', 'signing_preferences'],
+                'subjects' => $staff.' und in Dokumenten genannte Personen', 'recipients' => 'nur die besitzende Person', 'retention' => 'bis zur Löschung durch die Person, spätestens 90 Tage nach der Sperrung des Kontos',
+                'tables' => ['folders', 'documents', 'document_versions', 'document_annotations', 'signing_preferences', 'saved_signatures'],
                 'operations' => ['listFolders', 'listDocuments', 'uploadDocument'],
             ],
             'signing' => [
                 'purpose' => 'Unterschriften einholen, Siegel anbringen und nachweisen', 'basis' => 'Personalrecht bzw. Fachrecht des anfragenden Moduls, ZertES (ZU PRÜFEN)', 'scope' => 'organization',
-                'subjects' => 'Unterzeichnende und Genehmigende', 'recipients' => 'Beteiligte des Prozesses, anfragendes Modul, Signaturdienst über EduKSX-Connectors', 'retention' => 'Dateien von Modulen 90 Tage nach Abschluss; Nachweis bis zur Löschung des Prozesses',
+                'subjects' => 'Unterzeichnende und Genehmigende', 'recipients' => 'Beteiligte des Prozesses, anfragendes Modul, Signaturdienst über EduKSX-Connectors', 'retention' => 'Dateien von Modulen 90 Tage nach Abschluss; Nachweis 10 Jahre nach Abschluss',
                 'tables' => ['signature_processes', 'signature_process_participants', 'signature_process_fields', 'signature_process_events', 'signatures', 'seals', 'signature_requests', 'signature_callbacks'],
                 'operations' => ['listSignatureProcesses', 'createModuleSignatureRequest', 'listSignatureRequests', 'createSeal'],
             ],

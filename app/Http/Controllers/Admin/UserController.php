@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Accounts\AccountService;
+use App\Accounts\DepartedAccounts;
 use App\Enums\Role;
 use App\Http\Controllers\PageController;
 use App\Models\User;
@@ -25,7 +26,7 @@ final class UserController
     {
         return Inertia::render('admin/users', [
             'users' => User::query()->orderBy('name')->get()->map(fn (User $u): array => [
-                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role->value, 'role_label' => $u->role->label(), 'is_active' => $u->isActive(), 'has_second_factor' => $u->hasTotp(), 'created_at' => LocalTime::iso($u->created_at),
+                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role->value, 'role_label' => $u->role->label(), 'is_active' => $u->isActive(), 'has_second_factor' => $u->hasTotp(), 'created_at' => LocalTime::iso($u->created_at), 'deletion_at' => LocalTime::iso(DepartedAccounts::dueAt($u)),
             ]),
             'roles' => Role::options(),
             // Startpasswort genau einmal, direkt nach dem Anlegen oder Zurücksetzen

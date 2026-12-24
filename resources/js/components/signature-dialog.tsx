@@ -1,12 +1,18 @@
-import { Button, Dialog, Field, Input, Tabs } from '@eduksx/ui';
-import { Eraser, PenLine, Type, Undo2 } from '@eduksx/ui/lucide';
+import { Button, Checkbox, Dialog, Field, Input, Tabs } from '@eduksx/ui';
+import { Eraser, PenLine, Save, Type, Undo2 } from '@eduksx/ui/lucide';
 import type { PointerEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PDF_FONT } from '@/components/annotation-marks';
+import SignaturePreview from '@/components/signature-preview';
+import { useAction } from '@/hooks/use-action';
+import { api } from '@/lib/api';
 import { encode, LINE, MAX_NAME, PAD, pathOf } from '@/lib/handwriting';
 import type { Point } from '@/lib/handwriting';
 
-/** Unterschrift mit Finger, Stift oder Maus zeichnen oder als Name schreiben. Nichts davon wird im Konto gespeichert. */
+/**
+ * Unterschrift mit Finger, Stift oder Maus zeichnen oder als Name schreiben. Im Konto gespeichert wird sie nur, wenn die
+ * Person das ankreuzt (SG8).
+ */
 export default function SignatureDialog({
     name,
     onDone,
@@ -19,7 +25,48 @@ export default function SignatureDialog({
     const [mode, setMode] = useState('draw');
     const [strokes, setStrokes] = useState<Point[][]>([]);
     const [text, setText] = useState(name);
-    const ready = mode === 'draw' ? strokes.length > 0 : text.trim() !== '';
+    const [saved, setSaved] = useState<string | null>(null);
+    const [keep, setKeep] = useState(false);
+    const { busy, run } = useAction();
+    useEffect(() => {
+        let open = true;
+        // ohne gespeicherte Unterschrift oder Verbindung bleibt es beim Zeichnen
+        api<{ content: string | null }>('GET', '/me/saved-signature').then(
+            ({ content }) => {
+                if (open && content) {
+                    setSaved(content);
+                    setMode('saved');
+                }
+            },
+            () => undefined,
+        );
+
+        return () => {
+            open = false;
+        };
+    }, []);
+    const content =
+        mode === 'saved'
+            ? (saved ?? '')
+            : mode === 'draw'
+              ? strokes.length > 0
+                  ? encode(strokes)
+                  : ''
+              : text.trim();
+    const done = async (): Promise<void> => {
+        if (
+            keep &&
+            mode !== 'saved' &&
+            !(await run(
+                () => api('PUT', '/me/saved-signature', { content }),
+                'Unterschrift im Konto gespeichert.',
+                false,
+            ))
+        ) {
+            return;
+        }
+        onDone(content);
+    };
 
     return (
         <Dialog
@@ -38,12 +85,9 @@ export default function SignatureDialog({
                         Abbrechen
                     </Button>
                     <Button
-                        disabled={!ready}
-                        onClick={() =>
-                            onDone(
-                                mode === 'draw' ? encode(strokes) : text.trim(),
-                            )
-                        }
+                        disabled={content === ''}
+                        loading={busy}
+                        onClick={() => void done()}
                     >
                         Übernehmen
                     </Button>
@@ -56,6 +100,18 @@ export default function SignatureDialog({
                     value={mode}
                     onValueChange={setMode}
                     tabs={[
+                        ...(saved
+                            ? [
+                                  {
+                                      id: 'saved',
+                                      title: 'Gespeichert',
+                                      icon: <Save aria-hidden />,
+                                      content: (
+                                          <SignaturePreview content={saved} />
+                                      ),
+                                  },
+                              ]
+                            : []),
                         {
                             id: 'draw',
                             title: 'Zeichnen',
@@ -95,6 +151,18 @@ export default function SignatureDialog({
                         },
                     ]}
                 />
+                {mode === 'saved' ? null : (
+                    <Checkbox
+                        checked={keep}
+                        onChange={(e) => setKeep(e.target.checked)}
+                        label={
+                            saved
+                                ? 'Gespeicherte Unterschrift durch diese ersetzen'
+                                : 'In meinem Konto speichern'
+                        }
+                        hint="Freiwillig. Nur Sie können sie verwenden und unter «Mein Konto» jederzeit löschen."
+                    />
+                )}
                 <p className="text-sm text-muted-foreground">
                     Diese Unterschrift ist nur ein sichtbares Zeichen. Wer
                     unterschrieben hat, wird nicht geprüft. Braucht das Dokument

@@ -8,8 +8,9 @@ import {
     Input,
     NativeSelect,
 } from '@eduksx/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageBand, PageSection } from '@/components/page-layout';
+import SignaturePreview from '@/components/signature-preview';
 import { useAction } from '@/hooks/use-action';
 import AppShell from '@/layouts/app-shell';
 import { api } from '@/lib/api';
@@ -108,6 +109,7 @@ export default function Account({
                     </Button>
                 </div>
             </PageSection>
+            <SavedSignature />
             <PageSection title="Passwort" panel={false}>
                 <Link
                     href="/konto/passwort"
@@ -160,6 +162,52 @@ export default function Account({
                 </a>
             </PageSection>
         </AppShell>
+    );
+}
+
+function SavedSignature() {
+    const [content, setContent] = useState<string | null>(null);
+    const { run } = useAction();
+    useEffect(() => {
+        api<{ content: string | null }>('GET', '/me/saved-signature').then(
+            (saved) => setContent(saved.content),
+            () => undefined,
+        );
+    }, []);
+
+    return (
+        <PageSection
+            title="Gespeicherte Unterschrift"
+            description="Freiwillig, für das Einfügen in PDF-Dokumente. Nur Sie sehen sie. Sie ist ein sichtbares Zeichen und beweist nicht, wer unterschrieben hat."
+            panel={false}
+        >
+            {content ? (
+                <div className="flex max-w-xl flex-col items-start gap-3">
+                    <SignaturePreview content={content} />
+                    <DeleteButton
+                        itemName="Unterschrift"
+                        itemKind="Gespeicherte Unterschrift"
+                        size="sm"
+                        onDelete={() =>
+                            void run(
+                                () => api('DELETE', '/me/saved-signature'),
+                                'Unterschrift gelöscht.',
+                                false,
+                            ).then((ok) => {
+                                if (ok) {
+                                    setContent(null);
+                                }
+                            })
+                        }
+                    />
+                </div>
+            ) : (
+                <p className="text-sm">
+                    Keine Unterschrift gespeichert. Beim Einfügen einer
+                    Unterschrift in ein PDF können Sie sie speichern.
+                </p>
+            )}
+        </PageSection>
     );
 }
 

@@ -21,6 +21,7 @@ import { UserPlus } from '@eduksx/ui/lucide';
 import { useState } from 'react';
 import { PageBand, TablePanel } from '@/components/page-layout';
 import AppShell from '@/layouts/app-shell';
+import { date } from '@/lib/format';
 import type { SharedProps } from '@/types/shared';
 
 type Account = {
@@ -31,6 +32,7 @@ type Account = {
     role_label: string;
     is_active: boolean;
     has_second_factor: boolean;
+    deletion_at: string | null;
 };
 type Confirm = {
     title: string;
@@ -126,6 +128,11 @@ export default function Users({
                                               ? 'aktiv'
                                               : 'noch nicht angemeldet'}
                                     </Badge>
+                                    {u.deletion_at ? (
+                                        <span className="mt-1 block text-sm text-muted-foreground">
+                                            Löschung ab {date(u.deletion_at)}
+                                        </span>
+                                    ) : null}
                                 </TableCell>
                                 <TableCell className="text-right">
                                     <MoreMenu
@@ -160,7 +167,7 @@ export default function Users({
                                                                 onSelect: () =>
                                                                     setConfirm({
                                                                         title: `${u.name} sperren?`,
-                                                                        text: 'Die Person wird abgemeldet und kann sich nicht mehr anmelden. Ihre Dokumente bleiben.',
+                                                                        text: 'Die Person wird abgemeldet und kann sich nicht mehr anmelden. Bleibt das Konto gesperrt, wird es nach der eingestellten Frist mit allen Dokumenten gelöscht. Sie erhalten vorher eine E-Mail.',
                                                                         label: 'Sperren',
                                                                         action: () =>
                                                                             router.put(

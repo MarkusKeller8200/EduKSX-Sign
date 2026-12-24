@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SignatureProcessEvent extends Model
 {
+    use BelongsToOrganization;
+
     protected $table = 'signature_process_events';
 
     protected $guarded = [];

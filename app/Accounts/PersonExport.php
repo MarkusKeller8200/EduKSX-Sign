@@ -8,6 +8,7 @@ use App\Http\Present;
 use App\Models\Document;
 use App\Models\DocumentVersion;
 use App\Models\Folder;
+use App\Models\SavedSignature;
 use App\Models\SignatureProcess;
 use App\Models\SignatureRequest;
 use App\Models\SyncEvent;
@@ -58,6 +59,7 @@ final class PersonExport
             ])->all(),
             'signature_processes' => SignatureProcess::query()->where('initiator_id', $user->id)->with(['participants', 'fields', 'events', 'initiator'])->get()->map(fn (SignatureProcess $p): array => Present::process($p, true))->all(),
             'signature_requests' => SignatureRequest::query()->where('user_id', $user->id)->with(['process.initiator', 'participant'])->get()->map(fn (SignatureRequest $r): array => Present::request($r))->all(),
+            'saved_signature' => SavedSignature::query()->where('user_id', $user->id)->first()?->content,
             'sync' => Present::sync(SyncSetting::query()->where('user_id', $user->id)->first()),
             'sync_events' => SyncEvent::query()->where('user_id', $user->id)->orderBy('id')->get()->map(fn (SyncEvent $e): array => ['occurred_at' => LocalTime::iso($e->occurred_at), 'text' => $e->text])->all(),
         ];

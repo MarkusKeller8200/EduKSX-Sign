@@ -76,6 +76,7 @@ final class Catalog
                 'two_factor_last_step' => ['Letzter Code-Zeitschritt', 'verhindert doppelte Nutzung eines Codes', C::Internal],
                 'password_changed_at' => ['Passwort geändert am', 'leer = Startpasswort, Wechsel bei der ersten Anmeldung', C::Internal],
                 'disabled_at' => ['Gesperrt am', 'Austritt oder Sperre', C::Internal],
+                'deletion_announced_at' => ['Löschung angekündigt am', 'Mail an die Administration vor dem automatischen Löschen', C::Internal],
             ]],
             'folders' => [TableKind::Personal, ['Ordner der persönlichen Ablage', 'persönlich', 'angelegt in «Meine Ablage» oder vom Abgleich'], [
                 'user_id' => $owner,
@@ -222,6 +223,10 @@ final class Catalog
             ]],
             'signing_preferences' => [TableKind::Personal, ['Persönliche Vorgaben', 'persönlich', 'Vorgabe im Assistenten'], [
                 'user_id' => $owner, 'signature_level' => $level, 'jurisdiction' => $law,
+            ]],
+            'saved_signatures' => [TableKind::Personal, ['Gespeicherte sichtbare Unterschrift', 'persönlich', 'freiwillig im Dialog «Unterschrift einfügen» gespeichert, unter «Mein Konto» löschbar'], [
+                'user_id' => $owner,
+                'content' => ['Unterschrift', 'Linien oder Name, verschlüsselt gespeichert', C::Secret],
             ]],
             'signature_requests' => [TableKind::Personal, ['Anfrage im Eingang', 'persönlich', 'Liste «Zu unterschreiben»'], [
                 'user_id' => ['Empfangende Person', 'soll unterschreiben oder genehmigen', C::Internal],

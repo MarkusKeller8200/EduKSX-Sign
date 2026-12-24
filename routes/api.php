@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\FolderController;
 use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\ProcessController;
 use App\Http\Controllers\Api\RequestController;
+use App\Http\Controllers\Api\SavedSignatureController;
 use App\Http\Controllers\Api\SealController;
 use App\Http\Controllers\Api\SyncController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,9 @@ Route::middleware('can:documents.write')->group(function (): void {
     Route::put('me/documents/{id}/annotations', [DocumentController::class, 'replaceAnnotations']);
     Route::put('me/documents/{id}/word-content', [DocumentController::class, 'saveWordContent']);
     Route::post('me/documents/{id}/pdfa-conversion', [DocumentController::class, 'convert']);
+    Route::get('me/saved-signature', [SavedSignatureController::class, 'show']);
+    Route::put('me/saved-signature', [SavedSignatureController::class, 'update']);
+    Route::delete('me/saved-signature', [SavedSignatureController::class, 'destroy']);
 });
 
 Route::middleware('can:processes.read')->group(function (): void {

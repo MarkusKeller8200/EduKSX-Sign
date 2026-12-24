@@ -62,7 +62,7 @@ final class AccountService
                 $this->assertAdminRemains($user);
                 DB::table('sessions')->where('user_id', $user->id)->delete();
             }
-            $user->forceFill(['disabled_at' => $active ? null : now()])->save();
+            $user->forceFill(['disabled_at' => $active ? null : now(), 'deletion_announced_at' => null])->save();
             self::log($active ? 'account.enabled' : 'account.disabled', $user);
         });
     }

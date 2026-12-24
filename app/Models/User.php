@@ -25,6 +25,7 @@ use Illuminate\Notifications\Notifiable;
  * @property int|null $two_factor_last_step
  * @property CarbonImmutable|null $password_changed_at
  * @property CarbonImmutable|null $disabled_at
+ * @property CarbonImmutable|null $deletion_announced_at
  * @property int $lock_version
  * @property CarbonImmutable $created_at
  */
@@ -49,6 +50,7 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'immutable_datetime',
             'password_changed_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
+            'deletion_announced_at' => 'immutable_datetime',
         ];
     }
 

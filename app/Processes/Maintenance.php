@@ -2,12 +2,14 @@
 
 namespace App\Processes;
 
+use App\Accounts\DepartedAccounts;
 use App\Documents\FileVault;
 use App\Enums\CallbackStatus;
 use App\Enums\ParticipantRole;
 use App\Enums\ProcessStatus;
 use App\Jobs\ContinueProcess;
 use App\Jobs\SyncStorage;
+use App\Models\Seal;
 use App\Models\SignatureCallback;
 use App\Models\SignatureProcess;
 use App\Models\SyncEvent;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 /** Regelmässige Arbeiten (routes/console.php). */
 final class Maintenance
 {
-    public function __construct(private readonly ProcessService $processes, private readonly FileVault $vault) {}
+    public function __construct(private readonly ProcessService $processes, private readonly FileVault $vault, private readonly DepartedAccounts $departed) {}
 
     /**
      * Prozesse weiterführen, die auf den Hintergrund warten. Beim Signaturdienst höchstens alle 15 Minuten nachfragen
@@ -99,7 +101,26 @@ final class Maintenance
             $process->fill(['work_storage_key' => null, 'result_storage_key' => null])->save();
             array_map($this->vault->delete(...), $keys);
         }
+        $this->pruneEvidence();
+        $this->departed->run();
         SyncEvent::query()->where('occurred_at', '<', now()->subDays((int) config('sign.retention.sync_event_days')))->delete();
         SignatureCallback::query()->where('status', '<>', CallbackStatus::Pending->value)->where('updated_at', '<', now()->subDays((int) config('sign.retention.callback_days')))->delete();
+    }
+
+    /** Nachweise nach Ablauf der Frist löschen (Issue 16). Dokumente in persönlichen Ablagen bleiben davon unberührt. */
+    private function pruneEvidence(): void
+    {
+        $years = (int) config('sign.retention.evidence_years');
+        if ($years < 1) {
+            return;
+        }
+        $limit = now()->subYears($years);
+        SignatureProcess::query()->whereNotIn('status', [ProcessStatus::Draft->value, ProcessStatus::Running->value])->where('completed_at', '<', $limit)
+            ->eachById(function (SignatureProcess $process): void {
+                $keys = [$process->work_storage_key, $process->result_storage_key];
+                $process->delete();
+                array_map($this->vault->delete(...), $keys);
+            }, 100);
+        Seal::query()->where('sealed_at', '<', $limit)->eachById(fn (Seal $seal): ?bool => $seal->delete(), 100);
     }
 }
