@@ -45,7 +45,13 @@ export type Box = {
     height_percent: number;
 };
 
-export type AnnotationType = 'text' | 'comment' | 'date' | 'checkmark';
+export type AnnotationType =
+    | 'text'
+    | 'comment'
+    | 'date'
+    | 'checkmark'
+    | 'checkbox'
+    | 'signature';
 
 export type Annotation = Box & {
     annotation_type: AnnotationType | 'signature_field';

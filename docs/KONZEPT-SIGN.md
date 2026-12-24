@@ -50,7 +50,7 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Im Test |
 | SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Im Test |
 | SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | In Arbeit |
-| SG8 | Gespeichertes Bild der Unterschrift | rechtlich ohne Wirkung, nur bequem | OFFEN | Offen |
+| SG8 | Gespeichertes Bild der Unterschrift | rechtlich ohne Wirkung, nur bequem. Die Unterschrift aus F-04 gehört nur zu einem Dokument und wird nicht im Konto gespeichert | OFFEN | Offen |
 | SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | Identifikation für FES und QES klären; Zugang über `portal` | OFFEN | Offen |
 
 ## 4. Abgleich mit EduKSX-Architektur
@@ -74,7 +74,7 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SGN-F-01 | Persönliche Ablage mit Ordnerbaum: anlegen, umbenennen, löschen (mit Bestätigung), verschieben per Ziehen oder Menü. | MUSS | Meine Ablage | Im Test |
 | SGN-F-02 | Hochladen per Knopf und Drag & Drop (auch auf Ordner); Formate PDF, Word, Excel, Bild, Text anzeigen, übrige ablegen. | MUSS | Hochladen | Im Test |
 | SGN-F-03 | Versionen je Dokument (jede Speicherung, Umwandlung, Cloud-Änderung) mit Prüfsumme. | MUSS | Version | Im Test |
-| SGN-F-04 | PDF-Formulare inline ausfüllen; Werkzeuge Text, Kommentar, Datum, Unterschriftsfeld; Elemente verschiebbar. | MUSS | Werkzeugleiste | Im Test |
+| SGN-F-04 | PDF-Formulare inline ausfüllen; Werkzeuge Text, Kästchen, Haken, Datum, Kommentar und sichtbare Unterschrift (Finger, Stift, Maus oder als Text); Elemente verschiebbar; Herunterladen mit oder ohne Einträge ([#23](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/23)). Unterschriftsfelder setzt der Assistent (F-08). | MUSS (Unterschrift: BESCHLOSSEN 24.12.2026, Chat) | Werkzeugleiste | Im Test |
 | SGN-F-05 | Word inline bearbeiten (Absätze, Fett/Kursiv/Unterstrichen, Überschrift/Text, Absatz anfügen, Speichern). | SOLL | Word | Im Test |
 | SGN-F-06 | Umwandlung in PDF/A-2b vor dem Signieren (Word, Excel, Bild, PDF); Anmerkungen werden eingebrannt. | MUSS | Assistent Schritt 1 | Im Test |
 | SGN-F-07 | Signaturprozess: Unterzeichnende/Genehmigende/Kopie, Reihenfolge nacheinander/gleichzeitig, Stufe SES/FES/QES, Rechtsraum ZertES/eIDAS. | MUSS | Assistent Schritt 2 | Im Test |
@@ -226,4 +226,5 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: SGN-F-04 um Kästchen, sichtbare Unterschrift und Herunterladen mit Einträgen ergänzt (Auftrag im Chat, #23).
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.2.4, Pflichtenheft und Chats zusammengeführt; SG3 per Kachel entschieden.

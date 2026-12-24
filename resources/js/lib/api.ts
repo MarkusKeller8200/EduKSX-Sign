@@ -105,6 +105,34 @@ export async function api<T>(
     return ((await response.json()) as { data: T }).data;
 }
 
+/** Datei holen und im Browser speichern; Fehler kommen als `ApiError` statt als leere Seite. */
+export async function download(path: string, name: string): Promise<void> {
+    let response: Response;
+    try {
+        response = await fetch(`/api/v1${path}`, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json, application/pdf' },
+        });
+    } catch {
+        throw new ApiError(
+            'Keine Verbindung zum Server. Bitte nochmals versuchen.',
+            0,
+            'offline',
+            {},
+        );
+    }
+    if (!response.ok) {
+        throw await failure(response);
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    // Safari liest die Adresse erst nach dem Klick
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /** Hochladen mit Fortschritt (0 bis 100). */
 export function upload<T>(
     path: string,

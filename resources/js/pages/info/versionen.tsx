@@ -7,6 +7,7 @@ const NEWS = [
         version: '0.1.0',
         points: [
             'Sie legen Dokumente in Ihrer eigenen Ablage ab. Nur Sie sehen diese Ablage.',
+            'Fehlt in einem PDF etwas, ergänzen Sie es: Text, Kästchen, Haken, Datum oder Ihre Unterschrift.',
             'Sie senden ein Dokument an andere Personen. Diese unterschreiben am Bildschirm.',
             'Sie sehen jederzeit, wer schon unterschrieben hat.',
             'Das fertige Dokument liegt neben dem Original.',

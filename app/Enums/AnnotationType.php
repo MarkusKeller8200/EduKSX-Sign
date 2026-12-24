@@ -12,6 +12,9 @@ enum AnnotationType: string
     case Date = 'date';
     case SignatureField = 'signature_field';
     case Checkmark = 'checkmark';
+    case Checkbox = 'checkbox';
+    /** sichtbares Zeichen ohne geprüfte Identität, kein Ersatz für den Signaturprozess */
+    case Signature = 'signature';
 
     public function label(): string
     {
@@ -21,6 +24,8 @@ enum AnnotationType: string
             self::Date => 'Datum',
             self::SignatureField => 'Unterschriftsfeld',
             self::Checkmark => 'Haken',
+            self::Checkbox => 'Kästchen',
+            self::Signature => 'Unterschrift',
         };
     }
 }

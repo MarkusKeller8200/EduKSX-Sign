@@ -11,6 +11,12 @@ final readonly class Mark
 
     public const CHECK = 'check';
 
+    /** Kästchen; angekreuzt, wenn `text` nicht leer ist */
+    public const BOX = 'box';
+
+    /** gezeichnete oder geschriebene Unterschrift, Inhalt nach `Handwriting` */
+    public const SIGNATURE = 'signature';
+
     /** weisse Fläche, z. B. über einem Platzhalter */
     public const COVER = 'cover';
 

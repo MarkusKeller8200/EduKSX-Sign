@@ -118,7 +118,7 @@ final class Catalog
                 'y_percent' => $position('Position oben'),
                 'width_percent' => $position('Breite'),
                 'height_percent' => $position('Höhe'),
-                'content' => ['Inhalt', 'Text, Kommentar oder Datum', C::Personal],
+                'content' => ['Inhalt', 'Text, Kommentar, Datum, Kreuz im Kästchen oder sichtbare Unterschrift (Linien oder Name)', C::Personal],
             ]],
             'storage_access_grants' => [TableKind::Organization, ['Zugriff auf eine fremde Ablage', 'Organisation', 'nur mit Begründung, befristet und nur lesend; die besitzende Person sieht den Eintrag'], [
                 'owner_id' => ['Besitzende Person', 'ihre Ablage wird gelesen', C::Internal],

@@ -42,11 +42,21 @@ final class Overlay
                 $pdf->Rect($x, $y, $width, $height, 'F');
                 break;
             case Mark::CHECK:
-                $size = min($width, $height);
+                [$x, $y, $size] = self::square($x, $y, $width, $height);
+                $this->tick($pdf, $x, $y, $size);
+                break;
+            case Mark::BOX:
+                [$x, $y, $size] = self::square($x, $y, $width, $height);
+                $line = $size * 0.08;
                 $pdf->SetDrawColor(20, 20, 20);
-                $pdf->SetLineWidth(max(1.0, $size / 9));
-                $pdf->Line($x + $size * 0.15, $y + $size * 0.55, $x + $size * 0.4, $y + $size * 0.8);
-                $pdf->Line($x + $size * 0.4, $y + $size * 0.8, $x + $size * 0.85, $y + $size * 0.2);
+                $pdf->SetLineWidth($line);
+                $pdf->Rect($x + $line / 2, $y + $line / 2, $size - $line, $size - $line);
+                if ($mark->text !== '') {
+                    $this->tick($pdf, $x + $size * 0.1, $y + $size * 0.1, $size * 0.8);
+                }
+                break;
+            case Mark::SIGNATURE:
+                $this->signature($pdf, $mark->text, $x, $y, $width, $height);
                 break;
             case Mark::COMMENT:
                 $pdf->SetFillColor(255, 247, 214);
@@ -67,6 +77,52 @@ final class Overlay
             default:
                 $this->fit($pdf, $mark->text, $x, $y, $width, $height, 11.0);
         }
+    }
+
+    /**
+     * Grösstes Quadrat in der Mitte der Fläche, gleich wie in der Oberfläche (`marks.tsx`).
+     *
+     * @return array{float, float, float}
+     */
+    private static function square(float $x, float $y, float $width, float $height): array
+    {
+        $size = min($width, $height);
+
+        return [$x + ($width - $size) / 2, $y + ($height - $size) / 2, $size];
+    }
+
+    private function tick(TCPDF $pdf, float $x, float $y, float $size): void
+    {
+        $pdf->SetDrawColor(20, 20, 20);
+        $pdf->SetLineWidth($size / 9);
+        $pdf->Line($x + $size * 0.15, $y + $size * 0.55, $x + $size * 0.4, $y + $size * 0.8);
+        $pdf->Line($x + $size * 0.4, $y + $size * 0.8, $x + $size * 0.85, $y + $size * 0.2);
+    }
+
+    /** Unterschrift eingepasst und in der Mitte: Linien als Vektoren, ein Name schräg gestellt. */
+    private function signature(TCPDF $pdf, string $content, float $x, float $y, float $width, float $height): void
+    {
+        $drawing = Handwriting::parse($content);
+        if ($drawing === null) {
+            $pdf->StartTransform();
+            $pdf->SkewX(12, $x, $y + $height);
+            $this->fit($pdf, $content, $x, $y, $width, $height, Handwriting::NAME_SIZE);
+            $pdf->StopTransform();
+
+            return;
+        }
+        $scale = min($width / $drawing['width'], $height / $drawing['height']);
+        $x += ($width - $drawing['width'] * $scale) / 2;
+        $y += ($height - $drawing['height'] * $scale) / 2;
+        $pdf->SetLineStyle(['width' => Handwriting::LINE * $scale, 'cap' => 'round', 'join' => 'round', 'dash' => 0, 'color' => [20, 20, 20]]);
+        foreach ($drawing['strokes'] as $stroke) {
+            $points = [];
+            foreach ($stroke as [$px, $py]) {
+                array_push($points, $x + $px * $scale, $y + $py * $scale);
+            }
+            $pdf->PolyLine($points);
+        }
+        $pdf->SetLineStyle(['width' => 1.0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0]);
     }
 
     /** Text in die Fläche einpassen: Schrift verkleinern, zuletzt mit «…» kürzen. */
