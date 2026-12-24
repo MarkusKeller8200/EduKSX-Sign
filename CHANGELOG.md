@@ -19,3 +19,4 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Sitemap und Pflichtseiten:** Sitemap aus den Menüdaten nach Rechten, «Das ist neu» in Einfacher Sprache, Hilfe nach Rolle mit Bildern, Hinweise zu KI.
 - **Angaben der Schule:** Name, Anschrift und Kontakte pflegt die Administration; sie stehen im Impressum und unter «Datenschutz».
 - **Startpasswörter:** `scripts/deploy-lokal.sh` schreibt sie in eine Datei auf dem eigenen Computer, `--neue-passwoerter` setzt die Testkonten zurück.
+- **DeepSign:** Anbindung über EduKSX-Connectors an deren heutigen Vertrag (2.0) angepasst. Erinnerungen verschickt DeepSign mit dem Link, abgeholte und zurückgezogene Dokumente werden dort gelöscht, zu grosse Dokumente vor dem Senden abgelehnt. `php artisan sign:signaturdienst` prüft die Einrichtung; Anleitung in `docs/SIGNATURDIENST.md`.

@@ -270,6 +270,9 @@ final class ProcessService
         if (! in_array($process->signature_level->value, Drivers::signatureLevels(), true)) {
             throw new Refused('level_unavailable', 'Der Signaturdienst bietet diese Stufe nicht an.', 422);
         }
+        if (Drivers::signature() === 'connectors' && $this->vault->size((string) $process->work_storage_key) > SignatureService::MAX_BYTES) {
+            throw new Refused('document_too_large', 'Das Dokument ist für den Signaturdienst zu gross (höchstens 40 MB).', 422);
+        }
         $signers = $process->participants()->get()->where('participant_role', ParticipantRole::Signer);
         if ($signers->isEmpty()) {
             throw new Refused('no_signer', 'Mindestens eine Person muss unterschreiben.', 422);
@@ -424,15 +427,19 @@ final class ProcessService
         }
         try {
             app(SignatureService::class)->withdraw((string) $process->provider_reference);
+            app(SignatureService::class)->delete((string) $process->provider_reference);
         } catch (SignatureException $e) {
-            Log::warning('sign.process: Rückzug beim Signaturdienst nicht möglich', ['process' => $process->id, 'failure' => $e->errorCode]);
+            Log::warning('sign.process: Rückzug oder Löschen beim Signaturdienst nicht möglich', ['process' => $process->id, 'failure' => $e->errorCode]);
         }
     }
 
-    /** Offene Personen erinnern, höchstens einmal je Tag. Gibt die Zahl der Erinnerungen zurück. */
+    /**
+     * Offene Personen erinnern, höchstens einmal je Tag. Gibt die Zahl der Erinnerungen zurück. Liegt das Dokument beim
+     * Signaturdienst, verschickt er die Erinnerung mit dem Link; geht das nicht, erinnert EduKSX-Sign selbst.
+     */
     public function remind(SignatureProcess $process): int
     {
-        return DB::transaction(function () use ($process): int {
+        [$locked, $open] = DB::transaction(function () use ($process): array {
             $locked = $this->lock($process);
             if (! $locked->isRunning()) {
                 throw new Refused('not_running', 'Erinnern geht nur, solange der Prozess läuft.');
@@ -441,15 +448,35 @@ final class ProcessService
                 throw new Refused('reminded_today', 'In den letzten 24 Stunden ging schon eine Erinnerung hinaus.');
             }
             $open = $locked->participants()->get()->where('status', ParticipantStatus::Notified);
-            foreach ($open as $participant) {
-                Mail::to($participant->email)->queue((new SignatureReminder($locked, $participant))->afterCommit());
-            }
             $locked->reminded_at = now()->toImmutable();
             $locked->save();
             ProcessLog::add($locked, 'reminded', 'Erinnerung an '.$open->pluck('display_name')->implode(', ').'.');
 
-            return $open->count();
+            return [$locked, $open];
         });
+        if ($open->isNotEmpty() && ! $this->remindAtProvider($locked)) {
+            foreach ($open as $participant) {
+                Mail::to($participant->email)->queue(new SignatureReminder($locked, $participant));
+            }
+        }
+
+        return $open->count();
+    }
+
+    private function remindAtProvider(SignatureProcess $process): bool
+    {
+        if ($process->provider_reference === null) {
+            return false;
+        }
+        try {
+            app(SignatureService::class)->remind($process->provider_reference);
+
+            return true;
+        } catch (SignatureException $e) {
+            Log::warning('sign.process: Erinnerung beim Signaturdienst nicht möglich', ['process' => $process->id, 'failure' => $e->errorCode]);
+
+            return false;
+        }
     }
 
     /** Entwurf oder beendeten Prozess löschen; laufende zuerst zurückziehen. */

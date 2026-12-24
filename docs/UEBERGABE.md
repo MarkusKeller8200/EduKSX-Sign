@@ -22,7 +22,7 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 | DSFA bzw. Vorabkontrolle, Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
 | Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
 | Konformität: nach dem Merge «Konformität prüfen» nochmals laufen lassen | Agent | [#5](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/5) | In Arbeit |
-| Signaturdienst: Vertrag und Probelauf | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
+| Signaturdienst: Zugang zu DeepSign beschaffen, Vertrag und Probelauf nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
 | Siegel: Profil und Zertifikat | EduKSX-Connectors, Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | Offen |
 | Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | Offen |
 | Entscheid SG8, Bild der Unterschrift | Projektverantwortliche:r | [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13) | Offen |
@@ -63,6 +63,13 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 - Oberfläche mit EduKSX-UI und KONZEPT-MODULVORLAGE verglichen, Lücken geschlossen. Datei mit Startpasswörtern, Issues und Meilensteine
   ergänzt. Fehler «database is locked» bei gleichzeitigen Anmeldungen mit SQLite behoben.
+
+### Sitzung 2026-12-24 (3) – DeepSign
+
+- Treiber `connectors` an den Vertrag 2.0 von EduKSX-Connectors angepasst (neue Pfade unter `/api/v1`, Feldhöhe ab dem unteren Rand,
+  Stufe SES als `timestamp`). Mit den alten Pfaden hätte kein Auftrag geklappt. Dazu Erinnern über DeepSign, Löschen nach der Abholung,
+  Meldungen ohne Verzögerung, Grenze 40 MB und `sign:signaturdienst`.
+- Geprüft gegen die Deepsign-API 0.5.0 aus EduKSX-Connectors mit nachgebautem DeepSign, noch nicht mit dem echten Dienst.
 
 ## Entscheide
 

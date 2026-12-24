@@ -2,7 +2,7 @@
 
 namespace App\Signature;
 
-/** Unterzeichnende Person mit ihrem Feld: Seite ab 1, Lage in Punkt (1/72 Zoll) ab der Ecke oben links. */
+/** Unterzeichnende Person mit ihrem Feld: Seite ab 1, Lage in Punkt (1/72 Zoll) ab der Ecke oben links. Treiber rechnen in das System ihres Diensts um. */
 final readonly class SigneeInput
 {
     public function __construct(
@@ -13,5 +13,6 @@ final readonly class SigneeInput
         public float $y,
         public float $width,
         public float $height,
+        public float $pageHeight,
     ) {}
 }

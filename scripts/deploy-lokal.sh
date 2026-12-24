@@ -20,6 +20,8 @@ BRANCH="claude/project-thread-6rfkw1"           # wird in main gemergt; fehlt er
 KOPIE="${SIGN_KOPIE:-$HOME/eduksx-sign-deploy}" # eigene Kopie des Repositorys
 # Startpasswörter der erfundenen Testkonten: nur auf diesem Rechner, ausserhalb der Kopie, nie auf GitHub
 PASSWORTDATEI="${SIGN_PASSWORTDATEI:-$HOME/$CONTAINER-startpasswoerter.txt}"
+# Optional: Zugang zu EduKSX-Connectors für den echten Signaturdienst (docs/SIGNATURDIENST.md). Fehlt die Datei, gilt der Testdienst
+DIENSTDATEI="${SIGN_DIENSTDATEI:-$HOME/$CONTAINER-signaturdienst.env}"
 # -----------------------
 REPO="${SIGN_REPO:-https://github.com/MarkusKeller8200/EduKSX-Sign.git}"
 GITHUB="MarkusKeller8200/EduKSX-Sign"
@@ -80,13 +82,16 @@ bauen() {
 }
 
 starten() { # $1 = Image
+    local dienst=(--env SIGN_SIGNATURE_DRIVER=fake)
+    if [ -f "$DIENSTDATEI" ]; then dienst=(--env SIGN_SIGNATURE_DRIVER=connectors --env-file "$(anzeigepfad "$DIENSTDATEI")"); fi
     docker run --detach --name "$CONTAINER" --label "$KENNZEICHEN" --init --restart unless-stopped \
         --security-opt no-new-privileges:true \
         --publish "127.0.0.1:$PORT:80" --volume "$CONTAINER-daten:/var/www/html/storage" \
         --env APP_ENV=local --env APP_DEBUG=false --env "APP_URL=http://localhost:$PORT" \
         --env SESSION_SECURE_COOKIE=false --env EDUKSX_AUTH_LOCAL=true \
         --env MAIL_MAILER=log --env MAIL_LOG_CHANNEL=stderr --env MAIL_FROM_ADDRESS=sign@schule.example \
-        --env SIGN_SIGNATURE_DRIVER=fake --env SIGN_SEAL_DRIVER=fake --env SIGN_SYNC_DRIVER=fake \
+        --add-host host.docker.internal:host-gateway "${dienst[@]}" \
+        --env SIGN_SEAL_DRIVER=fake --env SIGN_SYNC_DRIVER=fake \
         "$1" > /dev/null
 }
 
@@ -174,6 +179,13 @@ werkzeuge() {
         || echo "Achtung: Der Container läuft, aber die Umwandlung geht nicht. Protokoll: docker logs $CONTAINER"
 }
 
+signaturdienst() {
+    [ -f "$DIENSTDATEI" ] || return 0
+    schritt "Signaturdienst prüfen (sendet kein Dokument)"
+    docker exec --user www-data "$CONTAINER" php artisan sign:signaturdienst --no-ansi \
+        || echo "Achtung: Der Container läuft, aber der Signaturdienst ist noch nicht bereit. Angaben in $(anzeigepfad "$DIENSTDATEI") prüfen."
+}
+
 pr_mergen() {
     local nummer antwort
     [ -n "$BRANCH" ] || abbruch "--pr-mergen braucht einen Branch."
@@ -212,6 +224,7 @@ main() {
     bauen
     ausrollen
     werkzeuge
+    signaturdienst
     testkonten
     schritt "Fertig: $stand ($commit) läuft als «$CONTAINER»"
     echo "Adresse:            http://localhost:$PORT"

@@ -112,6 +112,12 @@ final class FileVault
         return self::disk()->exists($key);
     }
 
+    /** Grösse der verschlüsselten Datei; der Zuschlag gegenüber dem Inhalt liegt unter einem Promille. */
+    public function size(string $key): int
+    {
+        return self::disk()->size($key);
+    }
+
     private static function disk(): Filesystem
     {
         return Storage::disk((string) config('sign.files.disk'));

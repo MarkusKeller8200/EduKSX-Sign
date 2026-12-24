@@ -90,6 +90,7 @@ final class ProcessFinisher
                 $bytes = $service->download($process->provider_reference);
                 // unverändert ablegen: jede Änderung würde die Signaturen ungültig machen
                 WorkFiles::run(fn (WorkFiles $work) => $this->complete($process, $work->write('signiert.pdf', $bytes), $work));
+                $this->deleteAtProvider($process, $service);
             } elseif ($remote->status === 'rejected' || $remote->status === 'withdrawn') {
                 DB::transaction(function () use ($process, $remote): void {
                     $locked = SignatureProcess::query()->lockForUpdate()->findOrFail($process->id);
@@ -112,6 +113,19 @@ final class ProcessFinisher
         }
     }
 
+    /** Nach dem Ablegen beim Dienst löschen (Datenminimierung). Lehnt er ab, löscht er nach seiner eigenen Frist. */
+    private function deleteAtProvider(SignatureProcess $process, SignatureService $service): void
+    {
+        if ($process->refresh()->status !== ProcessStatus::Completed) {
+            return;
+        }
+        try {
+            $service->delete((string) $process->provider_reference);
+        } catch (SignatureException $e) {
+            Log::info('sign.provider: Dokument beim Signaturdienst nicht gelöscht', ['process' => $process->id, 'failure' => $e->errorCode]);
+        }
+    }
+
     private function submit(SignatureProcess $process, SignatureService $service): void
     {
         $token = Str::random(48);
@@ -130,7 +144,7 @@ final class ProcessFinisher
             $signees[] = new SigneeInput(
                 $signer->email, $sequential ? $index + 1 : 1, $field->page_index + 1,
                 $field->x_percent / 100 * $page['width'], $field->y_percent / 100 * $page['height'],
-                $field->width_percent / 100 * $page['width'], $field->height_percent / 100 * $page['height'],
+                $field->width_percent / 100 * $page['width'], $field->height_percent / 100 * $page['height'], $page['height'],
             );
         }
         $webhook = (string) config('sign.signature.webhook_secret') !== '' && str_starts_with((string) config('app.url'), 'https://');
