@@ -9,6 +9,10 @@
     "license": {
       "name": "AGPL-3.0-or-later",
       "identifier": "AGPL-3.0-or-later"
+    },
+    "contact": {
+      "name": "EduKSX-Sign",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Sign/issues"
     }
   },
   "servers": [
@@ -93,7 +97,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "01937a00-0000-7000-8000-0000000000a1"
           }
         ],
         "responses": {
@@ -459,7 +464,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "01937a00-0000-7000-8000-0000000000a1"
           },
           {
             "name": "document_type",
@@ -476,7 +482,8 @@
                 "text",
                 "other"
               ]
-            }
+            },
+            "example": "pdf"
           },
           {
             "name": "status",
@@ -491,7 +498,8 @@
                 "signed",
                 "sealed"
               ]
-            }
+            },
+            "example": "editable"
           },
           {
             "name": "q",
@@ -500,7 +508,8 @@
             "description": "Suche im Namen",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "Muster"
           }
         ],
         "responses": {
@@ -880,7 +889,8 @@
             "description": "Version; ohne Angabe die aktuelle",
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           },
           {
             "name": "format",
@@ -893,7 +903,8 @@
                 "original",
                 "pdf"
               ]
-            }
+            },
+            "example": "original"
           },
           {
             "name": "download",
@@ -902,7 +913,8 @@
             "description": "als Datei zum Speichern",
             "schema": {
               "type": "boolean"
-            }
+            },
+            "example": true
           }
         ],
         "responses": {
@@ -1124,7 +1136,8 @@
             "description": "Nummer der Version",
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           },
           {
             "$ref": "#/components/parameters/IfMatch"
@@ -1662,7 +1675,8 @@
                 "expired",
                 "failed"
               ]
-            }
+            },
+            "example": "draft"
           }
         ],
         "responses": {
@@ -1811,7 +1825,8 @@
             "schema": {
               "type": "string",
               "minLength": 2
-            }
+            },
+            "example": "Muster"
           }
         ],
         "responses": {
@@ -2496,7 +2511,8 @@
                 "expired",
                 "withdrawn"
               ]
-            }
+            },
+            "example": "open"
           }
         ],
         "responses": {
@@ -3325,9 +3341,7 @@
         "x-eduksx-purpose": "signing",
         "security": [
           {
-            "service_token": [
-              "sign:signature_processes.write"
-            ]
+            "service_token": []
           }
         ],
         "parameters": [
@@ -3405,7 +3419,8 @@
               }
             }
           }
-        }
+        },
+        "x-eduksx-ability": "sign:signature_processes.write"
       }
     },
     "/api/v1/org/signature-processes/module-requests/{id}": {
@@ -3423,9 +3438,7 @@
         "x-eduksx-purpose": "signing",
         "security": [
           {
-            "service_token": [
-              "sign:signature_processes.read"
-            ]
+            "service_token": []
           }
         ],
         "parameters": [
@@ -3472,7 +3485,8 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "x-eduksx-ability": "sign:signature_processes.read"
       }
     },
     "/api/v1/org/signature-processes/module-requests/{id}/result": {
@@ -3490,9 +3504,7 @@
         "x-eduksx-purpose": "signing",
         "security": [
           {
-            "service_token": [
-              "sign:signature_processes.read"
-            ]
+            "service_token": []
           }
         ],
         "parameters": [
@@ -3524,7 +3536,8 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "x-eduksx-ability": "sign:signature_processes.read"
       }
     },
     "/api/v1/org/signature-processes/module-requests/{id}/withdrawal": {
@@ -3542,9 +3555,7 @@
         "x-eduksx-purpose": "signing",
         "security": [
           {
-            "service_token": [
-              "sign:signature_processes.write"
-            ]
+            "service_token": []
           }
         ],
         "parameters": [
@@ -3594,7 +3605,8 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "x-eduksx-ability": "sign:signature_processes.write"
       }
     },
     "/api/v1/org/seals/module-requests": {
@@ -3612,9 +3624,7 @@
         "x-eduksx-purpose": "signing",
         "security": [
           {
-            "service_token": [
-              "sign:seals.write"
-            ]
+            "service_token": []
           }
         ],
         "requestBody": {
@@ -3680,7 +3690,8 @@
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "x-eduksx-ability": "sign:seals.write"
       }
     }
   },
@@ -3809,7 +3820,8 @@
         "schema": {
           "type": "string",
           "format": "uuid"
-        }
+        },
+        "example": "01937a00-0000-7000-8000-0000000000a1"
       },
       "Cursor": {
         "name": "cursor",
@@ -3817,7 +3829,8 @@
         "description": "Lesezeichen aus meta.next_cursor",
         "schema": {
           "type": "string"
-        }
+        },
+        "example": "eyJpZCI6IjAxOTM3YTAwIn0"
       },
       "Limit": {
         "name": "limit",
@@ -3827,7 +3840,8 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 100
-        }
+        },
+        "example": 50
       },
       "Sort": {
         "name": "sort",
@@ -3835,7 +3849,8 @@
         "description": "Sortierfeld, mit - absteigend",
         "schema": {
           "type": "string"
-        }
+        },
+        "example": "name"
       },
       "IfMatch": {
         "name": "If-Match",
@@ -3844,7 +3859,8 @@
         "description": "ETag des zuletzt gelesenen Stands",
         "schema": {
           "type": "string"
-        }
+        },
+        "example": "\"01937a00-0000-7000-8000-0000000000a1.3\""
       },
       "IdempotencyKey": {
         "name": "Idempotency-Key",
@@ -3854,20 +3870,11 @@
         "schema": {
           "type": "string",
           "maxLength": 200
-        }
+        },
+        "example": "vereinbarung-2027-0815"
       }
     },
     "responses": {
-      "BadRequest": {
-        "description": "Anfrage nicht lesbar",
-        "content": {
-          "application/problem+json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
       "Unauthenticated": {
         "description": "Nicht angemeldet",
         "content": {

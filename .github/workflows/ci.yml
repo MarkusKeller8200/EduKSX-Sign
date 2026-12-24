@@ -1,0 +1,204 @@
+name: ci
+
+# Prüfungen von EduKSX-Sign. «ci» und «postgres» sind Pflichtprüfungen des Rulesets; der Workflow läuft darum immer
+# (kein paths-ignore). Bei reinen Doku-Änderungen überspringt «aenderungen» die Prüfungen, übersprungene Jobs gelten als
+# bestanden. Ersetzt den Workflow «pruefungen» des Blueprints ([ci] aktiv = false in .github/blueprint.toml).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Programme, mit denen das Modul PDF umwandelt und prüft (wie im Dockerfile)
+  PDF_WERKZEUGE: libreoffice-writer-nogui libreoffice-calc-nogui qpdf ghostscript poppler-utils fonts-dejavu-core fonts-liberation
+
+jobs:
+  aenderungen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      nur_doku: ${{ steps.p.outputs.nur_doku }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: p
+        name: Nur Dokumentation geändert?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, ".github/blueprint")
+          import ci_plan
+          cfg, ev = ci_plan.release.config(), ci_plan.event()
+          nur = (cfg.get("ci", {}).get("nur_doku_ueberspringen", True)
+                 and ci_plan.only_docs(ci_plan.changed_files(ev), ci_plan.doc_patterns(cfg, "ci")))
+          if nur:
+              print("::notice title=ci übersprungen::nur Dokumentation geändert")
+          ci_plan.write_outputs({"nur_doku": "true" if nur else "false"})
+          PY
+
+  ci:
+    needs: aenderungen
+    # !cancelled(): scheitert «aenderungen», läuft die Prüfung trotzdem (kein stilles Überspringen)
+    if: ${{ !cancelled() && needs.aenderungen.outputs.nur_doku != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Tags für die Release-Prüfung
+
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: gd, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Zwischenspeicher Composer und npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/composer
+            ~/.npm
+          key: deps-${{ runner.os }}-${{ hashFiles('composer.lock', 'package-lock.json') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Programme für PDF
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends $PDF_WERKZEUGE
+
+      - name: Anwendung einrichten
+        run: composer setup
+
+      - name: Bekannte Lücken in Abhängigkeiten
+        # scheitert ab Stufe «hoch»
+        run: |
+          composer audit --no-dev --ignore-severity=low --ignore-severity=medium --abandoned=report
+          npm audit --omit=dev --audit-level=high
+
+      - name: Version und CHANGELOG prüfen
+        run: python3 .github/blueprint/release.py check
+
+      - name: OpenAPI-Linter mit Regelsatz eduksx
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint openapi/sign-v1.json --ruleset vendor/eduksx/core/resources/spectral/eduksx.yaml --fail-severity=warn
+
+      - name: composer ci:check
+        run: composer ci:check
+
+  # Gleiche Tests gegen PostgreSQL: Migrationen, CHECK-Regeln, Fremdschlüssel und Typen auch dort
+  postgres:
+    needs: aenderungen
+    if: ${{ !cancelled() && needs.aenderungen.outputs.nur_doku != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: sign
+          POSTGRES_PASSWORD: sign
+          POSTGRES_DB: sign_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sign" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: sign_test
+      DB_USERNAME: sign
+      DB_PASSWORD: sign
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: gd, zip, pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Zwischenspeicher Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Programme für PDF
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends $PDF_WERKZEUGE
+
+      - name: Abhängigkeiten
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Tests auf PostgreSQL
+        # PHPUnit direkt: phpunit.xml gilt, nur die DB_*-Werte aus env überschreiben SQLite
+        env:
+          APP_ENV: testing
+        run: vendor/bin/phpunit
+
+  # Das Image lässt sich bauen, startet und kann Word in PDF/A umwandeln (alle Programme und Schriften sind drin)
+  image:
+    needs: aenderungen
+    if: ${{ !cancelled() && needs.aenderungen.outputs.nur_doku != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Bauen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: eduksx-sign:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Starten und umwandeln
+        run: |
+          docker run -d --name sign --init -e APP_ENV=local -e SIGN_SIGNATURE_DRIVER=fake -p 127.0.0.1:8085:80 eduksx-sign:ci
+          for i in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' sign)" = healthy ] && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8085/health
+          docker exec -u www-data sign php artisan sign:testdaten
+          docker exec -u www-data sign php artisan sign:werkzeuge
+
+      - name: Protokoll bei Fehler
+        if: ${{ failure() }}
+        run: docker logs sign

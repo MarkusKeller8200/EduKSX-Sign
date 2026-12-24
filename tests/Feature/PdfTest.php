@@ -100,4 +100,11 @@ final class PdfTest extends TestCase
             });
         }
     }
+
+    public function test_tools_work_together(): void
+    {
+        $this->artisan('sign:werkzeuge')->assertSuccessful();
+        config(['sign.tools.soffice' => 'gibt-es-nicht']);
+        $this->artisan('sign:werkzeuge')->assertFailed();
+    }
 }
