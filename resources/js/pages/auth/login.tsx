@@ -1,11 +1,22 @@
 import { useForm } from '@inertiajs/react';
-import { Alert, Button, Field, Input } from '@eduksx/ui';
+import { Alert, Button, buttonClasses, Field, Input } from '@eduksx/ui';
 import { KeyRound } from '@eduksx/ui/lucide';
 import { useState } from 'react';
 import PlainLayout from '@/layouts/plain-layout';
 import { passkeysSupported, signInWithPasskey } from '@/lib/passkey';
 
-export default function Login({ passkeys }: { passkeys: boolean }) {
+export default function Login({
+    passkeys,
+    school,
+    federated,
+    failure,
+}: {
+    passkeys: boolean;
+    school: { label: string; url: string } | null;
+    /** Schulkonto für alle; das Passwort gilt nur noch für Notfallkonten */
+    federated: boolean;
+    failure: string | null;
+}) {
     const form = useForm({ email: '', password: '' });
     const [failed, setFailed] = useState(false);
     const [waiting, setWaiting] = useState(false);
@@ -23,6 +34,24 @@ export default function Login({ passkeys }: { passkeys: boolean }) {
 
     return (
         <PlainLayout title="Anmelden" narrow>
+            {failure ? (
+                <Alert variant="destructive" announce>
+                    {failure}
+                </Alert>
+            ) : null}
+            {school ? (
+                <div className="flex flex-col gap-3 border-b border-border pb-5">
+                    <a href={school.url} className={buttonClasses({})}>
+                        Mit {school.label} anmelden
+                    </a>
+                    {federated ? (
+                        <p className="text-sm text-muted-foreground">
+                            Die Anmeldung mit Passwort gilt nur noch für
+                            Notfallkonten.
+                        </p>
+                    ) : null}
+                </div>
+            ) : null}
             <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -56,7 +85,11 @@ export default function Login({ passkeys }: { passkeys: boolean }) {
                         }
                     />
                 </Field>
-                <Button type="submit" loading={form.processing}>
+                <Button
+                    type="submit"
+                    variant={school ? 'outline' : 'default'}
+                    loading={form.processing}
+                >
                     Weiter
                 </Button>
             </form>

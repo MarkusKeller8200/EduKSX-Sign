@@ -42,14 +42,14 @@ export default function PdfView({
         let gone = false;
         let pdf: PDFDocumentProxy | undefined;
         const load = async (): Promise<void> => {
-            const response = await fetch(url, { credentials: 'same-origin' });
-            if (!response.ok) {
-                throw new Error(String(response.status));
-            }
-            pdf = await openPdf(await response.arrayBuffer());
+            pdf = await openPdf(url);
             const pages: PDFPageProxy[] = [];
             for (let number = 1; number <= pdf.numPages; number++) {
                 pages.push(await pdf.getPage(number));
+                if (number === 1 && !gone) {
+                    // die erste Seite sofort zeigen, auch wenn der Rest noch lädt
+                    setState({ url, pages: [...pages], failed: false });
+                }
             }
             if (!gone) {
                 setState({ url, pages, failed: false });

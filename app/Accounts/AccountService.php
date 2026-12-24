@@ -4,6 +4,7 @@ namespace App\Accounts;
 
 use App\Documents\FileVault;
 use App\Documents\FolderService;
+use App\Enums\ParticipantStatus;
 use App\Enums\ProcessStatus;
 use App\Enums\Role;
 use App\Models\Document;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Support\Refused;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Data\Actor;
+use EduKSX\Core\Federation\IdentityLinks;
 use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,18 +27,18 @@ final class AccountService
     public function __construct(private readonly FolderService $folders, private readonly FileVault $vault) {}
 
     /** @return array{user: User, password: string} Startpasswort nur hier im Klartext; die Person ändert es bei der ersten Anmeldung */
-    public function create(string $organizationId, string $name, string $email, Role $role): array
+    public function create(string $organizationId, string $name, string $email, Role $role, bool $emergency = false): array
     {
         $password = self::startPassword();
         $email = Str::lower(trim($email));
         if (User::query()->where('email', $email)->exists()) {
             throw new Refused('email_taken', 'Zu dieser E-Mail-Adresse gibt es schon ein Konto.', 422);
         }
-        $user = DB::transaction(function () use ($organizationId, $name, $email, $role, $password): User {
+        $user = DB::transaction(function () use ($organizationId, $name, $email, $role, $password, $emergency): User {
             $user = new User(['organization_id' => $organizationId, 'name' => trim($name), 'email' => $email, 'role' => $role, 'password' => $password]);
-            $user->save();
+            $user->forceFill(['is_emergency' => $emergency])->save();
             $this->folders->ensureDefaults($user);
-            self::log('account.created', $user, ['role' => $role->value]);
+            self::log('account.created', $user, ['role' => $role->value] + ($emergency ? ['emergency' => true] : []));
 
             return $user;
         });
@@ -60,14 +62,14 @@ final class AccountService
         DB::transaction(function () use ($user, $active): void {
             if (! $active) {
                 $this->assertAdminRemains($user);
-                DB::table('sessions')->where('user_id', $user->id)->delete();
+                self::endSessions([$user->id]);
             }
-            $user->forceFill(['disabled_at' => $active ? null : now()])->save();
+            $user->forceFill(['disabled_at' => $active ? null : now(), 'deletion_announced_at' => null])->save();
             self::log($active ? 'account.enabled' : 'account.disabled', $user);
         });
     }
 
-    /** Neues Startpasswort, zweiter Faktor und Passkeys weg: für Personen, die sich nicht mehr anmelden können. */
+    /** Neues Startpasswort, zweiter Faktor, Passkeys und Verknüpfung mit dem Schulkonto weg: für Personen, die sich nicht mehr anmelden können. */
     public function resetAccess(User $user): string
     {
         $password = self::startPassword();
@@ -77,7 +79,8 @@ final class AccountService
                 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null,
             ])->save();
             Passkeys::forgetAccount($user->id);
-            DB::table('sessions')->where('user_id', $user->id)->delete();
+            IdentityLinks::forgetAccount($user->id);
+            self::endSessions([$user->id]);
             self::log('account.access_reset', $user);
         });
 
@@ -91,14 +94,17 @@ final class AccountService
             throw new Refused('account_active', 'Bitte das Konto zuerst sperren.');
         }
         $running = SignatureProcess::query()->where('initiator_id', $user->id)->where('status', ProcessStatus::Running->value)->exists()
-            || SignatureRequest::query()->where('user_id', $user->id)->where('status', 'open')->exists();
+            || SignatureRequest::query()->where('user_id', $user->id)->where('status', 'open')->exists()
+            // nacheinander: auch wer noch nicht an der Reihe ist
+            || SignatureProcess::query()->where('status', ProcessStatus::Running->value)->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->whereIn('status', [ParticipantStatus::Open->value, ParticipantStatus::Notified->value]))->exists();
         if ($running) {
             throw new Refused('account_in_use', 'Die Person hat noch laufende Prozesse oder offene Anfragen. Bitte diese zuerst abschliessen oder zurückziehen.');
         }
-        $keys = DocumentVersion::query()->where('user_id', $user->id)->pluck('storage_key')->all();
+        $keys = DocumentVersion::query()->where('user_id', $user->id)->pluck('storage_key')->flatMap(fn (string $key): array => [$key, FileVault::previewKey($key)])->all();
         DB::transaction(function () use ($user, $keys): void {
             self::log('account.deleted', $user);
             Passkeys::forgetAccount($user->id);
+            IdentityLinks::forgetAccount($user->id);
             // Entwürfe gehören zur Person; abgeschlossene Prozesse bleiben als Nachweis der anderen Beteiligten
             foreach (SignatureProcess::query()->where('initiator_id', $user->id)->where('status', ProcessStatus::Draft->value)->get() as $draft) {
                 if ($draft->work_storage_key !== null) {
@@ -106,6 +112,8 @@ final class AccountService
                 }
                 $draft->delete();
             }
+            // der Nachweis der anderen nennt weiterhin, wer den Prozess gestartet hat
+            SignatureProcess::query()->where('initiator_id', $user->id)->whereNull('sender_label')->update(['sender_label' => $user->name]);
             // Ordner verweisen auf Dokumente mit «restrict»: zuerst die Dokumente
             Document::query()->where('user_id', $user->id)->get()->each->delete();
             $user->delete();
@@ -117,6 +125,14 @@ final class AccountService
     {
         if ($user->role === Role::Admin && ! User::query()->where('role', Role::Admin->value)->whereNull('disabled_at')->whereKeyNot($user->id)->lockForUpdate()->exists()) {
             throw new Refused('last_admin', 'Mindestens ein aktives Konto der Administration muss bleiben.');
+        }
+    }
+
+    /** @param  array<int, string>  $userIds */
+    public static function endSessions(array $userIds): void
+    {
+        foreach (array_chunk($userIds, 500) as $ids) {
+            DB::table('sessions')->whereIn('user_id', $ids)->delete();
         }
     }
 

@@ -3216,6 +3216,161 @@
         }
       }
     },
+    "/api/v1/me/saved-signature": {
+      "get": {
+        "operationId": "getSavedSignature",
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Gespeicherte Unterschrift lesen",
+        "description": "Eigene sichtbare Unterschrift, `content` ist null, wenn keine gespeichert ist.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SavedSignature"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveSavedSignature",
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Unterschrift speichern",
+        "description": "Sichtbare Unterschrift freiwillig im Konto speichern, verschlüsselt und nur für die Person selbst lesbar. Ohne Rechtswirkung.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Name oder Linien «strokes:BREITExHÖHE;x,y x,y|x,y»"
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SavedSignature"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSavedSignature",
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Gespeicherte Unterschrift löschen",
+        "description": "Gespeicherte Unterschrift löschen; ohne gespeicherte Unterschrift geschieht nichts.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/api/v1/me/signing-preferences": {
       "get": {
         "operationId": "getSigningPreferences",
@@ -5332,6 +5487,21 @@
         },
         "required": [
           "keep"
+        ]
+      },
+      "SavedSignature": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "content"
         ]
       },
       "SigningPreferences": {

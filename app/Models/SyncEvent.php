@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SyncEvent extends Model
 {
+    use BelongsToOrganization;
+
     protected $table = 'sync_events';
 
     protected $guarded = [];

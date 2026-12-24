@@ -76,6 +76,8 @@ final class Catalog
                 'two_factor_last_step' => ['Letzter Code-Zeitschritt', 'verhindert doppelte Nutzung eines Codes', C::Internal],
                 'password_changed_at' => ['Passwort geändert am', 'leer = Startpasswort, Wechsel bei der ersten Anmeldung', C::Internal],
                 'disabled_at' => ['Gesperrt am', 'Austritt oder Sperre', C::Internal],
+                'is_emergency' => ['Notfallkonto', 'für den Ausfall des Schulkontos, nur auf dem Server angelegt', C::Internal],
+                'deletion_announced_at' => ['Löschung angekündigt am', 'Mail an die Administration vor dem automatischen Löschen', C::Internal],
             ]],
             'folders' => [TableKind::Personal, ['Ordner der persönlichen Ablage', 'persönlich', 'angelegt in «Meine Ablage» oder vom Abgleich'], [
                 'user_id' => $owner,
@@ -144,7 +146,7 @@ final class Catalog
                 'reminder_days' => ['Erinnerung', 'Abstand in Tagen', C::Internal],
                 'reminded_at' => ['Zuletzt erinnert am', 'Erinnerung an offene Beteiligte', C::Internal],
                 'seal_after' => ['Danach versiegeln', 'mit dem Siegel der Organisation', C::Internal],
-                'work_storage_key' => ['Arbeitsfassung', 'PDF/A im Objektspeicher, nach dem Abschluss gelöscht', C::Internal],
+                'work_storage_key' => ['Arbeitsfassung', 'PDF/A im Objektspeicher, 90 Tage nach dem Abschluss gelöscht', C::Internal],
                 'work_sha256' => ['Prüfsumme der Arbeitsfassung', 'das unterschreiben alle', C::Internal],
                 'work_page_count' => ['Seiten', 'Seitenzahl der Arbeitsfassung', C::Internal],
                 'source_lock_version' => ['Bearbeitungsstand des Originals', 'zeigt, ob die Arbeitsfassung noch zum Dokument passt', C::Internal],
@@ -222,6 +224,10 @@ final class Catalog
             ]],
             'signing_preferences' => [TableKind::Personal, ['Persönliche Vorgaben', 'persönlich', 'Vorgabe im Assistenten'], [
                 'user_id' => $owner, 'signature_level' => $level, 'jurisdiction' => $law,
+            ]],
+            'saved_signatures' => [TableKind::Personal, ['Gespeicherte sichtbare Unterschrift', 'persönlich', 'freiwillig im Dialog «Unterschrift einfügen» gespeichert, unter «Mein Konto» löschbar'], [
+                'user_id' => $owner,
+                'content' => ['Unterschrift', 'Linien oder Name, verschlüsselt gespeichert', C::Secret],
             ]],
             'signature_requests' => [TableKind::Personal, ['Anfrage im Eingang', 'persönlich', 'Liste «Zu unterschreiben»'], [
                 'user_id' => ['Empfangende Person', 'soll unterschreiben oder genehmigen', C::Internal],

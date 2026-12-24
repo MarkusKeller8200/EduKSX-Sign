@@ -5,7 +5,6 @@ namespace App\Models;
 use EduKSX\Core\Data\RecordsDataChanges;
 use EduKSX\Core\Eloquent\OptimisticLocking;
 use EduKSX\Core\OrganizationContext;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -18,16 +17,10 @@ use LogicException;
  */
 trait FollowsSignRules
 {
-    use HasUuids, OptimisticLocking, RecordsDataChanges;
+    use BelongsToOrganization, HasUuids, OptimisticLocking, RecordsDataChanges;
 
     protected static function bootFollowsSignRules(): void
     {
-        static::addGlobalScope('organization', function (Builder $query): void {
-            $organization = OrganizationContext::current();
-            if ($organization !== null) {
-                $query->where($query->getModel()->qualifyColumn('organization_id'), $organization);
-            }
-        });
         static::creating(function (Model $model): void {
             $organization = OrganizationContext::current();
             $own = (string) ($model->getAttribute('organization_id') ?? $organization);

@@ -9,32 +9,31 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 **Stand Code und CI**
 
-- Das Modul liegt auf `main` (PR 3 vom 24.12.2026). Nachträge aus der Fünf-Punkte-Prüfung kommen als eigener PR.
+- Das Modul liegt auf `main` (PR 3, 22, 24 und 25 vom 24.12.2026). Die übrigen Punkte aus dem Konzept kommen als eigener PR.
 - Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
 - Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
-- Prüfen: `composer ci:check` (98 Tests, parallel rund 7 Sekunden).
+- Prüfen: `composer ci:check` (123 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 
 | Punkt | Wer | Issue | Status |
 | --- | --- | --- | --- |
 | Modul lokal testen (`scripts/deploy-lokal.cmd`) und abnehmen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#9](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/9) | Offen |
-| PDF-Editor testen: Kästchen, Unterschrift, Herunterladen mit Einträgen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#23](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/23) | Im Test |
-| DSFA bzw. Vorabkontrolle, Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
+| PDF-Editor testen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#23](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/23) | Im Test |
+| Gespeicherte Unterschrift testen (SG8) | Projektverantwortliche:r | [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13) | Im Test |
+| Externe Personen: beschlossen, folgt mit EduKSX-Portal (SG9) | Projektverantwortliche:r | [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14) | Im Test |
+| Fristen und Löschen testen | Projektverantwortliche:r | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Im Test |
+| Grosse Dateien: gemessen, Ziel erreicht | Projektverantwortliche:r | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Im Test |
+| Schulkonto: App bei Entra registrieren, Probe nach [BETRIEB.md](BETRIEB.md) Abschnitt 4 | Projektverantwortliche:r | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
+| Betrieb: Anbieter für den Speicher in der Schweiz, ClamAV, WAL-Archivierung, Sicherung der Dateien und Schlüssel | Projektverantwortliche:r | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
+| Signaturstufen: Vorschlag [SIGNATURSTUFEN.md](SIGNATURSTUFEN.md) rechtlich bestätigen | Projektverantwortliche:r | [#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15) | In Arbeit |
+| DSFA bzw. Vorabkontrolle mit Fachperson, dazu [SICHERHEITSKONZEPT.md](SICHERHEITSKONZEPT.md), Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
 | Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
-| Konformität: nach dem Merge «Konformität prüfen» nochmals laufen lassen | Agent | [#5](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/5) | In Arbeit |
 | Signaturdienst: Zugang zu DeepSign beschaffen, Vertrag und Probelauf nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
 | Siegel: Profil und Zertifikat | EduKSX-Connectors, Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | Offen |
 | Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | Offen |
-| Entscheid SG8, Bild der Unterschrift | Projektverantwortliche:r | [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13) | Offen |
-| Entscheid SG9, externe Personen | Projektverantwortliche:r | [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14) | Offen |
-| Signaturstufen für die Dokumente der Schule | Projektverantwortliche:r | [#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15) | Offen |
-| Austritt und Fristen | Projektverantwortliche:r | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Offen |
-| Anmeldung über OIDC, Notfallkonten | Agent nach Freigabe | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | Offen |
-| Test mit EduKSX-Time und Staffing | Agent nach Freigabe | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | Offen |
-| Grosse Dateien messen | Agent nach Freigabe | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Offen |
+| Test mit EduKSX-Time und Staffing | wartet auf diese Module | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | Offen |
 | Rechteübersicht im Konto, fertige Version von `@eduksx/ui` | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | Offen |
-| Betrieb: Speicher, Virenprüfung, Mandantentrennung | Projektverantwortliche:r | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | Offen |
 | Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | – | Offen |
 
 **Hinweise für die Arbeit**
@@ -50,6 +49,10 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
   Hilfe (`public/images/hilfe`) mit erfundenen Daten neu aufnehmen.
 - `scripts/deploy-lokal.sh` schreibt die Startpasswörter der Testkonten nach `eduksx-signr-startpasswoerter.txt` im Benutzerordner. Der
   Inhalt gehört nie in Chat, Issue oder Repository.
+- Tabellen auf SQLite sind STRICT: neue Spalten nur mit `StrictSchema::addColumns`, Prüfregeln so schreiben, dass sie auch auf PostgreSQL
+  gelten (`in (false, true)` statt `in (0, 1)`).
+- Neue Tabellen mit Personendaten brauchen einen Platz in `PersonExport`, im Datenkatalog und, falls endgültig gelöscht wird, in
+  `app/Support/Erasures.php`.
 
 **Arbeitsregeln** (siehe AGENTS.md): Jedes Thema als Issue mit `triage`, Releases, Tags und `VERSION` nur nach Freigabe, Löschen nur nach Rückfrage.
 
@@ -78,8 +81,19 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - `resources/js/components/annotation-marks.tsx` und `app/Pdf/Overlay.php` zeichnen dasselbe: Masse immer an beiden Stellen ändern.
   Das Format der gezeichneten Unterschrift steht in `app/Pdf/Handwriting.php` und `resources/js/lib/handwriting.ts`.
 
+### Sitzung 2026-12-24 (5) – Rest aus dem Konzept
+
+- Umgesetzt: Löschfristen, gespeicherte Unterschrift, Anmeldung mit dem Schulkonto und Notfallkonten, Sicherung mit Löschregister,
+  Objektspeicher mit S3, schneller Aufbau grosser PDF, Höchstdauer einer Sitzung, Tests zu Mandanten und Rechten.
+- Zwei Lücken geschlossen: Protokolle von Abgleich und Prozessen hatten keinen Filter nach Organisation.
+- Neue Unterlagen: Betriebshandbuch, Sicherheitskonzept mit ASVS-Selbstprüfung, Vorschlag zu den Signaturstufen.
+- Unabhängige Datenschutzprüfung mit neun Befunden, alle behoben: [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md).
+- Das Schulkonto ist nur mit einem nachgebauten Mandanten geprüft, der Objektspeicher nur mit SeaweedFS.
+
 ## Entscheide
 
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Kacheln): Ablage 90 Tage nach Sperrung, Nachweise 10 Jahre (SG10); Unterschrift
+  freiwillig im Konto speichern (SG8); externe Personen später über EduKSX-Portal (SG9).
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
-  Finger, Stift oder als Text. SG8 (gespeichertes Bild) bleibt offen.
+  Finger, Stift oder als Text. SG8 später am selben Tag entschieden.
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.

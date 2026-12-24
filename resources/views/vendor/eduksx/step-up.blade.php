@@ -30,6 +30,11 @@
                 </div>
                 <button type="submit" class="inline-flex h-9 w-fit cursor-pointer items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ __('eduksx::auth.step_up_submit') }}</button>
             </form>
+            @if (($provider = \EduKSX\Core\Federation\Federation::provider((string) session(\EduKSX\Core\Federation\Federation::SESSION_PROVIDER)))?->secondFactor)
+                <p class="border-t border-border pt-5 text-sm">
+                    <a href="{{ route('eduksx.federation.step-up', ['provider' => $provider->key]) }}" class="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Mit {{ $provider->label }} bestätigen</a>
+                </p>
+            @endif
         </main>
     </body>
 </html>

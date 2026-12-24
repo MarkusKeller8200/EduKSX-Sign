@@ -19,6 +19,7 @@
         "laravel/framework": "^13.46",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "tecnickcom/tc-lib-barcode": "^2.17",
         "tecnickcom/tcpdf": "^7.0.29",
         "web-auth/webauthn-lib": "^5.3.18"
@@ -80,6 +81,7 @@
             "@types:check",
             "@php artisan test"
         ],
+        "pre-autoload-dump": "Aws\\Script\\Composer\\Composer::removeUnusedServices",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
@@ -98,6 +100,9 @@
         ]
     },
     "extra": {
+        "aws/aws-sdk-php": [
+            "S3"
+        ],
         "laravel": {
             "dont-discover": []
         }

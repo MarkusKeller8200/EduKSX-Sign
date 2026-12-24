@@ -54,6 +54,8 @@ Route::middleware(['auth', 'second-factor'])->group(function (): void {
     Route::put('/konto/passwort', [AccountController::class, 'updatePassword'])->middleware('throttle:sign-login');
     Route::middleware('eduksx.step-up')->group(function (): void {
         Route::get('/konto/export', [AccountController::class, 'export']);
+        Route::post('/konto/schulkonto', [AccountController::class, 'linkSchool']);
+        Route::delete('/konto/schulkonto', [AccountController::class, 'unlinkSchool']);
         Route::post('/konto/passkeys/optionen', [AccountController::class, 'passkeyOptions']);
         Route::post('/konto/passkeys', [AccountController::class, 'storePasskey']);
         Route::delete('/konto/passkeys/{id}', [AccountController::class, 'destroyPasskey']);
@@ -70,6 +72,10 @@ Route::middleware(['auth', 'second-factor'])->group(function (): void {
                 Route::post('/konten/{id}/zuruecksetzen', [Admin\UserController::class, 'reset']);
                 Route::delete('/konten/{id}', [Admin\UserController::class, 'destroy']);
             });
+        });
+        Route::middleware('can:users.manage')->group(function (): void {
+            Route::get('/anmeldung', [Admin\LoginModeController::class, 'show']);
+            Route::put('/anmeldung', [Admin\LoginModeController::class, 'update'])->middleware('eduksx.step-up');
         });
         Route::middleware('can:settings.manage')->group(function (): void {
             Route::get('/angaben', [Admin\OperatorController::class, 'edit']);

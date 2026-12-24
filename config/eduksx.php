@@ -168,6 +168,37 @@ return [
         'passkeys' => ['rp_id' => env('EDUKSX_PASSKEYS_RP_ID'), 'rp_name' => 'EduKSX-Sign', 'origins' => []],
     ],
 
+    // Anmeldung mit dem Schulkonto (Microsoft Entra, fester Mandant). Aus, solange Mandant und Client leer sind. Das
+    // Client-Geheimnis steht nur in der Umgebung: EDUKSX_FEDERATION_SCHULE_SECRET. Prüfen: eduksx:anmeldung-pruefen schule
+    'federation' => [
+        'routes' => (string) env('EDUKSX_ENTRA_TENANT', '') !== '' && (string) env('EDUKSX_ENTRA_CLIENT', '') !== '',
+        'prefix' => 'anmelden/extern',
+        'middleware' => ['web'],
+        'discovery_ttl' => 3600,
+        'jwks_ttl' => 3600,
+        'jwks_refresh_seconds' => 60,
+        'leeway' => 60,
+        'after_logout' => '/anmelden',
+        'guard' => null,
+        'mixed_allowed' => false,
+        'login_only' => false,
+        'profile_claims' => [],
+        'link_label' => null,
+        'link_requests' => false,
+        'backchannel_logout' => false,
+        'ident_provider' => null,
+        'passkey_setup_url' => null,
+        'passkey_alert_after' => 5,
+        'providers' => (string) env('EDUKSX_ENTRA_TENANT', '') !== '' && (string) env('EDUKSX_ENTRA_CLIENT', '') !== '' ? [
+            'schule' => [
+                'kind' => 'entra', 'tenant_id' => env('EDUKSX_ENTRA_TENANT'), 'client_id' => env('EDUKSX_ENTRA_CLIENT'),
+                'label' => env('EDUKSX_ENTRA_LABEL', 'Schulkonto (Microsoft)'), 'scopes' => ['openid'],
+                // nur wenn der Mandant die Angaben «amr» und «auth_time» im ID-Token liefert (docs/BETRIEB.md)
+                'second_factor' => (bool) env('EDUKSX_ENTRA_SECOND_FACTOR', false),
+            ],
+        ] : [],
+    ],
+
     'step_up' => [
         'routes' => true,
         'path' => 'bestaetigen',
@@ -176,6 +207,34 @@ return [
         'home' => '/ablage',
         'own_factor' => false,
     ],
+
+    // Verschlüsselte Sicherung der Datenbank (docs/BETRIEB.md). Täglich, sobald ein öffentlicher Schlüssel gesetzt ist; die
+    // Dateien der Ablage sichert der Betrieb getrennt, sie sind schon verschlüsselt
+    'backups' => [
+        'features' => ['list' => true, 'create' => true, 'download' => false, 'restore_command' => true],
+        'sensitive' => true,
+        'download_sensitive' => false,
+        'self_hosted' => true,
+        'public_key' => env('EDUKSX_BACKUP_PUBLIC_KEY'),
+        'path' => env('EDUKSX_BACKUP_PATH'),
+        'work_path' => env('EDUKSX_BACKUP_WORK_PATH'),
+        'operation_path' => env('EDUKSX_BACKUP_OPERATION_PATH'),
+        'environments' => ['dev', 'test', 'staging', 'prod'],
+        'skip_tables' => ['sessions', 'cache', 'cache_locks'],
+        'keep_tables' => [],
+        'download_middleware' => null,
+        'download_limit' => 2,
+        'retention_days' => 30,
+        'manifest_retention_days' => 365,
+        'max_age_hours' => 26,
+        'list_limit' => 50,
+        'routes' => false,
+        'route_path' => 'admin/sicherungen',
+        'middleware' => null,
+    ],
+
+    // Löschregister: Nach dem Zurückspielen verschwinden inzwischen Gelöschte wieder (App\Support\Erasures)
+    'erasure' => ['key' => env('EDUKSX_ERASURE_KEY'), 'previous_keys' => [], 'path' => env('EDUKSX_ERASURE_PATH'), 'targets' => []],
 
     'rate_limit' => ['api' => (int) env('EDUKSX_RATE_LIMIT_API', 120)],
 

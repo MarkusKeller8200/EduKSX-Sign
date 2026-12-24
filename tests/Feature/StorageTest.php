@@ -63,6 +63,28 @@ final class StorageTest extends TestCase
         }
     }
 
+    public function test_parts_of_a_file_match_the_whole(): void
+    {
+        $user = $this->person();
+        // über, auf und unter der Grenze der verschlüsselten Blöcke
+        foreach ([200000, 131072, 65536, 10] as $size) {
+            $content = random_bytes($size);
+            $path = '/api/v1/me/documents/'.$this->upload($user, $content, "Daten{$size}.bin")['data']['id'].'/content';
+            $whole = $this->get($path)->assertOk()->assertHeader('Accept-Ranges', 'bytes')->assertHeader('Content-Length', (string) $size);
+            $this->assertSame($content, $whole->streamedContent());
+            foreach ([[0, 0], [0, 9], [65530, 65540], [65536, 131071], [131071, 131072], [$size - 1, $size + 50]] as [$from, $to]) {
+                if ($from < $size) {
+                    $last = min($to, $size - 1);
+                    $part = $this->get($path, ['Range' => "bytes={$from}-{$to}"])->assertStatus(206)->assertHeader('Content-Range', "bytes {$from}-{$last}/{$size}");
+                    $this->assertSame(substr($content, $from, $to - $from + 1), $part->streamedContent());
+                }
+            }
+            foreach (['bytes=5-2', 'bytes=0-1,4-5', "bytes={$size}-"] as $range) {
+                $this->get($path, ['Range' => $range])->assertOk()->assertHeader('Content-Length', (string) $size);
+            }
+        }
+    }
+
     public function test_storage_of_others_is_invisible(): void
     {
         $document = $this->upload($this->person(), $this->pdf())['data'];

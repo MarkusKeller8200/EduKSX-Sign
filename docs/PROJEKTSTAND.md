@@ -16,6 +16,9 @@
 | Siegel, Abgleich (nur Test) | F-12, F-15 | unveröffentlicht | In Arbeit |
 | Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
 | Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |
+| Schulkonto über OIDC, Notfallkonten (nur mit nachgebautem Mandanten geprüft) | G-05 | unveröffentlicht | Im Test |
+| Gespeicherte Unterschrift, Löschfristen | SG8, SG10, P-07, G-04 | unveröffentlicht | Im Test |
+| Sicherung mit Löschregister, Objektspeicher S3, [Betriebshandbuch](BETRIEB.md) | NF-02, G-14, G-15 | unveröffentlicht | Im Test |
 | Docker-Image, lokales Deployment, CI | – | unveröffentlicht | Im Test |
 
 ## Offen bzw. geplant
@@ -29,5 +32,7 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. 
 - `app/Processes` Ablauf: `ProcessService` (Entwurf, Senden, Zurückziehen), `RequestService` (Eingang), `ProcessFinisher` (Auftrag an den
   Dienst, Abschluss, läuft in der Warteschlange), `Maintenance` (Zeitplan).
 - `app/Signature`, `app/Seals`, `app/Sync` Treiber `connectors`, `fake`, `off`; `fake` ist in Produktion gesperrt.
+- `app/Auth` zweiter Faktor, Schulkonto (`FederatedAccounts`). `app/Accounts` Konten, Export, Löschen nach Austritt. `app/Support/Erasures`
+  hält Löschungen für das Zurückspielen fest.
 - `app/Modules` Anfragen anderer Module und Rückmeldungen. API unter `/api/v1`, beschrieben in `openapi/sign-v1.json`.
-- Prüfen: `composer ci:check` (98 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
+- Prüfen: `composer ci:check` (123 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.

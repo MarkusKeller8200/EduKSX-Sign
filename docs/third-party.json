@@ -652,6 +652,32 @@
       "license": "PHP-3.01 AND Apache-2.0",
       "vermarkten": "frei",
       "url": "https://hub.docker.com/_/php"
+    },
+    {
+      "id": "packagist:league/flysystem-aws-s3-v3",
+      "group": "laufzeit",
+      "name": "Flysystem-Adapter für S3 (league/flysystem-aws-s3-v3)",
+      "use": "Dateien in einem Objektspeicher mit S3-Schnittstelle, nur wenn eingerichtet",
+      "license": "MIT",
+      "vermarkten": "frei",
+      "url": "https://github.com/thephpleague/flysystem-aws-s3-v3",
+      "check": {
+        "type": "packagist",
+        "package": "league/flysystem-aws-s3-v3"
+      }
+    },
+    {
+      "id": "packagist:aws/aws-sdk-php",
+      "group": "laufzeit",
+      "name": "AWS SDK für PHP (aws/aws-sdk-php), nur der Teil S3",
+      "use": "spricht die S3-Schnittstelle; keine Verbindung zu AWS, ausser der Betrieb richtet sie ein",
+      "license": "Apache-2.0",
+      "vermarkten": "frei",
+      "url": "https://github.com/aws/aws-sdk-php",
+      "check": {
+        "type": "packagist",
+        "package": "aws/aws-sdk-php"
+      }
     }
   ]
 }

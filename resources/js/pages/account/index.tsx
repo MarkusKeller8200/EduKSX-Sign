@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     Alert,
     Button,
@@ -8,13 +8,15 @@ import {
     Input,
     NativeSelect,
 } from '@eduksx/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageBand, PageSection } from '@/components/page-layout';
+import SignaturePreview from '@/components/signature-preview';
 import { useAction } from '@/hooks/use-action';
 import AppShell from '@/layouts/app-shell';
 import { api } from '@/lib/api';
 import { date, dateTime } from '@/lib/format';
 import { createPasskey, passkeysSupported } from '@/lib/passkey';
+import type { SharedProps } from '@/types/shared';
 
 type Passkey = {
     id: string;
@@ -22,8 +24,11 @@ type Passkey = {
     last_used_on?: string | null;
 };
 
+type School = { label: string; linked: boolean; removable: boolean };
+
 export default function Account({
     account,
+    school,
     passkeys,
     preferences,
     levels,
@@ -31,6 +36,7 @@ export default function Account({
     grants,
 }: {
     account: { name: string; email: string; role: string };
+    school: School | null;
     passkeys: Passkey[] | null;
     preferences: { signature_level: string; jurisdiction: string };
     levels: Record<string, string>;
@@ -108,6 +114,7 @@ export default function Account({
                     </Button>
                 </div>
             </PageSection>
+            <SavedSignature />
             <PageSection title="Passwort" panel={false}>
                 <Link
                     href="/konto/passwort"
@@ -119,6 +126,7 @@ export default function Account({
                     Passwort ändern
                 </Link>
             </PageSection>
+            {school ? <SchoolAccount school={school} /> : null}
             {passkeys ? <Passkeys passkeys={passkeys} /> : null}
             <PageSection
                 title="Zugriffe auf Ihre Ablage"
@@ -160,6 +168,92 @@ export default function Account({
                 </a>
             </PageSection>
         </AppShell>
+    );
+}
+
+function SchoolAccount({ school }: { school: School }) {
+    const { errors } = usePage<SharedProps>().props;
+
+    return (
+        <PageSection
+            title={school.label}
+            description={
+                school.linked
+                    ? 'Ihr Konto ist verknüpft. Sie können sich damit anmelden.'
+                    : 'Verknüpfen Sie Ihr Konto einmal, danach melden Sie sich mit dem Schulkonto an. Nach der Anmeldung dort bestätigen Sie die Verknüpfung mit Ihrem Passwort.'
+            }
+            panel={false}
+        >
+            {errors.school ? (
+                <Alert variant="destructive" announce>
+                    {errors.school}
+                </Alert>
+            ) : null}
+            {!school.linked ? (
+                <Button
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() => router.post('/konto/schulkonto')}
+                >
+                    Verknüpfen
+                </Button>
+            ) : school.removable ? (
+                <Button
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() => router.delete('/konto/schulkonto')}
+                >
+                    Verknüpfung lösen und abmelden
+                </Button>
+            ) : null}
+        </PageSection>
+    );
+}
+
+function SavedSignature() {
+    const [content, setContent] = useState<string | null>(null);
+    const { run } = useAction();
+    useEffect(() => {
+        api<{ content: string | null }>('GET', '/me/saved-signature').then(
+            (saved) => setContent(saved.content),
+            () => undefined,
+        );
+    }, []);
+
+    return (
+        <PageSection
+            title="Gespeicherte Unterschrift"
+            description="Freiwillig, für das Einfügen in PDF-Dokumente. Nur Sie sehen sie. Sie ist ein sichtbares Zeichen und beweist nicht, wer unterschrieben hat."
+            panel={false}
+        >
+            {content ? (
+                <div className="flex max-w-xl flex-col items-start gap-3">
+                    <SignaturePreview content={content} />
+                    <DeleteButton
+                        itemName="Gespeichert"
+                        itemKind="Unterschrift"
+                        consequence="Dokumente, in denen sie schon steht, bleiben unverändert."
+                        size="sm"
+                        onDelete={() =>
+                            void run(
+                                () => api('DELETE', '/me/saved-signature'),
+                                'Unterschrift gelöscht.',
+                                false,
+                            ).then((ok) => {
+                                if (ok) {
+                                    setContent(null);
+                                }
+                            })
+                        }
+                    />
+                </div>
+            ) : (
+                <p className="text-sm">
+                    Keine Unterschrift gespeichert. Beim Einfügen einer
+                    Unterschrift in ein PDF können Sie sie speichern.
+                </p>
+            )}
+        </PageSection>
     );
 }
 

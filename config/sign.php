@@ -93,13 +93,20 @@ return [
         'second_factor' => (bool) env('SIGN_SECOND_FACTOR', true),
         // Zugriff auf eine fremde Ablage (SGN-P-06): Gültigkeit in Stunden
         'grant_hours' => 24,
+        'session_hours' => 12,  // längste Dauer einer Sitzung, auch bei dauernder Nutzung
     ],
 
     'retention' => [
         // offene Prozesse verfallen so viele Tage nach ihrer Frist
         'expire_after_due_days' => 30,
         // Dateien und Angaben abgeschlossener Prozesse aus Modulen (Zwischenspeicher, kein Archiv)
-        'module_process_days' => 90,
+        'process_file_days' => 90,
+        // gesperrte Konten samt Ablage (Entscheid 24.12.2026, Issue 16); 0 = nur von Hand löschen
+        'departed_account_days' => (int) env('SIGN_DEPARTED_ACCOUNT_DAYS', 90),
+        // so viele Tage vorher erhält die Administration eine Ankündigung
+        'departed_notice_days' => 14,
+        // Nachweise (Prozess, Protokoll, Prüfsummen, Siegel) nach dem Abschluss: Höchstdauer nach IDG § 5; 0 = nie löschen
+        'evidence_years' => (int) env('SIGN_EVIDENCE_YEARS', 10),
         'sync_event_days' => 90,
         'callback_days' => 90,
     ],

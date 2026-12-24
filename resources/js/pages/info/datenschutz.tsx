@@ -17,9 +17,13 @@ export default function Privacy({ title }: { title: string }) {
                 <ul>
                     <li>
                         Konto: Name, E-Mail-Adresse, Rolle, zweiter Faktor und
-                        Passkeys.
+                        Passkeys. Mit dem Schulkonto kommt dessen Kennung dazu.
                     </li>
                     <li>Ihre Dokumente mit allen Versionen und Anmerkungen.</li>
+                    <li>
+                        Ihre sichtbare Unterschrift, wenn Sie sie im Konto
+                        speichern. Das ist freiwillig.
+                    </li>
                     <li>
                         Signaturprozesse: wer wann angefragt wurde,
                         unterschrieben, genehmigt oder abgelehnt hat.
@@ -59,6 +63,14 @@ export default function Privacy({ title }: { title: string }) {
                     <li>
                         Dokumente bleiben, bis Sie sie löschen oder das Konto
                         gelöscht wird.
+                    </li>
+                    <li>
+                        Nach einem Austritt sperrt die Schule das Konto. 90 Tage
+                        später werden Konto und Ablage gelöscht.
+                    </li>
+                    <li>
+                        Nachweise abgeschlossener Unterschriften bleiben 10
+                        Jahre. Die Schule kann andere Fristen festlegen.
                     </li>
                     <li>
                         Dateien aus anderen Modulen werden nach dem Abschluss
