@@ -51,10 +51,12 @@ return [
     */
     'signature' => [
         'driver' => env('SIGN_SIGNATURE_DRIVER', 'off'),
+        // Adresse der Deepsign-API ohne /api/v1, z. B. http://connectors:8080/deepsign
         'connector_url' => env('SIGN_SIGNATURE_CONNECTOR_URL', ''),
         'connector_api_key' => env('SIGN_SIGNATURE_CONNECTOR_API_KEY', ''),
         'dry_run' => (bool) env('SIGN_SIGNATURE_DRY_RUN', false),
         'timeout_seconds' => 60,
+        // derselbe Wert wie DEEPSIGN_WEBHOOK_SECRET in EduKSX-Connectors
         'webhook_secret' => env('DEEPSIGN_WEBHOOK_SECRET', ''),
         // Stufen, die der Dienst laut Vertrag anbietet (SGN-P-01); leer = keine über den Dienst
         'levels' => array_values(array_filter(explode(',', (string) env('SIGN_SIGNATURE_LEVELS', 'advanced')))),

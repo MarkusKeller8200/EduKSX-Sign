@@ -12,7 +12,7 @@
 | Signaturprozess, Eingang, Ergebnis mit Protokoll | F-07 bis F-11, F-13, F-18 | unveröffentlicht | Im Test |
 | Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | unveröffentlicht | Im Test |
 | Prüfbericht | F-17 | unveröffentlicht | Im Test |
-| Anbindung an EduKSX-Connectors (Signatur) | NF-01, SG4 | unveröffentlicht | In Arbeit |
+| Anbindung an DeepSign über EduKSX-Connectors, Vertrag 2.0 ([Anleitung](SIGNATURDIENST.md)) | NF-01, SG4 | unveröffentlicht | Im Test |
 | Siegel, Abgleich (nur Test) | F-12, F-15 | unveröffentlicht | In Arbeit |
 | Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
 | Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |

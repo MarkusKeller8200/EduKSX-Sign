@@ -37,6 +37,7 @@ PHP 8.5, Composer, Node 26, dazu LibreOffice, Ghostscript, qpdf und Poppler.
 composer setup                      # Abhängigkeiten, .env, Datenbank, Oberfläche
 php artisan sign:testdaten          # Testkonten mit Startpasswort (nur local)
 php artisan sign:werkzeuge          # Programme für die Umwandlung prüfen
+php artisan sign:signaturdienst     # Anbindung an DeepSign prüfen, ohne ein Dokument zu senden (docs/SIGNATURDIENST.md)
 composer dev                        # Server, Warteschlange, Oberfläche
 composer ci:check                   # alle Prüfungen
 bash scripts/tests-parallel.sh      # nur die Tests, parallel
