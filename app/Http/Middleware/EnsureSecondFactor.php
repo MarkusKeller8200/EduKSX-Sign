@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Auth\TwoFactor;
 use App\Models\User;
 use Closure;
+use EduKSX\Core\Federation\AuthMode;
 use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,10 @@ final class EnsureSecondFactor
     {
         $user = $request->user();
         if ($user instanceof User && $user->isActive() && (TwoFactor::confirmed($request) || ! TwoFactor::required())) {
-            return $user->password_changed_at === null && ! $request->is('konto/passwort', 'anmelden/ersatzcodes') ? $this->changePassword($request) : $next($request);
+            // wer sich nur noch mit dem Schulkonto anmeldet, braucht kein eigenes Passwort
+            $needsPassword = $user->password_changed_at === null && ($user->is_emergency || AuthMode::current() !== 'federated');
+
+            return $needsPassword && ! $request->is('konto/passwort', 'anmelden/ersatzcodes') ? $this->changePassword($request) : $next($request);
         }
         Auth::guard('web')->logout();
         $request->session()->invalidate();

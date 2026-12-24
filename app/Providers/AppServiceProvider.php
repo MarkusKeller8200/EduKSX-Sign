@@ -2,21 +2,30 @@
 
 namespace App\Providers;
 
+use App\Auth\FederatedAccounts;
 use App\Auth\TwoFactor;
 use App\Data\Catalog;
 use App\Data\SignPurposes;
 use App\Documents\ClamAvScanner;
 use App\Documents\NoVirusScanner;
 use App\Documents\VirusScanner;
+use App\Enums\Role;
+use App\Mail\LoginNotice;
 use App\Models\User;
 use App\Signature\ConnectorsSignatureService;
 use App\Signature\SignatureService;
+use App\Support\LocalTime;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\StepUp;
+use EduKSX\Core\Federation\Events\BreakGlassLogin;
+use EduKSX\Core\Federation\Events\FederationGraceEnding;
+use EduKSX\Core\Federation\Federation;
 use EduKSX\Core\Http\SearchIndex;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
@@ -66,9 +75,21 @@ class AppServiceProvider extends ServiceProvider
         StepUp::verifyUsing(fn (mixed $user, string $code): bool => $user instanceof User && app(TwoFactor::class)->check($user, $code));
         StepUp::ownFactorUsing(fn (mixed $user): bool => $user instanceof User && $user->hasTotp());
 
+        Federation::accountsUsing(app(FederatedAccounts::class));
+        Event::listen(BreakGlassLogin::class, fn () => self::tellAdmins('Anmeldung mit einem Notfallkonto', ['Eben hat sich jemand mit einem Notfallkonto angemeldet. War das nicht abgesprochen, handeln Sie sofort: Konto auf dem Server zurücksetzen und das Sicherheitsprotokoll prüfen.']));
+        Event::listen(FederationGraceEnding::class, fn (FederationGraceEnding $event) => self::tellAdmins('Frist zum Verknüpfen läuft bald ab', ['Am '.$event->endsAt->setTimezone(LocalTime::ZONE)->format('d.m.Y').' endet die Frist. '.count($event->accountIds).' Konten sind noch nicht mit dem Schulkonto verknüpft.']));
+
         RateLimiter::for('sign-login', fn (Request $request): Limit => Limit::perMinute(20)->by('login:'.$request->ip()));
         RateLimiter::for('sign-api', fn (Request $request): Limit => Limit::perMinute(600)->by('api:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('sign-code', fn (Request $request): Limit => Limit::perMinute(10)->by('code:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('sign-modules', fn (Request $request): Limit => Limit::perMinute(300)->by('modules:'.$request->ip()));
+    }
+
+    /** @param  list<string>  $lines */
+    private static function tellAdmins(string $title, array $lines): void
+    {
+        foreach (User::query()->where('role', Role::Admin->value)->where('is_emergency', false)->whereNull('disabled_at')->pluck('email') as $email) {
+            Mail::to($email)->queue(new LoginNotice($title, $lines));
+        }
     }
 }

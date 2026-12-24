@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\SchoolLogin;
 use App\Auth\TwoFactor;
 use App\Models\User;
 use Closure;
@@ -13,15 +14,18 @@ use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\PasswordRules;
 use EduKSX\Core\Auth\Totp;
 use EduKSX\Core\Data\Actor;
+use EduKSX\Core\Federation\AuthMode;
+use EduKSX\Core\Federation\Federation;
+use EduKSX\Core\Http\Controllers\FederationController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /** Anmeldung mit lokalem Konto: Passwort und Code, oder Passkey. Keine Registrierung; Konten legt die Administration an. */
 final class LoginController
@@ -32,7 +36,7 @@ final class LoginController
     {
         Inertia::clearHistory();
 
-        return Inertia::render('auth/login', ['passkeys' => Passkeys::available()]);
+        return Inertia::render('auth/login', ['passkeys' => Passkeys::available(), 'school' => SchoolLogin::button(), 'federated' => AuthMode::current() === 'federated', 'failure' => session(Federation::FAILURE)]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -41,8 +45,8 @@ final class LoginController
         $email = Str::lower(trim((string) $data['email']));
         $this->throttled($email, $request, 'email');
         $user = User::query()->where('email', $email)->first();
-        // auch ohne Konto ein Vergleich, damit die Antwortzeit nichts über Konten verrät
-        $matches = Hash::check((string) $data['password'], $user->password ?? self::dummyHash());
+        // auch ohne Konto ein Vergleich, damit die Antwortzeit nichts über Konten verrät; prüft auch den Anmeldemodus
+        $matches = AuthMode::attemptLocal($user, (string) $data['password']);
         if ($user === null || ! $matches || ! $user->isActive()) {
             LoginThrottle::hit($email, $request->ip());
             $this->log('login.failed', $user, ['step' => 'password']);
@@ -52,6 +56,7 @@ final class LoginController
         if (! TwoFactor::required()) {
             $this->log('login.succeeded', $user);
             $this->twoFactor->signIn($request, $user);
+            AuthMode::localLoginSucceeded($user);
 
             return redirect()->intended('/ablage');
         }
@@ -125,18 +130,26 @@ final class LoginController
         abort_unless(Passkeys::available(), 404);
         $data = $request->validate(['credential' => ['required', 'string', 'max:20000']]);
         try {
-            $id = Passkeys::login($request, (string) $data['credential'], fn (string $id): bool => User::query()->find($id)?->isActive() ?? false);
+            $id = Passkeys::login($request, (string) $data['credential'], fn (string $id): bool => self::mayUsePasskey($id));
         } catch (PasskeyFailed) {
             throw ValidationException::withMessages(['credential' => 'Die Anmeldung mit Passkey hat nicht geklappt. Bitte nochmals versuchen oder das Passwort verwenden.']);
         }
-        $this->twoFactor->signIn($request, User::query()->findOrFail($id), passkey: true);
+        $this->twoFactor->signIn($request, User::query()->findOrFail($id), stepUp: false);
+        AuthMode::localLoginSucceeded(User::query()->findOrFail($id));
 
         return new JsonResponse(['next' => redirect()->intended('/ablage')->getTargetUrl()]);
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): SymfonyResponse
     {
         $user = $request->user();
+        if ($request->session()->has(Federation::SESSION_PROVIDER)) {
+            Inertia::clearHistory();
+            $response = app(FederationController::class)->logout($request);
+
+            // zum Anbieter mit einem vollen Seitenwechsel, nicht als Abfrage im Hintergrund
+            return $response instanceof RedirectResponse && ! str_starts_with($response->getTargetUrl(), url('/')) ? Inertia::location($response->getTargetUrl()) : $response;
+        }
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -158,6 +171,7 @@ final class LoginController
         }
         $key = 'totp:'.$user->id;
         $this->throttled($key, $request, 'code');
+        $federated = $this->twoFactor->pendingFederated($request);
         $response = $check($user, (string) $data['code']);
         if ($response === null) {
             LoginThrottle::hit($key, $request->ip());
@@ -166,6 +180,9 @@ final class LoginController
         }
         LoginThrottle::clear($key, $request->ip());
         $this->log('login.succeeded', $user);
+        if (! $federated) {
+            AuthMode::localLoginSucceeded($user);
+        }
 
         return $response;
     }
@@ -185,10 +202,10 @@ final class LoginController
         LocalLogin::log($event, (string) config('sign.organization_id'), $user === null ? null : new Actor('user', $user->id), $details);
     }
 
-    private static function dummyHash(): string
+    private static function mayUsePasskey(string $id): bool
     {
-        static $hash = null;
+        $user = User::query()->find($id);
 
-        return $hash ??= Hash::make(bin2hex(random_bytes(16)));
+        return $user !== null && $user->isActive() && AuthMode::allowsLocal($user);
     }
 }

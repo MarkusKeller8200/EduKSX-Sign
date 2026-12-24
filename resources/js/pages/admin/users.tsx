@@ -31,6 +31,7 @@ type Account = {
     role: string;
     role_label: string;
     is_active: boolean;
+    is_emergency: boolean;
     has_second_factor: boolean;
     deletion_at: string | null;
 };
@@ -111,7 +112,11 @@ export default function Users({
                                         {u.email}
                                     </span>
                                 </TableCell>
-                                <TableCell>{u.role_label}</TableCell>
+                                <TableCell>
+                                    {u.is_emergency
+                                        ? 'Notfallkonto'
+                                        : u.role_label}
+                                </TableCell>
                                 <TableCell>
                                     <Badge
                                         variant={
@@ -135,87 +140,94 @@ export default function Users({
                                     ) : null}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <MoreMenu
-                                        label={`Aktionen für ${u.name}`}
-                                        items={[
-                                            {
-                                                id: 'edit',
-                                                label: 'Name und Rolle ändern',
-                                                onSelect: () => setEditing(u),
-                                            },
-                                            {
-                                                id: 'reset',
-                                                label: 'Zugang zurücksetzen',
-                                                onSelect: () =>
-                                                    setConfirm({
-                                                        title: `Zugang von ${u.name} zurücksetzen?`,
-                                                        text: 'Passwort, Authenticator und Passkeys werden ungültig. Es entsteht ein neues Startpasswort. Die Dokumente bleiben.',
-                                                        label: 'Zurücksetzen',
-                                                        action: () =>
-                                                            router.post(
-                                                                `/admin/konten/${u.id}/zuruecksetzen`,
-                                                            ),
-                                                    }),
-                                            },
-                                            ...(u.id !== auth?.user.id
-                                                ? [
-                                                      u.is_active
-                                                          ? {
-                                                                id: 'lock',
-                                                                label: 'Sperren',
-                                                                separatorBefore: true,
-                                                                onSelect: () =>
-                                                                    setConfirm({
-                                                                        title: `${u.name} sperren?`,
-                                                                        text: 'Die Person wird abgemeldet und kann sich nicht mehr anmelden. Bleibt das Konto gesperrt, wird es nach der eingestellten Frist mit allen Dokumenten gelöscht. Sie erhalten vorher eine E-Mail.',
-                                                                        label: 'Sperren',
-                                                                        action: () =>
-                                                                            router.put(
-                                                                                `/admin/konten/${u.id}/status`,
-                                                                                {
-                                                                                    active: false,
-                                                                                },
-                                                                            ),
-                                                                    }),
-                                                            }
-                                                          : {
-                                                                id: 'unlock',
-                                                                label: 'Entsperren',
-                                                                separatorBefore: true,
-                                                                onSelect: () =>
-                                                                    router.put(
-                                                                        `/admin/konten/${u.id}/status`,
-                                                                        {
-                                                                            active: true,
-                                                                        },
-                                                                    ),
-                                                            },
-                                                      ...(u.is_active
-                                                          ? []
-                                                          : [
-                                                                {
-                                                                    id: 'delete',
-                                                                    label: 'Löschen',
-                                                                    destructive: true,
+                                    {u.is_emergency ? null : (
+                                        <MoreMenu
+                                            label={`Aktionen für ${u.name}`}
+                                            items={[
+                                                {
+                                                    id: 'edit',
+                                                    label: 'Name und Rolle ändern',
+                                                    onSelect: () =>
+                                                        setEditing(u),
+                                                },
+                                                {
+                                                    id: 'reset',
+                                                    label: 'Zugang zurücksetzen',
+                                                    onSelect: () =>
+                                                        setConfirm({
+                                                            title: `Zugang von ${u.name} zurücksetzen?`,
+                                                            text: 'Passwort, Authenticator und Passkeys werden ungültig. Es entsteht ein neues Startpasswort. Die Dokumente bleiben.',
+                                                            label: 'Zurücksetzen',
+                                                            action: () =>
+                                                                router.post(
+                                                                    `/admin/konten/${u.id}/zuruecksetzen`,
+                                                                ),
+                                                        }),
+                                                },
+                                                ...(u.id !== auth?.user.id
+                                                    ? [
+                                                          u.is_active
+                                                              ? {
+                                                                    id: 'lock',
+                                                                    label: 'Sperren',
+                                                                    separatorBefore: true,
                                                                     onSelect:
                                                                         () =>
                                                                             setConfirm(
                                                                                 {
-                                                                                    title: `${u.name} löschen?`,
-                                                                                    text: 'Konto und ganze Ablage verschwinden endgültig, auch unterschriebene Dokumente. Bitte vorher klären, was aufbewahrt werden muss.',
-                                                                                    label: 'Endgültig löschen',
+                                                                                    title: `${u.name} sperren?`,
+                                                                                    text: 'Die Person wird abgemeldet und kann sich nicht mehr anmelden. Bleibt das Konto gesperrt, wird es nach der eingestellten Frist mit allen Dokumenten gelöscht. Sie erhalten vorher eine E-Mail.',
+                                                                                    label: 'Sperren',
                                                                                     action: () =>
-                                                                                        router.delete(
-                                                                                            `/admin/konten/${u.id}`,
+                                                                                        router.put(
+                                                                                            `/admin/konten/${u.id}/status`,
+                                                                                            {
+                                                                                                active: false,
+                                                                                            },
                                                                                         ),
                                                                                 },
                                                                             ),
+                                                                }
+                                                              : {
+                                                                    id: 'unlock',
+                                                                    label: 'Entsperren',
+                                                                    separatorBefore: true,
+                                                                    onSelect:
+                                                                        () =>
+                                                                            router.put(
+                                                                                `/admin/konten/${u.id}/status`,
+                                                                                {
+                                                                                    active: true,
+                                                                                },
+                                                                            ),
                                                                 },
-                                                            ]),
-                                                  ]
-                                                : []),
-                                        ]}
-                                    />
+                                                          ...(u.is_active
+                                                              ? []
+                                                              : [
+                                                                    {
+                                                                        id: 'delete',
+                                                                        label: 'Löschen',
+                                                                        destructive: true,
+                                                                        onSelect:
+                                                                            () =>
+                                                                                setConfirm(
+                                                                                    {
+                                                                                        title: `${u.name} löschen?`,
+                                                                                        text: 'Konto und ganze Ablage verschwinden endgültig, auch unterschriebene Dokumente. Bitte vorher klären, was aufbewahrt werden muss.',
+                                                                                        label: 'Endgültig löschen',
+                                                                                        action: () =>
+                                                                                            router.delete(
+                                                                                                `/admin/konten/${u.id}`,
+                                                                                            ),
+                                                                                    },
+                                                                                ),
+                                                                    },
+                                                                ]),
+                                                      ]
+                                                    : []),
+                                            ]}
+                                        />
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     Alert,
     Button,
@@ -16,6 +16,7 @@ import AppShell from '@/layouts/app-shell';
 import { api } from '@/lib/api';
 import { date, dateTime } from '@/lib/format';
 import { createPasskey, passkeysSupported } from '@/lib/passkey';
+import type { SharedProps } from '@/types/shared';
 
 type Passkey = {
     id: string;
@@ -23,8 +24,11 @@ type Passkey = {
     last_used_on?: string | null;
 };
 
+type School = { label: string; linked: boolean; removable: boolean };
+
 export default function Account({
     account,
+    school,
     passkeys,
     preferences,
     levels,
@@ -32,6 +36,7 @@ export default function Account({
     grants,
 }: {
     account: { name: string; email: string; role: string };
+    school: School | null;
     passkeys: Passkey[] | null;
     preferences: { signature_level: string; jurisdiction: string };
     levels: Record<string, string>;
@@ -121,6 +126,7 @@ export default function Account({
                     Passwort ändern
                 </Link>
             </PageSection>
+            {school ? <SchoolAccount school={school} /> : null}
             {passkeys ? <Passkeys passkeys={passkeys} /> : null}
             <PageSection
                 title="Zugriffe auf Ihre Ablage"
@@ -162,6 +168,45 @@ export default function Account({
                 </a>
             </PageSection>
         </AppShell>
+    );
+}
+
+function SchoolAccount({ school }: { school: School }) {
+    const { errors } = usePage<SharedProps>().props;
+
+    return (
+        <PageSection
+            title={school.label}
+            description={
+                school.linked
+                    ? 'Ihr Konto ist verknüpft. Sie können sich damit anmelden.'
+                    : 'Verknüpfen Sie Ihr Konto einmal, danach melden Sie sich mit dem Schulkonto an. Nach der Anmeldung dort bestätigen Sie die Verknüpfung mit Ihrem Passwort.'
+            }
+            panel={false}
+        >
+            {errors.school ? (
+                <Alert variant="destructive" announce>
+                    {errors.school}
+                </Alert>
+            ) : null}
+            {!school.linked ? (
+                <Button
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() => router.post('/konto/schulkonto')}
+                >
+                    Verknüpfen
+                </Button>
+            ) : school.removable ? (
+                <Button
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() => router.delete('/konto/schulkonto')}
+                >
+                    Verknüpfung lösen und abmelden
+                </Button>
+            ) : null}
+        </PageSection>
     );
 }
 

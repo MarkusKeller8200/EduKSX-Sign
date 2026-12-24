@@ -26,6 +26,7 @@ use Illuminate\Notifications\Notifiable;
  * @property CarbonImmutable|null $password_changed_at
  * @property CarbonImmutable|null $disabled_at
  * @property CarbonImmutable|null $deletion_announced_at
+ * @property bool $is_emergency
  * @property int $lock_version
  * @property CarbonImmutable $created_at
  */
@@ -34,7 +35,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use FollowsSignRules, HasFactory, Notifiable;
 
-    protected $attributes = ['lock_version' => 1, 'role' => 'staff'];
+    protected $attributes = ['lock_version' => 1, 'role' => 'staff', 'is_emergency' => false];
 
     protected $fillable = ['organization_id', 'name', 'email', 'mobile_number', 'role', 'password'];
 
@@ -51,6 +52,7 @@ class User extends Authenticatable
             'password_changed_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
             'deletion_announced_at' => 'immutable_datetime',
+            'is_emergency' => 'boolean',
         ];
     }
 

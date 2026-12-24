@@ -6,6 +6,7 @@ import {
     Inbox,
     KeyRound,
     LayoutDashboard,
+    LogIn,
     Plug,
     School,
     Send,
@@ -67,6 +68,12 @@ const ADMIN: Entry[] = [
         href: '/admin/konten',
         label: 'Konten',
         icon: Users,
+        ability: 'users.manage',
+    },
+    {
+        href: '/admin/anmeldung',
+        label: 'Anmeldung',
+        icon: LogIn,
         ability: 'users.manage',
     },
     {

@@ -76,6 +76,7 @@ final class Catalog
                 'two_factor_last_step' => ['Letzter Code-Zeitschritt', 'verhindert doppelte Nutzung eines Codes', C::Internal],
                 'password_changed_at' => ['Passwort geändert am', 'leer = Startpasswort, Wechsel bei der ersten Anmeldung', C::Internal],
                 'disabled_at' => ['Gesperrt am', 'Austritt oder Sperre', C::Internal],
+                'is_emergency' => ['Notfallkonto', 'für den Ausfall des Schulkontos, nur auf dem Server angelegt', C::Internal],
                 'deletion_announced_at' => ['Löschung angekündigt am', 'Mail an die Administration vor dem automatischen Löschen', C::Internal],
             ]],
             'folders' => [TableKind::Personal, ['Ordner der persönlichen Ablage', 'persönlich', 'angelegt in «Meine Ablage» oder vom Abgleich'], [

@@ -168,6 +168,21 @@ return [
         'passkeys' => ['rp_id' => env('EDUKSX_PASSKEYS_RP_ID'), 'rp_name' => 'EduKSX-Sign', 'origins' => []],
     ],
 
+    // Anmeldung mit dem Schulkonto (Microsoft Entra, fester Mandant). Aus, solange Mandant und Client leer sind. Das
+    // Client-Geheimnis steht nur in der Umgebung: EDUKSX_FEDERATION_SCHULE_SECRET. Prüfen: eduksx:anmeldung-pruefen schule
+    'federation' => [
+        'routes' => (string) env('EDUKSX_ENTRA_TENANT', '') !== '' && (string) env('EDUKSX_ENTRA_CLIENT', '') !== '',
+        'after_logout' => '/anmelden',
+        'providers' => (string) env('EDUKSX_ENTRA_TENANT', '') !== '' && (string) env('EDUKSX_ENTRA_CLIENT', '') !== '' ? [
+            'schule' => [
+                'kind' => 'entra', 'tenant_id' => env('EDUKSX_ENTRA_TENANT'), 'client_id' => env('EDUKSX_ENTRA_CLIENT'),
+                'label' => env('EDUKSX_ENTRA_LABEL', 'Schulkonto (Microsoft)'), 'scopes' => ['openid'],
+                // nur wenn der Mandant die Angaben «amr» und «auth_time» im ID-Token liefert (docs/BETRIEB.md)
+                'second_factor' => (bool) env('EDUKSX_ENTRA_SECOND_FACTOR', false),
+            ],
+        ] : [],
+    ],
+
     'step_up' => [
         'routes' => true,
         'path' => 'bestaetigen',

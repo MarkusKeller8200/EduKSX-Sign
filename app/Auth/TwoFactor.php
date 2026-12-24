@@ -35,10 +35,16 @@ final class TwoFactor
     }
 
     /** Passwort war richtig; der zweite Schritt folgt. */
-    public function begin(Request $request, User $user): void
+    public function begin(Request $request, User $user, bool $federated = false): void
     {
         $request->session()->regenerate();
-        $request->session()->put(self::PENDING, [$user->id, now()->getTimestamp()]);
+        $request->session()->put(self::PENDING, [$user->id, now()->getTimestamp(), $federated]);
+    }
+
+    /** Kam die Person über das Schulkonto statt mit dem Passwort? */
+    public function pendingFederated(Request $request): bool
+    {
+        return ($request->session()->get(self::PENDING)[2] ?? false) === true;
     }
 
     public function pendingUser(Request $request): ?User
@@ -92,11 +98,11 @@ final class TwoFactor
         return true;
     }
 
-    /** Sitzung beginnen; beide Faktoren sind geprüft. */
-    public function signIn(Request $request, User $user, bool $passkey = false): void
+    /** Sitzung beginnen; beide Faktoren sind geprüft. `$stepUp`: die Person hat sie eben hier bestätigt. */
+    public function signIn(Request $request, User $user, bool $stepUp = true): void
     {
         $request->session()->forget(self::PENDING);
-        if (! $passkey) {
+        if ($stepUp) {
             StepUp::confirmed($request, accountId: $user->id);
         }
         Auth::login($user);

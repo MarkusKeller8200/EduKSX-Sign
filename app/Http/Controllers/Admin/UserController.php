@@ -26,7 +26,7 @@ final class UserController
     {
         return Inertia::render('admin/users', [
             'users' => User::query()->orderBy('name')->get()->map(fn (User $u): array => [
-                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role->value, 'role_label' => $u->role->label(), 'is_active' => $u->isActive(), 'has_second_factor' => $u->hasTotp(), 'created_at' => LocalTime::iso($u->created_at), 'deletion_at' => LocalTime::iso(DepartedAccounts::dueAt($u)),
+                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role->value, 'role_label' => $u->role->label(), 'is_active' => $u->isActive(), 'is_emergency' => $u->is_emergency, 'has_second_factor' => $u->hasTotp(), 'created_at' => LocalTime::iso($u->created_at), 'deletion_at' => LocalTime::iso(DepartedAccounts::dueAt($u)),
             ]),
             'roles' => Role::options(),
             // Startpasswort genau einmal, direkt nach dem Anlegen oder Zurücksetzen
@@ -50,7 +50,7 @@ final class UserController
         $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'role' => ['required', Rule::in(Role::values())]]);
 
         return $this->attempt(function () use ($id, $data): RedirectResponse {
-            $this->accounts->update(User::query()->findOrFail($id), $data['name'], Role::from($data['role']));
+            $this->accounts->update(self::account($id), $data['name'], Role::from($data['role']));
 
             return back()->with('status', 'Gespeichert.');
         }, 'role');
@@ -61,7 +61,7 @@ final class UserController
         $active = $request->boolean('active');
 
         return $this->attempt(function () use ($id, $active): RedirectResponse {
-            $this->accounts->setActive(User::query()->findOrFail($id), $active);
+            $this->accounts->setActive(self::account($id), $active);
 
             return back()->with('status', $active ? 'Das Konto ist wieder aktiv.' : 'Das Konto ist gesperrt.');
         });
@@ -69,18 +69,30 @@ final class UserController
 
     public function reset(string $id): RedirectResponse
     {
-        $user = User::query()->findOrFail($id);
+        return $this->attempt(function () use ($id): RedirectResponse {
+            $user = self::account($id);
 
-        return back()->with('start_access', ['email' => $user->email, 'password' => $this->accounts->resetAccess($user)]);
+            return back()->with('start_access', ['email' => $user->email, 'password' => $this->accounts->resetAccess($user)]);
+        });
     }
 
     public function destroy(string $id): RedirectResponse
     {
         return $this->attempt(function () use ($id): RedirectResponse {
-            $this->accounts->delete(User::query()->findOrFail($id));
+            $this->accounts->delete(self::account($id));
 
             return back()->with('status', 'Das Konto und seine Ablage sind gelöscht.');
         });
+    }
+
+    private static function account(string $id): User
+    {
+        $user = User::query()->findOrFail($id);
+        if ($user->is_emergency) {
+            throw new Refused('emergency_account', 'Notfallkonten lassen sich nur auf dem Server ändern.');
+        }
+
+        return $user;
     }
 
     /** @param  Closure(): RedirectResponse  $action */

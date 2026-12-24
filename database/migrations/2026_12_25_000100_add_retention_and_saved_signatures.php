@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 /*
 | Löschung nach dem Austritt mit Ankündigung (SGN-P-07) und freiwillig gespeicherte sichtbare Unterschrift (SG8). Der
-| Inhalt der Unterschrift ist mit dem Schlüssel der Anwendung verschlüsselt.
+| Inhalt der Unterschrift ist mit dem Schlüssel der Anwendung verschlüsselt. `is_emergency`: Notfallkonto für den Ausfall des Schulkontos (SGN-G-05).
 */
 return new class extends Migration
 {
@@ -16,7 +16,8 @@ return new class extends Migration
     {
         StrictSchema::addColumns('users', function (Blueprint $t) {
             $t->timestamp('deletion_announced_at')->nullable();
-        });
+            $t->boolean('is_emergency')->default(false);
+        }, ['is_emergency' => ['users_is_emergency_check', '"is_emergency" in (0, 1)']]);
         Schema::create('saved_signatures', function (Blueprint $t) {
             StandardColumns::personal($t);
             $t->text('content');
@@ -31,6 +32,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('saved_signatures');
-        Schema::table('users', fn (Blueprint $t) => $t->dropColumn('deletion_announced_at'));
+        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['deletion_announced_at', 'is_emergency']));
     }
 };
