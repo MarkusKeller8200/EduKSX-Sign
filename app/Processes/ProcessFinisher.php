@@ -72,6 +72,13 @@ final class ProcessFinisher
         try {
             if ($process->provider_reference === null) {
                 if ($process->participants->where('participant_role', ParticipantRole::Approver)->filter->isPending()->isEmpty()) {
+                    // Vermerk vor dem Auftrag: Bricht der Lauf mitten im Auftrag ab, ist offen, ob Einladungen hinausgingen.
+                    // Dann nie von selbst nochmals senden.
+                    if ($process->provider_checked_at !== null) {
+                        throw new SignatureException('unreachable');
+                    }
+                    $process->provider_checked_at = now()->toImmutable();
+                    $process->save();
                     $this->submit($process, $service);
                 }
 
@@ -220,7 +227,7 @@ final class ProcessFinisher
             ]);
         }
         $key = $process->source_module !== null ? $this->vault->put($path) : null;
-        $done = DB::transaction(function () use ($process, $result, $sha256, $key): bool {
+        $commit = fn (): bool => DB::transaction(function () use ($process, $result, $sha256, $key): bool {
             $locked = SignatureProcess::query()->lockForUpdate()->findOrFail($process->id);
             if (! $locked->isRunning()) {
                 return false;
@@ -239,11 +246,21 @@ final class ProcessFinisher
 
             return true;
         });
-        if (! $done) {
+        $discard = function () use ($key, $result): void {
             $this->vault->delete($key);
             if ($result !== null) {
                 $this->documents->delete($result);
             }
+        };
+        try {
+            $done = $commit();
+        } catch (Throwable $e) {
+            // sonst läge bei jedem neuen Versuch ein weiteres Ergebnis in der Ablage
+            $discard();
+            throw $e;
+        }
+        if (! $done) {
+            $discard();
 
             return;
         }

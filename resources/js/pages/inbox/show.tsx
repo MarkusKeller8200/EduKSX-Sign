@@ -106,27 +106,34 @@ export default function RequestPage({
                 </Alert>
             ) : null}
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
-                <PdfView
-                    url={`/api/v1${path}/content`}
-                    label={`Dokument ${r.title}`}
-                    overlay={(page) =>
-                        r.fields
-                            ?.filter((f) => open && f.page_index === page)
-                            .map((f, index) => (
-                                <PageBox
-                                    key={index}
-                                    box={f}
-                                    label="Ihr Unterschriftsfeld"
-                                    disabled
-                                    className="border-sky-600 bg-sky-100/60"
-                                >
-                                    <span className="w-full truncate px-1 text-center text-xs font-medium">
-                                        Hier unterschreiben Sie
-                                    </span>
-                                </PageBox>
-                            ))
-                    }
-                />
+                {r.is_readable ? (
+                    <PdfView
+                        url={`/api/v1${path}/content`}
+                        label={`Dokument ${r.title}`}
+                        overlay={(page) =>
+                            r.fields
+                                ?.filter((f) => open && f.page_index === page)
+                                .map((f, index) => (
+                                    <PageBox
+                                        key={index}
+                                        box={f}
+                                        label="Ihr Unterschriftsfeld"
+                                        disabled
+                                        className="border-sky-600 bg-sky-100/60"
+                                    >
+                                        <span className="w-full truncate px-1 text-center text-xs font-medium">
+                                            Hier unterschreiben Sie
+                                        </span>
+                                    </PageBox>
+                                ))
+                        }
+                    />
+                ) : (
+                    <Alert variant="info">
+                        Der Prozess ist ohne Ergebnis beendet. Das Dokument ist
+                        darum nicht mehr einsehbar.
+                    </Alert>
+                )}
                 <aside
                     aria-label="Beteiligte"
                     className="rounded-lg border border-border bg-card p-4"

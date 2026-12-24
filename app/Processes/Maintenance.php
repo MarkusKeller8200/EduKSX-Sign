@@ -4,6 +4,7 @@ namespace App\Processes;
 
 use App\Documents\FileVault;
 use App\Enums\CallbackStatus;
+use App\Enums\ParticipantRole;
 use App\Enums\ProcessStatus;
 use App\Jobs\ContinueProcess;
 use App\Jobs\SyncStorage;
@@ -30,6 +31,9 @@ final class Maintenance
         foreach (SignatureProcess::query()->with('participants')->where('status', ProcessStatus::Running->value)->get() as $process) {
             $waiting = $process->participants->filter->isPending()->isEmpty();
             $poll = $process->provider === 'connectors' && $process->provider_reference !== null && ($process->provider_checked_at === null || $process->provider_checked_at->lessThan(now()->subMinutes(15)));
+            // Auftrag an den Signaturdienst nie abgeschickt (z. B. Warteschlange stand still)
+            $waiting = $waiting || ($process->provider === 'connectors' && $process->provider_reference === null
+                && $process->participants->where('participant_role', ParticipantRole::Approver)->filter->isPending()->isEmpty());
             if ($poll || ($waiting && $process->updated_at->lessThan(now()->subMinutes(5)))) {
                 ContinueProcess::dispatch($process->id, $process->organization_id);
                 $count++;

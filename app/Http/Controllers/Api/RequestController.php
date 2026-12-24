@@ -42,8 +42,10 @@ final class RequestController extends ApiController
 
     public function content(Request $request, string $id, FileVault $vault): Response
     {
-        $process = $this->entry($request, $id)->process;
-        abort_if($process->work_storage_key === null, 404);
+        $entry = $this->entry($request, $id);
+        $process = $entry->process;
+        // Endet der Prozess ohne Ergebnis, haben die Beteiligten keinen Grund mehr, das Dokument zu lesen
+        abort_if($process->work_storage_key === null || ! RequestService::isReadable($entry), 404);
 
         return FileResponse::vault($vault, $process->work_storage_key, 'Dokument.pdf', 'application/pdf', true);
     }

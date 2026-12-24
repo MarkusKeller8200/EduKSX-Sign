@@ -5098,6 +5098,10 @@
           "needs_code": {
             "type": "boolean"
           },
+          "is_readable": {
+            "type": "boolean",
+            "description": "Dokument noch einsehbar? Nach Ablehnung, Rückzug und Verfall nicht mehr."
+          },
           "jurisdiction": {
             "type": "string",
             "enum": [

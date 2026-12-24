@@ -3,6 +3,7 @@
 namespace App\Processes;
 
 use App\Enums\ParticipantRole;
+use App\Enums\ProcessStatus;
 use App\Enums\RequestStatus;
 use App\Enums\SignatureLevel;
 use App\Mail\SigningCode;
@@ -20,6 +21,11 @@ final class RequestService
     {
         return $request->process->provider === 'fake' && $request->participant->participant_role === ParticipantRole::Signer
             && $request->process->signature_level !== SignatureLevel::Simple;
+    }
+
+    public static function isReadable(SignatureRequest $request): bool
+    {
+        return in_array($request->process->status, [ProcessStatus::Running, ProcessStatus::Completed], true) && $request->status !== RequestStatus::Declined;
     }
 
     public function sendCode(SignatureRequest $request): void

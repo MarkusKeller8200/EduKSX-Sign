@@ -106,6 +106,11 @@ final class SignatureProcessTest extends TestCase
         $this->assertSame(ProcessStatus::Declined, $process->status);
         $this->assertFalse(Document::query()->sole()->isLocked());
         $this->assertSame(0, SignatureRequest::query()->where('status', 'open')->count());
+        // Dokument ist nach dem Abbruch auch für Beteiligte nicht mehr lesbar
+        foreach (SignatureRequest::query()->get() as $closed) {
+            $this->api(User::query()->findOrFail($closed->user_id), 'GET', "/me/signature-requests/{$closed->id}")->assertOk()->assertJsonPath('data.is_readable', false);
+            $this->api(User::query()->findOrFail($closed->user_id), 'GET', "/me/signature-requests/{$closed->id}/content")->assertNotFound();
+        }
     }
 
     public function test_withdraw_and_wrong_codes(): void

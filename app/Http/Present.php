@@ -83,7 +83,7 @@ final class Present
         ];
         if ($full) {
             $data += [
-                'page_count' => $p->work_page_count, 'needs_code' => RequestService::needsCode($r), 'jurisdiction' => $p->jurisdiction->value,
+                'page_count' => $p->work_page_count, 'needs_code' => RequestService::needsCode($r), 'is_readable' => RequestService::isReadable($r), 'jurisdiction' => $p->jurisdiction->value,
                 'fields' => $p->fields->where('participant_id', $r->participant_id)->map(self::field(...))->values()->all(),
                 // andere Beteiligte nur mit Name und Stand, ohne E-Mail
                 'participants' => $p->participants->map(fn (SignatureProcessParticipant $x): array => ['display_name' => $x->display_name, 'role_label' => $x->participant_role->label(), 'status' => $x->status->value, 'status_label' => $x->status->label()])->values()->all(),

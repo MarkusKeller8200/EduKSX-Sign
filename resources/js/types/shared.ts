@@ -127,6 +127,7 @@ export type SignRequest = {
     signs_at_provider: boolean;
     page_count?: number | null;
     needs_code?: boolean;
+    is_readable?: boolean;
     fields?: Box[];
     participants?: {
         display_name: string;
