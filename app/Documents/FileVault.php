@@ -57,7 +57,7 @@ final class FileVault
         return $key;
     }
 
-    /** @param  callable(string): void  $write  erhält die entschlüsselten Blöcke der Reihe nach */
+    /** @param  callable(string): mixed  $write  erhält die entschlüsselten Blöcke der Reihe nach; `false` beendet das Lesen */
     public function read(string $key, callable $write): void
     {
         $source = self::disk()->readStream($key);
@@ -77,7 +77,9 @@ final class FileVault
                     throw new RuntimeException('Datei im Objektspeicher ist beschädigt oder verändert.');
                 }
                 [$plain, $tag] = $result;
-                $write($plain);
+                if ($write($plain) === false) {
+                    return;
+                }
             } while ($tag !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
         } finally {
             fclose($source);
@@ -116,6 +118,30 @@ final class FileVault
     public function size(string $key): int
     {
         return self::disk()->size($key);
+    }
+
+    /** Grösse des Inhalts, ohne ihn zu entschlüsseln. */
+    public function plainSize(string $key): int
+    {
+        $body = $this->size($key) - 5 - 8 - SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES;
+
+        return max(0, $body - (int) ceil($body / (self::CHUNK + self::OVERHEAD)) * self::OVERHEAD);
+    }
+
+    /** Ausschnitt lesen: Bytes $from bis und mit $to. Der Strom wird von vorn entschlüsselt, aber nur bis zum Ende des Ausschnitts. */
+    public function readRange(string $key, int $from, int $to, callable $write): void
+    {
+        $position = 0;
+        $this->read($key, function (string $chunk) use (&$position, $from, $to, $write): bool {
+            $start = max(0, $from - $position);
+            $part = $start < strlen($chunk) ? substr($chunk, $start, $to - $position - $start + 1) : '';
+            if ($part !== '') {
+                $write($part);
+            }
+            $position += strlen($chunk);
+
+            return $position <= $to;
+        });
     }
 
     private static function disk(): Filesystem

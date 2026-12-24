@@ -56,16 +56,17 @@ return [
             'report' => false,
         ],
 
-        's3' => [
+        // Objektspeicher mit S3-Schnittstelle statt eines Ordners (SIGN_FILES_DISK=documents-s3), nur mit Datenstandort Schweiz.
+        // Der Anbieter sieht nur verschlüsselte Dateien mit zufälligen Namen.
+        'documents-s3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            'key' => env('SIGN_S3_KEY'),
+            'secret' => env('SIGN_S3_SECRET'),
+            'region' => env('SIGN_S3_REGION', 'ch'),
+            'bucket' => env('SIGN_S3_BUCKET'),
+            'endpoint' => env('SIGN_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('SIGN_S3_PATH_STYLE', true),
+            'throw' => true,
             'report' => false,
         ],
 

@@ -12,13 +12,33 @@ final class FileResponse
 {
     private const INLINE = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
 
+    /** Mit Ausschnitten (Range): Die Anzeige grosser PDF beginnt, bevor alles übertragen ist (SGN-NF-05). */
     public static function vault(FileVault $vault, string $key, string $name, string $mime, bool $inline): StreamedResponse
     {
-        return new StreamedResponse(function () use ($vault, $key): void {
-            $vault->read($key, function (string $chunk): void {
-                echo $chunk;
-            });
-        }, 200, self::headers($name, $mime, $inline));
+        $size = $vault->plainSize($key);
+        $headers = self::headers($name, $mime, $inline) + ['Accept-Ranges' => 'bytes'];
+        $write = function (string $chunk): void {
+            echo $chunk;
+        };
+        $range = self::range((string) request()->headers->get('Range'), $size);
+        if ($range !== null) {
+            [$from, $to] = $range;
+
+            return new StreamedResponse(fn () => $vault->readRange($key, $from, $to, $write), 206, $headers + ['Content-Range' => "bytes {$from}-{$to}/{$size}", 'Content-Length' => (string) ($to - $from + 1)]);
+        }
+
+        return new StreamedResponse(fn () => $vault->read($key, $write), 200, $headers + ['Content-Length' => (string) $size]);
+    }
+
+    /** @return array{int, int}|null null = ganze Datei; mehrere oder ungültige Ausschnitte darf der Server übergehen (RFC 9110 § 14.2) */
+    private static function range(string $header, int $size): ?array
+    {
+        if (preg_match('/^bytes=(\d{1,15})-(\d{0,15})$/D', $header, $m) !== 1 || (int) $m[1] >= $size) {
+            return null;
+        }
+        $to = $m[2] === '' ? $size - 1 : min((int) $m[2], $size - 1);
+
+        return $to < (int) $m[1] ? null : [(int) $m[1], $to];
     }
 
     public static function bytes(string $bytes, string $name, string $mime): Response

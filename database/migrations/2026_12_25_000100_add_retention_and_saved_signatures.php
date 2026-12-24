@@ -17,7 +17,7 @@ return new class extends Migration
         StrictSchema::addColumns('users', function (Blueprint $t) {
             $t->timestamp('deletion_announced_at')->nullable();
             $t->boolean('is_emergency')->default(false);
-        }, ['is_emergency' => ['users_is_emergency_check', '"is_emergency" in (0, 1)']]);
+        }, ['is_emergency' => ['users_is_emergency_check', '"is_emergency" in (false, true)']]);
         Schema::create('saved_signatures', function (Blueprint $t) {
             StandardColumns::personal($t);
             $t->text('content');

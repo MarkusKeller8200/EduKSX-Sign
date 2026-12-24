@@ -14,6 +14,7 @@ use App\Mail\LoginNotice;
 use App\Models\User;
 use App\Signature\ConnectorsSignatureService;
 use App\Signature\SignatureService;
+use App\Support\Erasures;
 use App\Support\LocalTime;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\StepUp;
@@ -75,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
         StepUp::verifyUsing(fn (mixed $user, string $code): bool => $user instanceof User && app(TwoFactor::class)->check($user, $code));
         StepUp::ownFactorUsing(fn (mixed $user): bool => $user instanceof User && $user->hasTotp());
 
+        Erasures::register();
         Federation::accountsUsing(app(FederatedAccounts::class));
         Event::listen(BreakGlassLogin::class, fn () => self::tellAdmins('Anmeldung mit einem Notfallkonto', ['Eben hat sich jemand mit einem Notfallkonto angemeldet. War das nicht abgesprochen, handeln Sie sofort: Konto auf dem Server zurücksetzen und das Sicherheitsprotokoll prüfen.']));
         Event::listen(FederationGraceEnding::class, fn (FederationGraceEnding $event) => self::tellAdmins('Frist zum Verknüpfen läuft bald ab', ['Am '.$event->endsAt->setTimezone(LocalTime::ZONE)->format('d.m.Y').' endet die Frist. '.count($event->accountIds).' Konten sind noch nicht mit dem Schulkonto verknüpft.']));
