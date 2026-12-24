@@ -4,8 +4,8 @@ import {
     Badge,
     Button,
     buttonClasses,
+    cn,
     formatFileSize,
-    IconButton,
     MoreMenu,
     Sheet,
 } from '@eduksx/ui';
@@ -18,20 +18,32 @@ import {
     MessageSquareText,
     Pencil,
     Send,
+    Signature,
+    SquareCheck,
     Type,
 } from '@eduksx/ui/lucide';
 import type { LucideIcon } from '@eduksx/ui/lucide';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useState } from 'react';
+import {
+    PDF_FONT,
+    points,
+    SignatureMark,
+    Tick,
+    TickBox,
+} from '@/components/annotation-marks';
 import { FormFields, useFormWidgets } from '@/components/form-fields';
 import PageBox, { PlaceLayer } from '@/components/page-box';
 import { PageBand } from '@/components/page-layout';
 import PdfView from '@/components/pdf-view';
+import type { PageSize } from '@/components/pdf-view';
+import SignatureDialog from '@/components/signature-dialog';
 import WordEditor from '@/components/word-editor';
 import { useAction } from '@/hooks/use-action';
 import AppShell from '@/layouts/app-shell';
-import { api } from '@/lib/api';
+import { api, download } from '@/lib/api';
 import { dateTime, today } from '@/lib/format';
+import { decode } from '@/lib/handwriting';
 import { STATUS_VARIANT } from '@/lib/status';
 import { SealDialog } from '@/pages/storage/index';
 import type {
@@ -65,22 +77,39 @@ type Version = {
     sha256: string;
 };
 
+/** `size`: Breite und Höhe beim Einfügen, in Punkt */
 const TOOLS: {
     type: AnnotationType;
     label: string;
     icon: LucideIcon;
     size: [number, number];
 }[] = [
-    { type: 'text', label: 'Text', icon: Type, size: [30, 3] },
-    { type: 'checkmark', label: 'Haken', icon: Check, size: [4, 3] },
-    { type: 'date', label: 'Datum', icon: Calendar, size: [16, 3] },
+    { type: 'text', label: 'Text', icon: Type, size: [180, 16] },
+    {
+        type: 'checkbox',
+        label: 'Kästchen',
+        icon: SquareCheck,
+        size: [14, 14],
+    },
+    { type: 'checkmark', label: 'Haken', icon: Check, size: [18, 18] },
+    { type: 'date', label: 'Datum', icon: Calendar, size: [80, 16] },
+    {
+        type: 'signature',
+        label: 'Unterschrift',
+        icon: Signature,
+        size: [170, 28],
+    },
     {
         type: 'comment',
         label: 'Kommentar',
         icon: MessageSquareText,
-        size: [30, 6],
+        size: [180, 40],
     },
 ];
+/** Schriftgrössen in Punkt wie app/Pdf/Overlay.php und Handwriting.php */
+const FONT_SIZE = { text: 11, comment: 9, signature: 18 };
+/** höchste gezeichnete Unterschrift beim Einfügen, in Punkt */
+const DRAWING_HEIGHT = 60;
 const LABEL = Object.fromEntries(TOOLS.map((t) => [t.type, t.label]));
 
 export default function DocumentPage(props: Props) {
@@ -113,6 +142,8 @@ function Content({
     const [annotations, setAnnotations] = useState(saved);
     const [tool, setTool] = useState<AnnotationType | null>(null);
     const [selected, setSelected] = useState<number | null>(null);
+    const [signature, setSignature] = useState('');
+    const [signing, setSigning] = useState(false);
     const [annotated, setAnnotated] = useState(false);
     const [filled, setFilled] = useState(false);
     const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -138,12 +169,35 @@ function Content({
         setAnnotations(next);
         setAnnotated(true);
     };
-    const place = (page: number, x: number, y: number): void => {
+    const choose = (type: AnnotationType): void => {
+        if (type === 'signature' && tool !== type) {
+            setTool(null);
+            setSigning(true);
+        } else {
+            setTool(tool === type ? null : type);
+        }
+    };
+    const place = (
+        page: number,
+        pageSize: PageSize,
+        x: number,
+        y: number,
+    ): void => {
         const kind = TOOLS.find((t) => t.type === tool);
         if (!kind) {
             return;
         }
-        const [width, height] = kind.size;
+        let [wide, high] = kind.size;
+        const drawing = kind.type === 'signature' ? decode(signature) : null;
+        if (drawing) {
+            const scale = Math.min(
+                wide / drawing.width,
+                DRAWING_HEIGHT / drawing.height,
+            );
+            [wide, high] = [drawing.width * scale, drawing.height * scale];
+        }
+        const width = Math.min(100, (wide / pageSize.width) * 100);
+        const height = Math.min(100, (high / pageSize.height) * 100);
         change([
             ...annotations,
             {
@@ -156,15 +210,18 @@ function Content({
                 content:
                     kind.type === 'date'
                         ? today().split('-').reverse().join('.')
-                        : kind.type === 'checkmark'
-                          ? null
-                          : '',
+                        : kind.type === 'signature'
+                          ? signature
+                          : kind.type === 'checkmark' ||
+                              kind.type === 'checkbox'
+                            ? null
+                            : '',
             },
         ]);
         setSelected(annotations.length);
         setTool(null);
     };
-    const save = async (): Promise<void> => {
+    const save = async (): Promise<boolean> => {
         const ok = await run(async () => {
             let current: SignDocument = document;
             if (filled && pdf) {
@@ -192,6 +249,7 @@ function Content({
                         annotations: annotations.filter(
                             (a) =>
                                 a.annotation_type === 'checkmark' ||
+                                a.annotation_type === 'checkbox' ||
                                 (a.content ?? '').trim() !== '',
                         ),
                     },
@@ -202,6 +260,24 @@ function Content({
         if (ok) {
             setAnnotated(false);
             setFilled(false);
+        }
+
+        return ok;
+    };
+    const marked = annotations.some(
+        (a) => a.annotation_type !== 'signature_field',
+    );
+    const downloadFilled = async (): Promise<void> => {
+        if (!dirty || (await save())) {
+            await run(
+                () =>
+                    download(
+                        `/me/documents/${document.id}/content?format=filled`,
+                        document.name,
+                    ),
+                undefined,
+                false,
+            );
         }
     };
     const menu: MenuItem[] = [
@@ -222,6 +298,16 @@ function Content({
                     false,
                 ),
         },
+        ...(isPdf && marked
+            ? [
+                  {
+                      id: 'original',
+                      label: 'Ohne Einträge herunterladen',
+                      onSelect: () =>
+                          window.location.assign(`${base}?download=1`),
+                  },
+              ]
+            : []),
         ...(can['documents.write'] && document.document_type !== 'other'
             ? [
                   {
@@ -287,13 +373,26 @@ function Content({
                 }
                 actions={
                     <>
-                        <a
-                            href={`${base}?download=1`}
-                            className={buttonClasses({ variant: 'outline' })}
-                        >
-                            <Download className="size-4" aria-hidden />
-                            Herunterladen
-                        </a>
+                        {isPdf && (marked || dirty) ? (
+                            <Button
+                                variant="outline"
+                                icon={<Download aria-hidden />}
+                                loading={busy}
+                                onClick={() => void downloadFilled()}
+                            >
+                                Herunterladen
+                            </Button>
+                        ) : (
+                            <a
+                                href={`${base}?download=1`}
+                                className={buttonClasses({
+                                    variant: 'outline',
+                                })}
+                            >
+                                <Download className="size-4" aria-hidden />
+                                Herunterladen
+                            </a>
+                        )}
                         {can['processes.write'] &&
                         signatureAvailable &&
                         !document.is_locked &&
@@ -365,20 +464,24 @@ function Content({
                             <>
                                 {isPdf
                                     ? TOOLS.map((t) => (
-                                          <IconButton
+                                          <Button
                                               key={t.type}
-                                              label={`${t.label} einfügen`}
+                                              size="sm"
                                               icon={<t.icon aria-hidden />}
-                                              variant="ghost"
-                                              pressed={tool === t.type}
-                                              onClick={() =>
-                                                  setTool(
-                                                      tool === t.type
-                                                          ? null
-                                                          : t.type,
-                                                  )
+                                              variant={
+                                                  tool === t.type
+                                                      ? 'secondary'
+                                                      : 'ghost'
                                               }
-                                          />
+                                              aria-label={`${t.label} einfügen`}
+                                              title={`${t.label} einfügen`}
+                                              aria-pressed={tool === t.type}
+                                              onClick={() => choose(t.type)}
+                                          >
+                                              <span className="hidden sm:inline">
+                                                  {t.label}
+                                              </span>
+                                          </Button>
                                       ))
                                     : null}
                                 {isPdf ? (
@@ -428,6 +531,7 @@ function Content({
                                               <Mark
                                                   key={index}
                                                   annotation={a}
+                                                  size={size}
                                                   disabled={!editable}
                                                   selected={selected === index}
                                                   onSelect={() =>
@@ -459,7 +563,7 @@ function Content({
                                           <PlaceLayer
                                               label={`${LABEL[tool]} auf Seite ${page + 1} einfügen`}
                                               onPlace={(x, y) =>
-                                                  place(page, x, y)
+                                                  place(page, size, x, y)
                                               }
                                           />
                                       ) : null}
@@ -529,6 +633,17 @@ function Content({
                     ))}
                 </ul>
             </Sheet>
+            {signing ? (
+                <SignatureDialog
+                    name={auth?.user.name ?? ''}
+                    onClose={() => setSigning(false)}
+                    onDone={(content) => {
+                        setSignature(content);
+                        setSigning(false);
+                        setTool('signature');
+                    }}
+                />
+            ) : null}
             {sealing ? (
                 <SealDialog
                     document={document}
@@ -541,6 +656,7 @@ function Content({
 
 function Mark({
     annotation: a,
+    size,
     disabled,
     selected,
     onSelect,
@@ -548,49 +664,102 @@ function Mark({
     onRemove,
 }: {
     annotation: Annotation;
+    size: PageSize;
     disabled: boolean;
     selected: boolean;
     onSelect: () => void;
     onChange: (next: Annotation) => void;
     onRemove: () => void;
 }) {
-    const label = LABEL[a.annotation_type] ?? 'Anmerkung';
+    const type = a.annotation_type;
+    const name = LABEL[type] ?? 'Eintrag';
+    const label =
+        type === 'checkbox'
+            ? `${name}, ${a.content ? 'angekreuzt' : 'leer'}`
+            : type === 'signature' && !decode(a.content ?? '')
+              ? `${name} ${a.content}`
+              : name;
+    const writable = type === 'text' || type === 'date' || type === 'comment';
 
     return (
         <PageBox
             box={a}
             label={label}
-            minWidth={2}
+            minWidth={1.5}
             minHeight={1}
             disabled={disabled}
             selected={selected}
-            className={
-                a.annotation_type === 'comment'
-                    ? 'border-amber-500 bg-amber-100'
-                    : 'border-transparent hover:border-sky-600'
-            }
+            // ohne Rahmen: Der Inhalt liegt genau dort, wo er im fertigen PDF steht
+            quiet
+            grip={writable}
+            className={cn(
+                type === 'comment' && 'bg-amber-100 ring-1 ring-amber-600',
+                !disabled &&
+                    type !== 'comment' &&
+                    !selected &&
+                    'ring-1 ring-sky-600/40 hover:ring-sky-600',
+            )}
             onSelect={onSelect}
             onRemove={onRemove}
             onChange={(box) => onChange({ ...a, ...box })}
+            {...(type === 'checkbox'
+                ? {
+                      onTap: () =>
+                          onChange({ ...a, content: a.content ? null : 'x' }),
+                  }
+                : {})}
         >
-            {a.annotation_type === 'checkmark' ? (
-                <Check className="mx-auto size-full" aria-hidden />
+            {type === 'checkmark' ? (
+                <Tick />
+            ) : type === 'checkbox' ? (
+                <TickBox checked={Boolean(a.content)} />
+            ) : type === 'signature' ? (
+                <SignatureMark
+                    content={a.content ?? ''}
+                    fontSize={points(FONT_SIZE.signature, size.width)}
+                />
             ) : (
                 <textarea
-                    aria-label={`${label}, Inhalt`}
+                    aria-label={`${name}, Inhalt`}
                     disabled={disabled}
                     value={a.content ?? ''}
                     maxLength={2000}
-                    placeholder={disabled ? '' : label}
+                    placeholder={disabled ? '' : name}
                     autoFocus={selected && (a.content ?? '') === ''}
-                    // Verschieben am Rand, Schreiben in der Mitte
+                    // Schreiben in der Fläche, verschieben am Griff
                     onPointerDown={(e) => e.stopPropagation()}
                     onFocus={onSelect}
-                    onChange={(e) =>
-                        onChange({ ...a, content: e.target.value })
-                    }
-                    className="m-0.5 size-[calc(100%-0.25rem)] resize-none bg-transparent leading-tight text-black outline-none placeholder:text-neutral-500"
-                    style={{ fontSize: 'clamp(8px, 1.2cqw, 14px)' }}
+                    onChange={(e) => {
+                        const field = e.target;
+                        const page = field.closest<HTMLElement>('[data-page]');
+                        // mehrere Zeilen: Feld wächst mit, bis zum Ende der Seite
+                        const needed = page
+                            ? (field.scrollHeight / page.clientHeight) * 100
+                            : 0;
+                        onChange({
+                            ...a,
+                            content: field.value,
+                            height_percent: Math.min(
+                                100 - a.y_percent,
+                                Math.max(a.height_percent, needed),
+                            ),
+                        });
+                    }}
+                    className="size-full resize-none overflow-hidden bg-transparent text-black outline-none placeholder:text-neutral-500"
+                    style={{
+                        fontFamily: PDF_FONT,
+                        fontSize: points(
+                            type === 'comment'
+                                ? FONT_SIZE.comment
+                                : FONT_SIZE.text,
+                            size.width,
+                        ),
+                        lineHeight: 1.25,
+                        padding:
+                            type === 'comment'
+                                ? `${points(2, size.width)} ${points(3, size.width)}`
+                                : 0,
+                    }}
                 />
             )}
         </PageBox>

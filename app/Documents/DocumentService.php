@@ -191,6 +191,16 @@ final class DocumentService
         return $this->converter->toPdfA($pdf, $this->marks($document), $work, null, $hidePlaceholders);
     }
 
+    /** Aktuelle Fassung zum Herunterladen: Einträge und Formularfelder fest im PDF, die Ablage bleibt unverändert. */
+    public function filled(Document $document): string
+    {
+        if ($document->document_type !== DocumentType::Pdf) {
+            throw new Refused('not_a_pdf', 'Einträge gibt es nur auf PDF.', 422);
+        }
+
+        return WorkFiles::run(fn (WorkFiles $work): string => (string) file_get_contents($this->pdfA($document, $work)));
+    }
+
     /** @return list<Mark> */
     private function marks(Document $document): array
     {
@@ -200,6 +210,8 @@ final class DocumentService
                 'text', 'date' => Mark::TEXT,
                 'comment' => Mark::COMMENT,
                 'checkmark' => Mark::CHECK,
+                'checkbox' => Mark::BOX,
+                'signature' => Mark::SIGNATURE,
                 default => null,   // Unterschriftsfelder sind Vorlagen für den Assistenten, kein Inhalt
             };
             if ($kind !== null) {

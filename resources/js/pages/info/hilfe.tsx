@@ -49,15 +49,41 @@ export default function Help({ title }: { title: string }) {
                         Drücken Sie «Hochladen» und ziehen Sie die Datei hinein.
                         Möglich sind PDF, Word, Excel, Bilder und Text.
                     </li>
-                    <li>
-                        Klicken Sie auf das Dokument. Sie können es ansehen, ein
-                        Formular ausfüllen oder Text, Haken und Datum einfügen.
-                    </li>
+                    <li>Klicken Sie auf das Dokument, um es anzusehen.</li>
                 </ol>
                 <Picture
                     file="ablage"
                     alt="Meine Ablage: links die Ordner, rechts die Dokumente mit Namen, Stand und Datum"
                 />
+                <h3>Ein PDF ergänzen</h3>
+                <ol>
+                    <li>
+                        Öffnen Sie das PDF. Hat es Formularfelder, füllen Sie
+                        diese direkt aus.
+                    </li>
+                    <li>
+                        Fehlt etwas, wählen Sie oben Text, Kästchen, Haken,
+                        Datum oder Unterschrift. Klicken Sie dann auf die Stelle
+                        im Dokument. Ein Klick auf ein Kästchen kreuzt es an.
+                    </li>
+                    <li>
+                        Die Unterschrift schreiben Sie mit Finger, Stift oder
+                        Maus. Oder Sie geben Ihren Namen als Text ein.
+                    </li>
+                    <li>
+                        Drücken Sie «Speichern». «Herunterladen» liefert das PDF
+                        mit Ihren Einträgen. Das Original bleibt erhalten.
+                    </li>
+                </ol>
+                <Picture
+                    file="ergaenzen"
+                    alt="Ein PDF mit eingefügtem Text, Kästchen, Datum und Unterschrift, darüber die Werkzeuge"
+                />
+                <p>
+                    Diese Unterschrift ist nur ein sichtbares Zeichen. Wer
+                    unterschrieben hat, wird nicht geprüft. Für eine geprüfte
+                    Unterschrift wählen Sie «Unterschriften einholen».
+                </p>
                 <h3>Unterschriften einholen</h3>
                 <ol>
                     <li>

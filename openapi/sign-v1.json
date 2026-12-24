@@ -896,12 +896,13 @@
             "name": "format",
             "in": "query",
             "required": false,
-            "description": "pdf liefert Word, Excel und Text als PDF",
+            "description": "pdf liefert Word, Excel und Text als PDF; filled liefert die aktuelle Version eines PDF mit den Einträgen",
             "schema": {
               "type": "string",
               "enum": [
                 "original",
-                "pdf"
+                "pdf",
+                "filled"
               ]
             },
             "example": "original"
@@ -4314,7 +4315,9 @@
               "comment",
               "date",
               "signature_field",
-              "checkmark"
+              "checkmark",
+              "checkbox",
+              "signature"
             ]
           },
           "page_index": {
@@ -4342,7 +4345,8 @@
               "string",
               "null"
             ],
-            "maxLength": 2000
+            "maxLength": 20000,
+            "description": "Text bis 2000 Zeichen. checkbox: x für angekreuzt, sonst leer. signature: Name bis 100 Zeichen oder gezeichnete Linien als strokes:BREITExHÖHE;x,y x,y|x,y x,y"
           }
         },
         "required": [

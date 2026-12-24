@@ -12,13 +12,14 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - Das Modul liegt auf `main` (PR 3 vom 24.12.2026). Nachträge aus der Fünf-Punkte-Prüfung kommen als eigener PR.
 - Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
 - Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
-- Prüfen: `composer ci:check` (89 Tests, parallel rund 7 Sekunden).
+- Prüfen: `composer ci:check` (98 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 
 | Punkt | Wer | Issue | Status |
 | --- | --- | --- | --- |
 | Modul lokal testen (`scripts/deploy-lokal.cmd`) und abnehmen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#9](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/9) | Offen |
+| PDF-Editor testen: Kästchen, Unterschrift, Herunterladen mit Einträgen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#23](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/23) | Im Test |
 | DSFA bzw. Vorabkontrolle, Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
 | Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
 | Konformität: nach dem Merge «Konformität prüfen» nochmals laufen lassen | Agent | [#5](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/5) | In Arbeit |
@@ -71,6 +72,14 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
   Meldungen ohne Verzögerung, Grenze 40 MB und `sign:signaturdienst`.
 - Geprüft gegen die Deepsign-API 0.5.0 aus EduKSX-Connectors mit nachgebautem DeepSign, noch nicht mit dem echten Dienst.
 
+### Sitzung 2026-12-24 (4) – PDF-Editor
+
+- Werkzeuge im Dokument beschriftet, Kästchen und sichtbare Unterschrift ergänzt, Herunterladen mit Einträgen (#23).
+- `resources/js/components/annotation-marks.tsx` und `app/Pdf/Overlay.php` zeichnen dasselbe: Masse immer an beiden Stellen ändern.
+  Das Format der gezeichneten Unterschrift steht in `app/Pdf/Handwriting.php` und `resources/js/lib/handwriting.ts`.
+
 ## Entscheide
 
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
+  Finger, Stift oder als Text. SG8 (gespeichertes Bild) bleibt offen.
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.

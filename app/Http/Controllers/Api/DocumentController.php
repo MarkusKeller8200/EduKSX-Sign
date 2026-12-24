@@ -15,6 +15,7 @@ use App\Http\FileResponse;
 use App\Http\Present;
 use App\Models\Document;
 use App\Models\DocumentVersion;
+use App\Pdf\Handwriting;
 use App\Support\LocalTime;
 use App\Support\Refused;
 use EduKSX\Core\Http\CursorPagination;
@@ -23,6 +24,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 final class DocumentController extends ApiController
@@ -79,11 +81,18 @@ final class DocumentController extends ApiController
         return $this->none();
     }
 
-    /** Inhalt einer Version; `format=pdf` liefert Word, Excel und Text als PDF für die Anzeige. */
+    /** Inhalt einer Version; `format=pdf` liefert Word, Excel und Text als PDF für die Anzeige, `format=filled` das PDF mit den Einträgen. */
     public function content(Request $request, string $id): Response
     {
-        $data = $request->validate(['version_number' => ['nullable', 'integer', 'min:1'], 'format' => ['nullable', Rule::in(['original', 'pdf'])], 'download' => ['nullable', 'boolean']]);
+        $data = $request->validate(['version_number' => ['nullable', 'integer', 'min:1'], 'format' => ['nullable', Rule::in(['original', 'pdf', 'filled'])], 'download' => ['nullable', 'boolean']]);
         $document = $this->document($request, $id);
+        if (($data['format'] ?? '') === 'filled') {
+            if (isset($data['version_number'])) {
+                throw new Refused('current_version_only', 'Einträge gibt es nur zur aktuellen Version.', 422);
+            }
+
+            return FileResponse::bytes($this->documents->filled($document), $document->name, 'application/pdf');
+        }
         $version = isset($data['version_number']) ? $document->versions()->where('version_number', $data['version_number'])->firstOrFail() : $document->currentVersion();
 
         return self::deliver($this->documents, $this->vault, $document, $version, ($data['format'] ?? '') === 'pdf', ! $request->boolean('download'));
@@ -158,11 +167,26 @@ final class DocumentController extends ApiController
             'annotations.*.page_index' => ['required', 'integer', 'min:0'],
             'annotations.*.x_percent' => ['required', 'numeric', 'between:0,100'], 'annotations.*.y_percent' => ['required', 'numeric', 'between:0,100'],
             'annotations.*.width_percent' => ['required', 'numeric', 'gt:0', 'max:100'], 'annotations.*.height_percent' => ['required', 'numeric', 'gt:0', 'max:100'],
-            'annotations.*.content' => ['nullable', 'string', 'max:2000'],
+            'annotations.*.content' => ['nullable', 'string', 'max:'.Handwriting::MAX_LENGTH],
         ]);
+        foreach ($data['annotations'] as $index => $annotation) {
+            $this->assertContent("annotations.{$index}.content", $annotation['annotation_type'], (string) ($annotation['content'] ?? ''));
+        }
         $document = $this->documents->replaceAnnotations($document, array_values($data['annotations']));
 
         return ETag::withModel($this->json(['data' => $document->annotations->map(Present::annotation(...))->values()->all()]), $document);
+    }
+
+    private function assertContent(string $field, string $type, string $content): void
+    {
+        $message = match (true) {
+            $type === AnnotationType::Signature->value => Handwriting::isValid($content) ? null : 'Die Unterschrift ist leer oder nicht lesbar. Bitte nochmals zeichnen oder schreiben.',
+            $type === AnnotationType::Checkbox->value => in_array($content, ['', 'x'], true) ? null : 'Ein Kästchen ist leer oder angekreuzt.',
+            default => mb_strlen($content) <= 2000 ? null : 'Ein Text darf höchstens 2000 Zeichen lang sein.',
+        };
+        if ($message !== null) {
+            throw ValidationException::withMessages([$field => $message]);
+        }
     }
 
     public function wordContent(Request $request, string $id): JsonResponse

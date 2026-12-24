@@ -102,6 +102,77 @@ final class PdfTest extends TestCase
         }
     }
 
+    /** @return array<string, mixed> */
+    private function entry(string $type, ?string $content, float $x = 10, float $y = 50, float $width = 30, float $height = 5): array
+    {
+        return ['annotation_type' => $type, 'page_index' => 0, 'x_percent' => $x, 'y_percent' => $y, 'width_percent' => $width, 'height_percent' => $height, 'content' => $content];
+    }
+
+    /** Dunkle Bildpunkte in einem Ausschnitt der ersten Seite, Angaben in Prozent. */
+    private function ink(string $pdf, float $x, float $y, float $width, float $height): int
+    {
+        return WorkFiles::run(function (WorkFiles $work) use ($pdf, $x, $y, $width, $height): int {
+            exec('pdftoppm -r 100 -png -singlefile '.escapeshellarg($work->write('ein.pdf', $pdf)).' '.escapeshellarg($work->path('seite')));
+            $image = imagecreatefrompng($work->path('seite.png'));
+            $this->assertNotFalse($image);
+            [$w, $h, $dark] = [imagesx($image), imagesy($image), 0];
+            for ($px = (int) ($x / 100 * $w); $px < (int) (($x + $width) / 100 * $w); $px++) {
+                for ($py = (int) ($y / 100 * $h); $py < (int) (($y + $height) / 100 * $h); $py++) {
+                    $dark += (imagecolorat($image, $px, $py) & 0xFF) < 128 ? 1 : 0;
+                }
+            }
+
+            return $dark;
+        });
+    }
+
+    public function test_entries_are_in_the_downloaded_pdf_and_the_original_stays(): void
+    {
+        $user = $this->person();
+        $source = $this->pdf();
+        $document = $this->upload($user, $source)['data'];
+        $base = "/api/v1/me/documents/{$document['id']}";
+        $this->putJson($base.'/annotations', ['annotations' => [
+            $this->entry('text', 'Klasse 4b', y: 40),
+            $this->entry('date', '24.12.2026', y: 45),
+            $this->entry('signature', 'Kim Muster', y: 50),
+            $this->entry('checkbox', null, 10, 60, 5, 3.5),
+            $this->entry('checkbox', 'x', 30, 60, 5, 3.5),
+            $this->entry('signature', 'strokes:200x100;0,0 200,100|0,100 200,0|100,50', 50, 60, 20, 7),
+        ]], ['If-Match' => '"'.$document['id'].'.'.$document['lock_version'].'"'])->assertOk()->assertJsonPath('data.4.content', 'x');
+
+        $response = $this->get($base.'/content?format=filled')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
+        $filled = (string) $response->getContent();
+        foreach (['Klasse 4b', '24.12.2026', 'Kim Muster'] as $text) {
+            $this->assertStringContainsString($text, $this->text($filled));
+        }
+        $empty = $this->ink($filled, 10, 60, 5, 3.5);
+        $this->assertGreaterThan(50, $empty);
+        $this->assertGreaterThan($empty, $this->ink($filled, 30, 60, 5, 3.5));
+        $this->assertGreaterThan(100, $this->ink($filled, 50, 60, 20, 7));
+        $this->assertSame(0, $this->ink($filled, 75, 60, 20, 7));
+
+        $this->assertSame($source, $this->get($base.'/content')->assertOk()->streamedContent());
+        $this->getJson($base)->assertJsonPath('data.current_version', 1);
+        $this->getJson($base.'/content?format=filled&version_number=1')->assertStatus(422);
+        $this->signedIn($this->person())->getJson($base.'/content?format=filled')->assertNotFound();
+        $text = $this->upload($user, 'Notiz', 'Notiz.txt')['data'];
+        $this->getJson("/api/v1/me/documents/{$text['id']}/content?format=filled")->assertStatus(422);
+    }
+
+    public function test_only_readable_signatures_and_boxes_are_saved(): void
+    {
+        $document = $this->upload($this->person(), $this->pdf())['data'];
+        $save = fn (array $entry): TestResponse => $this->putJson("/api/v1/me/documents/{$document['id']}/annotations", ['annotations' => [$entry]], ['If-Match' => '"'.$document['id'].'.'.$document['lock_version'].'"']);
+        foreach ([null, ' ', str_repeat('a', 101), "Kim\nMuster", 'strokes:', 'strokes:0x10;0,0', 'strokes:10x10;11,0', 'strokes:10x10;1,1||2,2', 'strokes:10x10;<svg>', 'strokes:10x10;'.str_repeat('1,1 ', 6000).'1,1'] as $content) {
+            $save($this->entry('signature', $content))->assertStatus(422);
+        }
+        $save($this->entry('checkbox', 'ja'))->assertStatus(422);
+        $save($this->entry('text', str_repeat('a', 2001)))->assertStatus(422);
+        $save($this->entry('signature', 'strokes:10x10;5,5'))->assertOk();
+    }
+
     public function test_tools_work_together(): void
     {
         $this->artisan('sign:werkzeuge')->assertSuccessful();

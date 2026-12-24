@@ -214,7 +214,11 @@ function Page({
                 ref={box}
                 data-page={index}
                 className="relative bg-white shadow-md ring-1 ring-border"
-                style={{ aspectRatio: `${size.width} / ${size.height}` }}
+                style={{
+                    aspectRatio: `${size.width} / ${size.height}`,
+                    // Schrift im `overlay` in Prozent der Seitenbreite (cqw)
+                    containerType: 'inline-size',
+                }}
             >
                 <canvas
                     ref={canvas}

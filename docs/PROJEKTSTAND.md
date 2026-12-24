@@ -8,7 +8,7 @@
 | Bereich | Konzept | Seit Version | Status |
 | --- | --- | --- | --- |
 | Ablage mit Ordnern, Versionen, Verschlüsselung | F-01 bis F-03, NF-02, NF-03 | unveröffentlicht | Im Test |
-| PDF ausfüllen und anmerken, Word bearbeiten, PDF/A | F-04 bis F-06, F-16 | unveröffentlicht | Im Test |
+| PDF ausfüllen und ergänzen (Text, Kästchen, Haken, Datum, sichtbare Unterschrift), Word bearbeiten, PDF/A | F-04 bis F-06, F-16 | unveröffentlicht | Im Test |
 | Signaturprozess, Eingang, Ergebnis mit Protokoll | F-07 bis F-11, F-13, F-18 | unveröffentlicht | Im Test |
 | Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | unveröffentlicht | Im Test |
 | Prüfbericht | F-17 | unveröffentlicht | Im Test |
@@ -30,4 +30,4 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. 
   Dienst, Abschluss, läuft in der Warteschlange), `Maintenance` (Zeitplan).
 - `app/Signature`, `app/Seals`, `app/Sync` Treiber `connectors`, `fake`, `off`; `fake` ist in Produktion gesperrt.
 - `app/Modules` Anfragen anderer Module und Rückmeldungen. API unter `/api/v1`, beschrieben in `openapi/sign-v1.json`.
-- Prüfen: `composer ci:check` (89 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
+- Prüfen: `composer ci:check` (98 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
