@@ -27,6 +27,8 @@ KENNZEICHEN="ch.eduksx.deploy=sign-lokal"
 
 schritt() { printf '\n==> %s\n' "$*"; }
 abbruch() { printf '\nAbbruch: %s\n' "$*" >&2; exit 1; }
+# «besitzer/name» einer Adresse: Git kann HTTPS nach eigener Einstellung (insteadOf) auf SSH umschreiben
+kennung() { printf '%s\n' "$1" | sed -E 's#/+$##; s#\.git$##; s#:#/#g' | awk -F/ '{ print tolower($(NF - 1) "/" $NF) }'; }
 vorhanden() { docker container inspect "$1" > /dev/null 2>&1; }
 # Git Bash schreibt Pfade wie «/var/www» sonst in Windows-Pfade um; nur bei Docker abschalten, Git braucht das
 docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
@@ -48,7 +50,7 @@ auschecken_und_mergen() {
         git clone --quiet --config core.autocrlf=false "$REPO" "$KOPIE"
     fi
     cd "$KOPIE"
-    [ "$(git remote get-url origin)" = "$REPO" ] || abbruch "$KOPIE gehört zu einem anderen Repository."
+    [ "$(kennung "$(git remote get-url origin)")" = "$(kennung "$REPO")" ] || abbruch "$KOPIE gehört zu einem anderen Repository."
     [ -z "$(git status --porcelain)" ] || abbruch "In $KOPIE gibt es eigene Änderungen. Bitte zuerst sichern («git status»)."
     git fetch --quiet --prune origin
     git checkout --quiet -B deploy-lokal origin/main
