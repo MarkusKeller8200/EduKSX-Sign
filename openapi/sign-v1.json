@@ -1,0 +1,5418 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EduKSX-Sign",
+    "version": "1.0.0",
+    "description": "Persönliche Ablage und elektronische Unterschrift: Dokumente ablegen, Unterschriften einholen, unterschreiben, versiegeln und prüfen. Personen arbeiten mit ihrer Sitzung, andere Module mit einem Dienst-Token.",
+    "x-eduksx-module": "sign",
+    "x-eduksx-api-standard": "1.1",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "identifier": "AGPL-3.0-or-later"
+    },
+    "contact": {
+      "name": "EduKSX-Sign",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Sign/issues"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "eigene Installation"
+    }
+  ],
+  "tags": [
+    {
+      "name": "folders",
+      "description": "Ordner"
+    },
+    {
+      "name": "documents",
+      "description": "Dokumente"
+    },
+    {
+      "name": "annotations",
+      "description": "Anmerkungen, Formulare und Word"
+    },
+    {
+      "name": "signature-processes",
+      "description": "Signaturprozesse"
+    },
+    {
+      "name": "signature-requests",
+      "description": "Zu unterschreiben"
+    },
+    {
+      "name": "seals",
+      "description": "Siegel und Prüfung"
+    },
+    {
+      "name": "sync",
+      "description": "Abgleich"
+    },
+    {
+      "name": "preferences",
+      "description": "Voreinstellungen"
+    },
+    {
+      "name": "modules",
+      "description": "Andere Module"
+    }
+  ],
+  "paths": {
+    "/api/v1/me/folders": {
+      "get": {
+        "operationId": "listFolders",
+        "tags": [
+          "folders"
+        ],
+        "summary": "Ordner auflisten",
+        "description": "Ordner auflisten.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "name": "parent_id",
+            "in": "query",
+            "required": false,
+            "description": "nur Unterordner dieses Ordners; leer für die oberste Ebene",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "01937a00-0000-7000-8000-0000000000a1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Folder"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/Links"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createFolder",
+        "tags": [
+          "folders"
+        ],
+        "summary": "Ordner anlegen",
+        "description": "Ordner anlegen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Folder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/folders/{id}": {
+      "get": {
+        "operationId": "getFolder",
+        "tags": [
+          "folders"
+        ],
+        "summary": "Ordner lesen",
+        "description": "Liest einen Ordner; `contents` nennt die Zahl der Unterordner und Dokumente für die Rückfrage vor dem Löschen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Folder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateFolder",
+        "tags": [
+          "folders"
+        ],
+        "summary": "Ordner umbenennen oder verschieben",
+        "description": "Ordner umbenennen oder verschieben.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Folder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFolder",
+        "tags": [
+          "folders"
+        ],
+        "summary": "Ordner mit Inhalt löschen",
+        "description": "Ordner mit Inhalt löschen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents": {
+      "get": {
+        "operationId": "listDocuments",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokumente auflisten",
+        "description": "Dokumente auflisten.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "name": "folder_id",
+            "in": "query",
+            "required": false,
+            "description": "nur Dokumente in diesem Ordner",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "01937a00-0000-7000-8000-0000000000a1"
+          },
+          {
+            "name": "document_type",
+            "in": "query",
+            "required": false,
+            "description": "nur diese Art",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "word",
+                "excel",
+                "image",
+                "text",
+                "other"
+              ]
+            },
+            "example": "pdf"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "nur dieser Stand",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "editable",
+                "in_signing",
+                "signed",
+                "sealed"
+              ]
+            },
+            "example": "editable"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Suche im Namen",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Muster"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Document"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/Links"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/upload": {
+      "post": {
+        "operationId": "uploadDocument",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokument hochladen",
+        "description": "Dokument hochladen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "application/octet-stream"
+                  },
+                  "folder_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}": {
+      "get": {
+        "operationId": "getDocument",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokument lesen",
+        "description": "Dokument lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateDocument",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokument umbenennen oder verschieben",
+        "description": "Dokument umbenennen oder verschieben.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDocument",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokument löschen",
+        "description": "Dokument löschen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/content": {
+      "get": {
+        "operationId": "getDocumentContent",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Inhalt lesen",
+        "description": "Inhalt lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "version_number",
+            "in": "query",
+            "required": false,
+            "description": "Version; ohne Angabe die aktuelle",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "pdf liefert Word, Excel und Text als PDF",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "original",
+                "pdf"
+              ]
+            },
+            "example": "original"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "description": "als Datei zum Speichern",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "operationId": "replaceDocumentContent",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Neue Version speichern",
+        "description": "Speichert den Inhalt als neue Version, zum Beispiel ein ausgefülltes Formular. POST statt PUT, weil die Datei als Formular (multipart) kommt.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "application/octet-stream"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/versions": {
+      "get": {
+        "operationId": "listDocumentVersions",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Versionen auflisten",
+        "description": "Versionen auflisten.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DocumentVersion"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/versions/{version}/restoration": {
+      "post": {
+        "operationId": "restoreDocumentVersion",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Frühere Version wiederherstellen",
+        "description": "Frühere Version wiederherstellen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "Nummer der Version",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/copy": {
+      "post": {
+        "operationId": "copyDocument",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dokument kopieren",
+        "description": "Dokument kopieren.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/annotations": {
+      "get": {
+        "operationId": "listAnnotations",
+        "tags": [
+          "annotations"
+        ],
+        "summary": "Anmerkungen lesen",
+        "description": "Anmerkungen lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Annotation"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceAnnotations",
+        "tags": [
+          "annotations"
+        ],
+        "summary": "Anmerkungen ersetzen",
+        "description": "Anmerkungen ersetzen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Annotation"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/word-content": {
+      "get": {
+        "operationId": "getWordContent",
+        "tags": [
+          "annotations"
+        ],
+        "summary": "Text eines Word-Dokuments lesen",
+        "description": "Text eines Word-Dokuments lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WordContent"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveWordContent",
+        "tags": [
+          "annotations"
+        ],
+        "summary": "Text eines Word-Dokuments speichern",
+        "description": "Text eines Word-Dokuments speichern.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/documents/{id}/pdfa-conversion": {
+      "post": {
+        "operationId": "convertToPdfa",
+        "tags": [
+          "documents"
+        ],
+        "summary": "In PDF/A umwandeln",
+        "description": "Legt eine PDF/A-Fassung neben dem Dokument an.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "documents.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes": {
+      "get": {
+        "operationId": "listSignatureProcesses",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Eigene Signaturprozesse auflisten",
+        "description": "Eigene Signaturprozesse auflisten.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "nur dieser Stand",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "running",
+                "completed",
+                "declined",
+                "withdrawn",
+                "expired",
+                "failed"
+              ]
+            },
+            "example": "draft"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureProcess"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/Links"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Signaturprozess als Entwurf anlegen",
+        "description": "Signaturprozess als Entwurf anlegen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/people": {
+      "get": {
+        "operationId": "searchPeople",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Personen für einen Prozess suchen",
+        "description": "Personen für einen Prozess suchen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Teil des Namens oder der E-Mail-Adresse",
+            "schema": {
+              "type": "string",
+              "minLength": 2
+            },
+            "example": "Muster"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}": {
+      "get": {
+        "operationId": "getSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Signaturprozess lesen",
+        "description": "Signaturprozess lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Entwurf ändern",
+        "description": "Entwurf ändern.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Entwurf löschen",
+        "description": "Entwurf löschen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/work": {
+      "get": {
+        "operationId": "getSignatureProcessWork",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Arbeitsfassung lesen",
+        "description": "Arbeitsfassung lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/protocol": {
+      "get": {
+        "operationId": "getSignatureProcessProtocol",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Signaturprotokoll herunterladen",
+        "description": "Signaturprotokoll herunterladen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/placeholders": {
+      "post": {
+        "operationId": "placePlaceholders",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Felder aus Platzhaltern setzen",
+        "description": "Felder aus Platzhaltern setzen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/sending": {
+      "post": {
+        "operationId": "sendSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Zur Unterschrift senden",
+        "description": "Zur Unterschrift senden.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/reminder": {
+      "post": {
+        "operationId": "remindSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Offene Personen erinnern",
+        "description": "Offene Personen erinnern.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "reminded": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "reminded"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/{id}/withdrawal": {
+      "post": {
+        "operationId": "withdrawSignatureProcess",
+        "tags": [
+          "signature-processes"
+        ],
+        "summary": "Prozess zurückziehen",
+        "description": "Prozess zurückziehen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signature-requests": {
+      "get": {
+        "operationId": "listSignatureRequests",
+        "tags": [
+          "signature-requests"
+        ],
+        "summary": "Anfragen an mich auflisten",
+        "description": "Anfragen an mich auflisten.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "requests.write",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "nur dieser Stand",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "signed",
+                "approved",
+                "declined",
+                "expired",
+                "withdrawn"
+              ]
+            },
+            "example": "open"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SignatureRequest"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signature-requests/{id}": {
+      "get": {
+        "operationId": "getSignatureRequest",
+        "tags": [
+          "signature-requests"
+        ],
+        "summary": "Anfrage öffnen",
+        "description": "Anfrage öffnen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "requests.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureRequest"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signature-requests/{id}/content": {
+      "get": {
+        "operationId": "getSignatureRequestContent",
+        "tags": [
+          "signature-requests"
+        ],
+        "summary": "Dokument der Anfrage lesen",
+        "description": "Dokument der Anfrage lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "requests.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signature-requests/{id}/verification-code": {
+      "post": {
+        "operationId": "requestVerificationCode",
+        "tags": [
+          "signature-requests"
+        ],
+        "summary": "Bestätigungscode per E-Mail senden",
+        "description": "Bestätigungscode per E-Mail senden.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "requests.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "sent": {
+                          "type": "boolean"
+                        },
+                        "minutes": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "sent",
+                        "minutes"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signature-requests/{id}/signing": {
+      "post": {
+        "operationId": "answerSignatureRequest",
+        "tags": [
+          "signature-requests"
+        ],
+        "summary": "Unterschreiben, freigeben oder ablehnen",
+        "description": "Unterschreiben, freigeben oder ablehnen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "requests.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigningAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureRequest"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/seals": {
+      "post": {
+        "operationId": "sealDocument",
+        "tags": [
+          "seals"
+        ],
+        "summary": "Dokument versiegeln",
+        "description": "Dokument versiegeln.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "seals.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/org/seals/verification": {
+      "post": {
+        "operationId": "verifyPdf",
+        "tags": [
+          "seals"
+        ],
+        "summary": "PDF prüfen",
+        "description": "Prüft Unterschriften und Siegel eines PDF, ohne die Datei zu speichern.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "seals.verify",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "application/octet-stream"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VerificationReport"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/sync": {
+      "get": {
+        "operationId": "getSync",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Abgleich lesen",
+        "description": "Abgleich lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "sync.write",
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SyncSettings"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSync",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Abgleich einstellen",
+        "description": "Abgleich einstellen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "sync.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SyncSettings"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/me/sync/run": {
+      "post": {
+        "operationId": "runSync",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Jetzt abgleichen",
+        "description": "Jetzt abgleichen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "sync.write",
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SyncResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/me/sync/conflicts/{id}/resolution": {
+      "post": {
+        "operationId": "resolveSyncConflict",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Konflikt lösen",
+        "description": "Konflikt lösen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "personal_storage",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "sync.write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConflictResolution"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/me/signing-preferences": {
+      "get": {
+        "operationId": "getSigningPreferences",
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Voreinstellungen lesen",
+        "description": "Voreinstellungen lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SigningPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSigningPreferences",
+        "tags": [
+          "preferences"
+        ],
+        "summary": "Voreinstellungen speichern",
+        "description": "Voreinstellungen speichern.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-eduksx-ability": "processes.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigningPreferences"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SigningPreferences"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/org/signature-processes/module-requests": {
+      "post": {
+        "operationId": "createModuleSignatureRequest",
+        "tags": [
+          "modules"
+        ],
+        "summary": "Unterschriften aus einem Modul einholen",
+        "description": "Legt Dokument, Personen und Felder in einem Aufruf an und sendet den Prozess. Gleicher Schlüssel und gleiche Anfrage liefern den bestehenden Prozess mit Status 200.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "service_token": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModuleSignatureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "200": {
+            "description": "Prozess bestand schon (gleicher Idempotency-Key)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-eduksx-ability": "sign:signature_processes.write"
+      }
+    },
+    "/api/v1/org/signature-processes/module-requests/{id}": {
+      "get": {
+        "operationId": "getModuleSignatureRequest",
+        "tags": [
+          "modules"
+        ],
+        "summary": "Eigene Anfrage lesen",
+        "description": "Eigene Anfrage lesen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "service_token": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-eduksx-ability": "sign:signature_processes.read"
+      }
+    },
+    "/api/v1/org/signature-processes/module-requests/{id}/result": {
+      "get": {
+        "operationId": "getModuleSignatureResult",
+        "tags": [
+          "modules"
+        ],
+        "summary": "Unterschriebenes PDF abholen",
+        "description": "Liefert das Ergebnis; der Kopf X-Sha256 nennt die Prüfsumme.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "service_token": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-eduksx-ability": "sign:signature_processes.read"
+      }
+    },
+    "/api/v1/org/signature-processes/module-requests/{id}/withdrawal": {
+      "post": {
+        "operationId": "withdrawModuleSignatureRequest",
+        "tags": [
+          "modules"
+        ],
+        "summary": "Eigene Anfrage zurückziehen",
+        "description": "Eigene Anfrage zurückziehen.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "service_token": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureProcess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Stand des Objekts für If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "x-eduksx-ability": "sign:signature_processes.write"
+      }
+    },
+    "/api/v1/org/seals/module-requests": {
+      "post": {
+        "operationId": "sealModuleDocument",
+        "tags": [
+          "modules"
+        ],
+        "summary": "Dokument aus einem Modul versiegeln",
+        "description": "Dokument aus einem Modul versiegeln.",
+        "x-eduksx-data-classes": [
+          "internal",
+          "personal"
+        ],
+        "x-eduksx-purpose": "signing",
+        "security": [
+          {
+            "service_token": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "application/octet-stream"
+                  },
+                  "seal_level": {
+                    "type": "string",
+                    "enum": [
+                      "advanced",
+                      "qualified"
+                    ]
+                  },
+                  "jurisdiction": {
+                    "type": "string",
+                    "enum": [
+                      "zertes",
+                      "eidas"
+                    ]
+                  },
+                  "is_visible": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Datei",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-eduksx-ability": "sign:seals.write"
+      }
+    }
+  },
+  "webhooks": {
+    "sign.process.completed": {
+      "post": {
+        "operationId": "onCompleted",
+        "summary": "Prozess abgeschlossen: Rückmeldung an das anfragende Modul",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessEventNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Empfangen"
+          }
+        }
+      }
+    },
+    "sign.process.declined": {
+      "post": {
+        "operationId": "onDeclined",
+        "summary": "Prozess abgelehnt: Rückmeldung an das anfragende Modul",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessEventNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Empfangen"
+          }
+        }
+      }
+    },
+    "sign.process.withdrawn": {
+      "post": {
+        "operationId": "onWithdrawn",
+        "summary": "Prozess zurückgezogen: Rückmeldung an das anfragende Modul",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessEventNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Empfangen"
+          }
+        }
+      }
+    },
+    "sign.process.failed": {
+      "post": {
+        "operationId": "onFailed",
+        "summary": "Prozess gescheitert: Rückmeldung an das anfragende Modul",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessEventNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Empfangen"
+          }
+        }
+      }
+    },
+    "sign.process.expired": {
+      "post": {
+        "operationId": "onExpired",
+        "summary": "Prozess verfallen: Rückmeldung an das anfragende Modul",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessEventNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Empfangen"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "eduksx_sign_session",
+        "description": "Sitzung nach der Anmeldung mit zweitem Faktor; schreibende Aufrufe brauchen den Kopf X-XSRF-TOKEN"
+      },
+      "service_token": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Dienst-Token aus «Administration › Zugänge für Module»; Berechtigungen `sign:signature_processes.read`, `sign:signature_processes.write`, `sign:seals.write`"
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "ID des Objekts",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "01937a00-0000-7000-8000-0000000000a1"
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "description": "Lesezeichen aus meta.next_cursor",
+        "schema": {
+          "type": "string"
+        },
+        "example": "eyJpZCI6IjAxOTM3YTAwIn0"
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Einträge je Seite",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "example": 50
+      },
+      "Sort": {
+        "name": "sort",
+        "in": "query",
+        "description": "Sortierfeld, mit - absteigend",
+        "schema": {
+          "type": "string"
+        },
+        "example": "name"
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "ETag des zuletzt gelesenen Stands",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"01937a00-0000-7000-8000-0000000000a1.3\""
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "eindeutiger Schlüssel je Anfrage, höchstens 200 Zeichen",
+        "schema": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "example": "vereinbarung-2027-0815"
+      }
+    },
+    "responses": {
+      "Unauthenticated": {
+        "description": "Nicht angemeldet",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Keine Berechtigung",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nicht gefunden oder nicht sichtbar",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Widerspricht dem aktuellen Stand, zum Beispiel gesperrt",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "Inzwischen geändert (If-Match passt nicht)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "description": "Eingaben ungültig",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "Kopf If-Match fehlt",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Zu viele Anfragen",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Dienst nicht eingerichtet oder nicht erreichbar",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "fester Fehlercode"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Meldungen je Feld bei 422"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "description": "Fehlermeldung nach RFC 9457"
+      },
+      "ListMeta": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": []
+      },
+      "Links": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": []
+      },
+      "Folder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "system_folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "received_signatures"
+            ]
+          },
+          "lock_version": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "parent_id",
+          "name",
+          "system_folder",
+          "lock_version",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "FolderInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": []
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "word",
+              "excel",
+              "image",
+              "text",
+              "other"
+            ]
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "editable",
+              "in_signing",
+              "signed",
+              "sealed"
+            ]
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Nur noch lesbar"
+          },
+          "derived_from_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Ausgangsdokument bei Ergebnissen und Kopien"
+          },
+          "derivation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pdfa",
+              "signed",
+              "sealed",
+              "copy",
+              "received"
+            ]
+          },
+          "sync_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "pending",
+              "conflict",
+              "failed",
+              "excluded"
+            ]
+          },
+          "current_version": {
+            "type": "integer"
+          },
+          "content_changed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lock_version": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "folder_id",
+          "name",
+          "document_type",
+          "mime_type",
+          "size_bytes",
+          "status",
+          "status_label",
+          "is_locked",
+          "derived_from_id",
+          "derivation",
+          "sync_status",
+          "current_version",
+          "content_changed_at",
+          "lock_version",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "DocumentInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": []
+      },
+      "DocumentVersion": {
+        "type": "object",
+        "properties": {
+          "version_number": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "page_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pdfa_level": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "edit",
+              "conversion",
+              "signature",
+              "seal",
+              "cloud",
+              "module",
+              "copy",
+              "restore"
+            ]
+          },
+          "origin_label": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "version_number",
+          "sha256",
+          "size_bytes",
+          "mime_type",
+          "page_count",
+          "pdfa_level",
+          "origin",
+          "origin_label",
+          "created_at"
+        ]
+      },
+      "Annotation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "annotation_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "comment",
+              "date",
+              "signature_field",
+              "checkmark"
+            ]
+          },
+          "page_index": {
+            "type": "integer",
+            "description": "Seite ab 0"
+          },
+          "x_percent": {
+            "type": "number",
+            "description": "Abstand von links in Prozent der Seite"
+          },
+          "y_percent": {
+            "type": "number",
+            "description": "Abstand von oben in Prozent der Seite"
+          },
+          "width_percent": {
+            "type": "number",
+            "description": "Breite in Prozent der Seite"
+          },
+          "height_percent": {
+            "type": "number",
+            "description": "Höhe in Prozent der Seite"
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "annotation_type",
+          "page_index",
+          "x_percent",
+          "y_percent",
+          "width_percent",
+          "height_percent"
+        ]
+      },
+      "AnnotationSet": {
+        "type": "object",
+        "properties": {
+          "annotations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Annotation"
+            }
+          }
+        },
+        "required": [
+          "annotations"
+        ]
+      },
+      "WordContent": {
+        "type": "object",
+        "properties": {
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Absatz im Original; leer bei neuen Absätzen"
+                },
+                "style": {
+                  "type": "string"
+                },
+                "editable": {
+                  "type": "boolean",
+                  "description": "false bei Absätzen mit Tabellen oder Bildern"
+                },
+                "runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "bold": {
+                        "type": "boolean"
+                      },
+                      "italic": {
+                        "type": "boolean"
+                      },
+                      "underline": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "bold",
+                      "italic",
+                      "underline"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "index",
+                "style",
+                "runs"
+              ]
+            }
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "paragraphs"
+        ]
+      },
+      "Participant": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "participant_role": {
+            "type": "string",
+            "enum": [
+              "signer",
+              "approver",
+              "copy"
+            ]
+          },
+          "role_label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "notified",
+              "signed",
+              "approved",
+              "declined"
+            ]
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "acted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decline_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "user_id",
+          "display_name",
+          "email",
+          "participant_role",
+          "role_label",
+          "status",
+          "status_label",
+          "acted_at",
+          "decline_reason"
+        ]
+      },
+      "ParticipantInput": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Konto in EduKSX-Sign"
+          },
+          "platform_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "ID der Person auf der Plattform (für Module)"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "participant_role": {
+            "type": "string",
+            "enum": [
+              "signer",
+              "approver",
+              "copy"
+            ]
+          }
+        },
+        "required": [
+          "participant_role"
+        ]
+      },
+      "FieldInput": {
+        "type": "object",
+        "properties": {
+          "participant": {
+            "type": "integer",
+            "description": "Position der Person ab 1"
+          },
+          "page_index": {
+            "type": "integer"
+          },
+          "x_percent": {
+            "type": "number",
+            "description": "Abstand von links in Prozent der Seite"
+          },
+          "y_percent": {
+            "type": "number",
+            "description": "Abstand von oben in Prozent der Seite"
+          },
+          "width_percent": {
+            "type": "number",
+            "description": "Breite in Prozent der Seite"
+          },
+          "height_percent": {
+            "type": "number",
+            "description": "Höhe in Prozent der Seite"
+          },
+          "placeholder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "participant",
+          "page_index",
+          "x_percent",
+          "y_percent",
+          "width_percent",
+          "height_percent"
+        ]
+      },
+      "SignatureProcess": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "description": "Nummer, z. B. S-2026-0001"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "result_document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "running",
+              "completed",
+              "declined",
+              "withdrawn",
+              "expired",
+              "failed"
+            ]
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "signing_order": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "parallel"
+            ]
+          },
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "advanced",
+              "qualified"
+            ]
+          },
+          "signature_level_label": {
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reminder_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seal_after": {
+            "type": "boolean"
+          },
+          "has_placeholders": {
+            "type": "boolean"
+          },
+          "page_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_module": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_test": {
+            "type": "boolean",
+            "description": "true: Testdienst, Unterschrift ohne Rechtswirkung"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lock_version": {
+            "type": "integer"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "description": "nur im einzelnen Prozess"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessEvent"
+            },
+            "description": "nur im einzelnen Prozess"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status",
+          "participants"
+        ]
+      },
+      "Field": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "participant": {
+            "type": "integer"
+          },
+          "page_index": {
+            "type": "integer"
+          },
+          "x_percent": {
+            "type": "number",
+            "description": "Abstand von links in Prozent der Seite"
+          },
+          "y_percent": {
+            "type": "number",
+            "description": "Abstand von oben in Prozent der Seite"
+          },
+          "width_percent": {
+            "type": "number",
+            "description": "Breite in Prozent der Seite"
+          },
+          "height_percent": {
+            "type": "number",
+            "description": "Höhe in Prozent der Seite"
+          },
+          "placeholder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "page_index",
+          "x_percent",
+          "y_percent",
+          "width_percent",
+          "height_percent"
+        ]
+      },
+      "ProcessEvent": {
+        "type": "object",
+        "properties": {
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "event_type",
+          "text"
+        ]
+      },
+      "ProcessInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "signing_order": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "parallel"
+            ]
+          },
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "advanced",
+              "qualified"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reminder_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 30
+          },
+          "seal_after": {
+            "type": "boolean"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParticipantInput"
+            },
+            "maxItems": 30
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldInput"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": []
+      },
+      "ModuleSignatureRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "file_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "file_base64": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "PDF, Word, Excel oder Text"
+          },
+          "source_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kennung des Vorgangs im Modul"
+          },
+          "sender_label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absender, wie ihn die Unterzeichnenden sehen"
+          },
+          "callback_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "freigegebene Adresse für die Rückmeldung"
+          },
+          "signing_order": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "parallel"
+            ]
+          },
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "advanced",
+              "qualified"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reminder_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParticipantInput"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldInput"
+            },
+            "description": "ohne Angabe gelten die Platzhalter #sign#n# im Dokument"
+          }
+        },
+        "required": [
+          "title",
+          "file_name",
+          "file_base64",
+          "participants"
+        ]
+      },
+      "SignatureRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "process_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "source_module": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "participant_role": {
+            "type": "string",
+            "enum": [
+              "signer",
+              "approver",
+              "copy"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "signed",
+              "approved",
+              "declined",
+              "expired",
+              "withdrawn"
+            ]
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "advanced",
+              "qualified"
+            ]
+          },
+          "signature_level_label": {
+            "type": "string"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "signs_at_provider": {
+            "type": "boolean",
+            "description": "true: Unterschrift beim Signaturdienst, Einladung per E-Mail"
+          },
+          "page_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "needs_code": {
+            "type": "boolean"
+          },
+          "is_readable": {
+            "type": "boolean",
+            "description": "Dokument noch einsehbar? Nach Ablehnung, Rückzug und Verfall nicht mehr."
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "display_name": {
+                  "type": "string"
+                },
+                "role_label": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "status_label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "display_name",
+                "role_label",
+                "status",
+                "status_label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "process_id",
+          "title",
+          "status"
+        ]
+      },
+      "SigningAction": {
+        "type": "object",
+        "properties": {
+          "verification_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 12
+          },
+          "is_declined": {
+            "type": "boolean"
+          },
+          "decline_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "required": []
+      },
+      "SealRequest": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seal_level": {
+            "type": "string",
+            "enum": [
+              "advanced",
+              "qualified"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          },
+          "is_visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "document_id"
+        ]
+      },
+      "VerificationReport": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "none",
+              "changed",
+              "extended",
+              "intact"
+            ]
+          },
+          "trust_checked": {
+            "type": "boolean",
+            "description": "immer false: Zertifikate prüft der Validator des Bundes"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "known_result": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sha256",
+          "verdict",
+          "signatures"
+        ]
+      },
+      "SyncSettings": {
+        "type": "object",
+        "properties": {
+          "is_active": {
+            "type": "boolean"
+          },
+          "target_path": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "both",
+              "upload",
+              "download"
+            ]
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "conflict_rule": {
+            "type": "string",
+            "enum": [
+              "keep_both",
+              "local",
+              "cloud",
+              "newer"
+            ]
+          },
+          "last_synced_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "is_available": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "occurred_at",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "is_active",
+          "target_path",
+          "direction",
+          "interval_minutes",
+          "conflict_rule"
+        ]
+      },
+      "SyncResult": {
+        "type": "object",
+        "description": "Anzahl hochgeladener, geladener und offener Dateien",
+        "additionalProperties": true
+      },
+      "ConflictResolution": {
+        "type": "object",
+        "properties": {
+          "keep": {
+            "type": "string",
+            "enum": [
+              "local",
+              "cloud",
+              "both"
+            ]
+          }
+        },
+        "required": [
+          "keep"
+        ]
+      },
+      "SigningPreferences": {
+        "type": "object",
+        "properties": {
+          "signature_level": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "advanced",
+              "qualified"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "zertes",
+              "eidas"
+            ]
+          }
+        },
+        "required": [
+          "signature_level",
+          "jurisdiction"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "email"
+        ]
+      },
+      "ProcessEventNotification": {
+        "type": "object",
+        "description": "Umschlag nach CloudEvents 1.0; der Körper ist mit dem Schlüssel des Moduls signiert (Webhook-Signature).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
+      },
+      "ProcessStart": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "document_id"
+        ]
+      }
+    }
+  }
+}

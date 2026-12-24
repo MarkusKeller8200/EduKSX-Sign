@@ -47,9 +47,9 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SG2 | Ergebnis | Suffix `_sign` im Ursprungsordner | BESCHLOSSEN 20.11.2026 | Erledigt 🟢 |
 | SG3 | Eigene Ablage? | ja, persönliche Arbeitsablage wie im Prototyp. Sie ist kein Archiv und keine Ablage der Organisation. Ändert die Modulkarte `sign` («keine eigene Dokumentablage»), in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Offen |
 | SG4 | Anbindung des Anbieters | nur über EduKSX-Connectors (`apis/deepsign`, Profil `deepsign-signature`), nie direkt | BESCHLOSSEN 18.12.2026 (Architektur #134) | Erledigt 🟢 |
-| SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Offen |
-| SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Offen |
-| SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | Offen |
+| SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Im Test |
+| SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Im Test |
+| SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | In Arbeit |
 | SG8 | Gespeichertes Bild der Unterschrift | rechtlich ohne Wirkung, nur bequem | OFFEN | Offen |
 | SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | Identifikation für FES und QES klären; Zugang über `portal` | OFFEN | Offen |
 
@@ -71,35 +71,35 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 
 | ID | Anforderung | Priorität | Herkunft im Prototyp | Status |
 | --- | --- | --- | --- | --- |
-| SGN-F-01 | Persönliche Ablage mit Ordnerbaum: anlegen, umbenennen, löschen (mit Bestätigung), verschieben per Ziehen oder Menü. | MUSS | Meine Ablage | Offen |
-| SGN-F-02 | Hochladen per Knopf und Drag & Drop (auch auf Ordner); Formate PDF, Word, Excel, Bild, Text anzeigen, übrige ablegen. | MUSS | Hochladen | Offen |
-| SGN-F-03 | Versionen je Dokument (jede Speicherung, Umwandlung, Cloud-Änderung) mit Prüfsumme. | MUSS | Version | Offen |
-| SGN-F-04 | PDF-Formulare inline ausfüllen; Werkzeuge Text, Kommentar, Datum, Unterschriftsfeld; Elemente verschiebbar. | MUSS | Werkzeugleiste | Offen |
-| SGN-F-05 | Word inline bearbeiten (Absätze, Fett/Kursiv/Unterstrichen, Überschrift/Text, Absatz anfügen, Speichern). | SOLL | Word | Offen |
-| SGN-F-06 | Umwandlung in PDF/A-2b vor dem Signieren (Word, Excel, Bild, PDF); Anmerkungen werden eingebrannt. | MUSS | Assistent Schritt 1 | Offen |
-| SGN-F-07 | Signaturprozess: Unterzeichnende/Genehmigende/Kopie, Reihenfolge nacheinander/gleichzeitig, Stufe SES/FES/QES, Rechtsraum ZertES/eIDAS. | MUSS | Assistent Schritt 2 | Offen |
-| SGN-F-08 | Unterschriftsfelder je Person platzieren; Platzhalter `#sign#n#` im Dokument automatisch erkennen. | MUSS | Assistent Schritt 3 | Offen |
-| SGN-F-09 | Nachricht, Frist, Erinnerung; Senden prüft, dass jede unterschreibende Person ein Feld hat. | MUSS | Assistent Schritt 4 | Offen |
-| SGN-F-10 | Prozessübersicht mit Status, Protokoll, Erinnern, Zurückziehen; Ablehnung mit Begründung. | MUSS | Signaturprozesse | Offen |
-| SGN-F-11 | Ergebnis nach der letzten Unterschrift als `<Name>_sign.pdf` mit Signaturprotokoll im Ordner des Originals; Original und Ergebnis gesperrt. | MUSS (BESCHLOSSEN) | Abschluss | Offen |
-| SGN-F-12 | Versiegeln mit dem Organisationssiegel (fortgeschritten/qualifiziert, Rechtsraum, sichtbar); Ergebnis `<Name>_seal.pdf`. | MUSS | Versiegeln (Suffix ZU PRÜFEN) | Offen |
-| SGN-F-13 | Eingang «Zu unterschreiben» für Anfragen aus Staffing, Time, Flow, Codex, Portal und Intranet mit Frist; Unterschrift direkt im Dokument, FES mit Code aufs Mobiltelefon. | MUSS | Zu unterschreiben | Offen |
-| SGN-F-14 | Schnittstelle für Module: Prozess mit Dokument und Unterzeichnenden in einem Aufruf, Rückruf bei Abschluss, Siegel, Prüfung. | MUSS | Einbindung | Offen |
-| SGN-F-15 | Abgleich mit der persönlichen Cloud-Ablage (OneDrive) inkl. Unterordner: Zielordner, Richtung, Intervall, Konfliktregel, Ordnerabgleich, Protokoll. | SOLL | Synchronisation | Offen |
-| SGN-F-16 | Bearbeiten signierter Dokumente nur als Kopie ohne Signaturen. | MUSS | Entscheide | Offen |
-| SGN-F-17 | Signaturen und Siegel eines beliebigen PDF prüfen (Prüfbericht). | SOLL | `/pruefen` | Offen |
-| SGN-F-18 | Kopie erhaltener Unterschriften im Ordner «Unterzeichnet erhalten». | KANN | ZU PRÜFEN | Offen |
+| SGN-F-01 | Persönliche Ablage mit Ordnerbaum: anlegen, umbenennen, löschen (mit Bestätigung), verschieben per Ziehen oder Menü. | MUSS | Meine Ablage | Im Test |
+| SGN-F-02 | Hochladen per Knopf und Drag & Drop (auch auf Ordner); Formate PDF, Word, Excel, Bild, Text anzeigen, übrige ablegen. | MUSS | Hochladen | Im Test |
+| SGN-F-03 | Versionen je Dokument (jede Speicherung, Umwandlung, Cloud-Änderung) mit Prüfsumme. | MUSS | Version | Im Test |
+| SGN-F-04 | PDF-Formulare inline ausfüllen; Werkzeuge Text, Kommentar, Datum, Unterschriftsfeld; Elemente verschiebbar. | MUSS | Werkzeugleiste | Im Test |
+| SGN-F-05 | Word inline bearbeiten (Absätze, Fett/Kursiv/Unterstrichen, Überschrift/Text, Absatz anfügen, Speichern). | SOLL | Word | Im Test |
+| SGN-F-06 | Umwandlung in PDF/A-2b vor dem Signieren (Word, Excel, Bild, PDF); Anmerkungen werden eingebrannt. | MUSS | Assistent Schritt 1 | Im Test |
+| SGN-F-07 | Signaturprozess: Unterzeichnende/Genehmigende/Kopie, Reihenfolge nacheinander/gleichzeitig, Stufe SES/FES/QES, Rechtsraum ZertES/eIDAS. | MUSS | Assistent Schritt 2 | Im Test |
+| SGN-F-08 | Unterschriftsfelder je Person platzieren; Platzhalter `#sign#n#` im Dokument automatisch erkennen. | MUSS | Assistent Schritt 3 | Im Test |
+| SGN-F-09 | Nachricht, Frist, Erinnerung; Senden prüft, dass jede unterschreibende Person ein Feld hat. | MUSS | Assistent Schritt 4 | Im Test |
+| SGN-F-10 | Prozessübersicht mit Status, Protokoll, Erinnern, Zurückziehen; Ablehnung mit Begründung. | MUSS | Signaturprozesse | Im Test |
+| SGN-F-11 | Ergebnis nach der letzten Unterschrift als `<Name>_sign.pdf` mit Signaturprotokoll im Ordner des Originals; Original und Ergebnis gesperrt. | MUSS (BESCHLOSSEN) | Abschluss | Im Test |
+| SGN-F-12 | Versiegeln mit dem Organisationssiegel (fortgeschritten/qualifiziert, Rechtsraum, sichtbar); Ergebnis `<Name>_seal.pdf`. | MUSS | Versiegeln (Suffix ZU PRÜFEN) | In Arbeit |
+| SGN-F-13 | Eingang «Zu unterschreiben» für Anfragen aus Staffing, Time, Flow, Codex, Portal und Intranet mit Frist; Unterschrift direkt im Dokument, FES mit Code aufs Mobiltelefon. | MUSS | Zu unterschreiben | In Arbeit |
+| SGN-F-14 | Schnittstelle für Module: Prozess mit Dokument und Unterzeichnenden in einem Aufruf, Rückruf bei Abschluss, Siegel, Prüfung. | MUSS | Einbindung | Im Test |
+| SGN-F-15 | Abgleich mit der persönlichen Cloud-Ablage (OneDrive) inkl. Unterordner: Zielordner, Richtung, Intervall, Konfliktregel, Ordnerabgleich, Protokoll. | SOLL | Synchronisation | In Arbeit |
+| SGN-F-16 | Bearbeiten signierter Dokumente nur als Kopie ohne Signaturen. | MUSS | Entscheide | Im Test |
+| SGN-F-17 | Signaturen und Siegel eines beliebigen PDF prüfen (Prüfbericht). | SOLL | `/pruefen` | Im Test |
+| SGN-F-18 | Kopie erhaltener Unterschriften im Ordner «Unterzeichnet erhalten». | KANN | ZU PRÜFEN | Im Test |
 
 ### 5.2 Nicht fachlich
 
 | ID | Anforderung | Priorität | Status |
 | --- | --- | --- | --- |
-| SGN-NF-01 | Signaturen über einen anerkannten Anbieter nach ZertES (QES) bzw. eIDAS, angesprochen nur über EduKSX-Connectors; Anbieter austauschbar. | MUSS | Offen |
-| SGN-NF-02 | Dateien verschlüsselt im Objektspeicher in der Schweiz; Prüfsumme je Version; Virenprüfung beim Hochladen. | MUSS | Offen |
-| SGN-NF-03 | Persönliche Ablage nur für die besitzende Person sichtbar (auch nicht für Administration ohne Protokoll und Begründung). | MUSS | Offen |
-| SGN-NF-04 | Rendering von PDF/Word/Excel serverseitig oder mit geprüfter Komponente (Fremdkomponente nur mit Issue, Lizenz geprüft). | MUSS | Offen |
-| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | Offen |
-| SGN-NF-06 | Rückrufe an Module signiert (HMAC) und mit Wiederholung. | MUSS | Offen |
+| SGN-NF-01 | Signaturen über einen anerkannten Anbieter nach ZertES (QES) bzw. eIDAS, angesprochen nur über EduKSX-Connectors; Anbieter austauschbar. | MUSS | In Arbeit |
+| SGN-NF-02 | Dateien verschlüsselt im Objektspeicher in der Schweiz; Prüfsumme je Version; Virenprüfung beim Hochladen. | MUSS | In Arbeit |
+| SGN-NF-03 | Persönliche Ablage nur für die besitzende Person sichtbar (auch nicht für Administration ohne Protokoll und Begründung). | MUSS | Im Test |
+| SGN-NF-04 | Rendering von PDF/Word/Excel serverseitig oder mit geprüfter Komponente (Fremdkomponente nur mit Issue, Lizenz geprüft). | MUSS | Im Test |
+| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | In Arbeit |
+| SGN-NF-06 | Rückrufe an Module signiert (HMAC) und mit Wiederholung. | MUSS | Im Test |
 
 ## 6. Umsetzung
 
@@ -115,6 +115,22 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
   Siegel `/api/v1/org/seals`. Andere Module starten einen Prozess mit `POST …/signature-processes/module-requests`: ein Aufruf mit
   Dokument und Personen, mehrfaches Senden schadet nicht. Ereignis `sign.process.completed`, signiert und mit Wiederholung.
 - **Neue Personen** erhalten die Ordner «Formulare», «Verträge» und «Unterzeichnet erhalten».
+
+### Stand der Umsetzung (24.12.2026)
+
+Freigegeben von Projektverantwortliche:r im Chat am 24.12.2026, vorerst zum Testen mit erfundenen Daten. «Im Test» heisst: umgesetzt und
+automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei «In Arbeit» noch fehlt:
+
+| Punkt | Umgesetzt | Fehlt | Status |
+| --- | --- | --- | --- |
+| Signaturdienst (F-13, NF-01) | Anbindung an EduKSX-Connectors, geprüft gegen den nachgestellten Vertrag; Testdienst ohne Rechtswirkung mit Code per E-Mail | Vertrag und Zugang, Probelauf mit dem echten Dienst, Einheit der Feldpositionen, Code auf das Mobiltelefon (Sache des Anbieters) | In Arbeit |
+| Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | In Arbeit |
+| Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | In Arbeit |
+| Dateien (NF-02) | verschlüsselt mit Prüfsumme; ClamAV anbindbar, in Produktion Pflicht | Objektspeicher in der Schweiz und ClamAV im Betrieb | In Arbeit |
+| Grösse und Tempo (NF-05) | Grenze 100 MB | Messung mit grossen Dateien | In Arbeit |
+| Rückmeldung an Module (P-09, G-11) | idempotent, signiert, mit Wiederholung | Test mit EduKSX-Time und Staffing | In Arbeit |
+| Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey | OIDC mit dem Mandanten der Schule, zwei Notfallkonten | In Arbeit |
+| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Konto mit Ablage von Hand löschen, Einsicht mit Begründung | Entscheid zu den Fristen, danach automatisches Löschen | In Arbeit |
 
 ### Rechte
 
@@ -146,34 +162,34 @@ Dokumente können besonders schützenswerte Angaben enthalten: Folgenabschätzun
 | --- | --- | --- | --- |
 | SGN-P-01 | Signaturanbieter gewählt (anerkannt nach ZertES, Datenstandort Schweiz), Vertrag, Kosten je Signatur, Organisationszertifikat für das Siegel. | Recht | Offen |
 | SGN-P-02 | Rechtliche Einordnung der Stufen für die typischen Dokumente der Schule geklärt (welche brauchen QES/Schriftform?). | Recht | Offen |
-| SGN-P-03 | PDF/A-Konformität der Umwandlung mit Validator geprüft (PDF/A-2b); Anmerkungen korrekt eingebrannt. | Tests | Offen |
+| SGN-P-03 | PDF/A-Konformität der Umwandlung mit Validator geprüft (PDF/A-2b); Anmerkungen korrekt eingebrannt. | Tests | Im Test |
 | SGN-P-04 | Signierte Ergebnisse mit unabhängigem Validator geprüft (gültig, unverändert, Zeitstempel). | Tests | Offen |
-| SGN-P-05 | Sperre signierter/versiegelter Dokumente nicht umgehbar (API, Abgleich aus der Cloud erzeugt Konflikt statt Überschreiben). | Sicherheit | Offen |
-| SGN-P-06 | Zugriff auf persönliche Ablage durch Dritte ausgeschlossen bzw. nur protokolliert mit Begründung (z. B. Austritt). | Datenschutz | Offen |
-| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | Offen |
-| SGN-P-08 | Cloud-Abgleich: Rechte pro Person, keine organisationsweiten Schreibrechte; Konflikte und Löschungen getestet. | Sicherheit | Offen |
-| SGN-P-09 | Modul-Anfragen idempotent, Rückruf signiert; Ende-zu-Ende-Test mit EduKSX-Time (Monatsvisum) und Staffing (Pensenvereinbarung). | Schnittstellen | Offen |
-| SGN-P-10 | Fremdkomponenten (Rendering, Konverter) im Verzeichnis `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | Offen |
+| SGN-P-05 | Sperre signierter/versiegelter Dokumente nicht umgehbar (API, Abgleich aus der Cloud erzeugt Konflikt statt Überschreiben). | Sicherheit | Im Test |
+| SGN-P-06 | Zugriff auf persönliche Ablage durch Dritte ausgeschlossen bzw. nur protokolliert mit Begründung (z. B. Austritt). | Datenschutz | Im Test |
+| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | In Arbeit |
+| SGN-P-08 | Cloud-Abgleich: Rechte pro Person, keine organisationsweiten Schreibrechte; Konflikte und Löschungen getestet. | Sicherheit | In Arbeit |
+| SGN-P-09 | Modul-Anfragen idempotent, Rückruf signiert; Ende-zu-Ende-Test mit EduKSX-Time (Monatsvisum) und Staffing (Pensenvereinbarung). | Schnittstellen | In Arbeit |
+| SGN-P-10 | Fremdkomponenten (Rendering, Konverter) im Verzeichnis `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | Im Test |
 
 Gemeinsame Prüfpunkte aller Module:
 
 | Nr. | Prüfpunkt | Bereich | Status |
 | --- | --- | --- | --- |
-| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | Offen |
-| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | Offen |
+| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | In Arbeit |
+| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | In Arbeit |
 | G-03 | Datenhaltung und Sicherungen in der Schweiz; Auftragsbearbeitungsvertrag mit dem Betreiber. | Datenschutz | Offen |
-| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | Offen |
-| G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | Offen |
+| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | In Arbeit |
+| G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | In Arbeit |
 | G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | Offen |
-| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | Offen |
-| G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | Offen |
-| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | Offen |
-| G-10 | OpenAPI-Beschreibung vollständig, Konformitätstests gegen die laufende API grün (Fehlerformat, ETag/If-Match, Seiten). | Schnittstellen | Offen |
-| G-11 | Ereignisse an andere Module beschrieben, mit Wiederholung bei Ausfall und Idempotenz. | Schnittstellen | Offen |
-| G-12 | Barrierefreiheit WCAG 2.1 AA geprüft (Tastatur, Screenreader, Kontrast, Status nicht nur über Farbe). | Bedienung | Offen |
-| G-13 | Auftritt nach CI MarKusSXCH; keine Fremd-/Herstellernamen; Begriffe über EduKSX-Glossary. | Bedienung | Offen |
-| G-14 | Sicherung und Wiederherstellung getestet; RTO/RPO dokumentiert und eingehalten. | Betrieb | Offen |
-| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; Betriebshandbuch vorhanden. | Betrieb | Offen |
+| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | In Arbeit |
+| G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | Im Test |
+| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | In Arbeit |
+| G-10 | OpenAPI-Beschreibung vollständig, Konformitätstests gegen die laufende API grün (Fehlerformat, ETag/If-Match, Seiten). | Schnittstellen | Im Test |
+| G-11 | Ereignisse an andere Module beschrieben, mit Wiederholung bei Ausfall und Idempotenz. | Schnittstellen | In Arbeit |
+| G-12 | Barrierefreiheit WCAG 2.1 AA geprüft (Tastatur, Screenreader, Kontrast, Status nicht nur über Farbe). | Bedienung | In Arbeit |
+| G-13 | Auftritt nach CI MarKusSXCH; keine Fremd-/Herstellernamen; Begriffe über EduKSX-Glossary. | Bedienung | Im Test |
+| G-14 | Sicherung und Wiederherstellung getestet; RTO/RPO dokumentiert und eingehalten. | Betrieb | In Arbeit |
+| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; Betriebshandbuch vorhanden. | Betrieb | In Arbeit |
 | G-16 | Datenübernahme aus Prototyp bzw. Altsystem getestet; Testdaten des Prototyps nicht in der Produktion. | Betrieb | Offen |
 | G-17 | Abnahme durch Projektverantwortliche:r mit Pilotschule; Schulung und Hilfetexte bereit. | Abnahme | Offen |
 
@@ -183,7 +199,7 @@ Gemeinsame Prüfpunkte aller Module:
 | --- | --- | --- |
 | Vertrag und Kosten je Signatur, Organisationszertifikat für das Siegel | OFFEN | Offen |
 | Welche Dokumente der Schule brauchen welche Signaturstufe? | ZU PRÜFEN | Offen |
-| Komponenten für PDF-Anzeige, Word-Bearbeitung und PDF/A-Umwandlung (Lizenz, Pflege) | ZU PRÜFEN | Offen |
+| Komponenten für PDF-Anzeige (pdf.js), Word-Bearbeitung (eigener Code) und PDF/A-Umwandlung (LibreOffice, Ghostscript, qpdf), Lizenzen in `docs/third-party.json` | ZU PRÜFEN | Im Test |
 | Einheit der Feldpositionen beim Anbieter (Punkte oder Millimeter), offen in EduKSX-Architektur `spec/` | ZU PRÜFEN | Offen |
 | SG5 bis SG9 | EMPFOHLEN / OFFEN | Offen |
 

@@ -1,0 +1,124 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "markuskeller8200/eduksx-sign",
+    "license": "AGPL-3.0-or-later",
+    "type": "project",
+    "description": "EduKSX-Sign – Fachmodul sign: Unterschriften, Siegel und persönliche Ablage",
+    "keywords": [
+        "laravel",
+        "inertia",
+        "react",
+        "eduksx",
+        "sign"
+    ],
+    "require": {
+        "php": "^8.5",
+        "ext-zip": "*",
+        "eduksx/core": "^0.12.0-beta.12",
+        "inertiajs/inertia-laravel": "^3.0",
+        "laravel/framework": "^13.46",
+        "laravel/tinker": "^3.0",
+        "laravel/wayfinder": "^0.1.14",
+        "tecnickcom/tc-lib-barcode": "^2.17",
+        "tecnickcom/tcpdf": "^7.0.29",
+        "web-auth/webauthn-lib": "^5.3.18"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.16",
+        "laravel/pail": "^1.2.5",
+        "laravel/pao": "^1.0.6",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.9.3",
+        "phpunit/phpunit": "^13.5.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "setup": [
+            "composer install",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan key:generate",
+            "@php -r \"is_dir('storage/app/database') || mkdir('storage/app/database', 0775, true); file_exists('storage/app/database/sign.sqlite') || touch('storage/app/database/sign.sqlite');\"",
+            "@php artisan migrate --force",
+            "npm install",
+            "npm run build"
+        ],
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan dev"
+        ],
+        "lint": [
+            "pint --parallel"
+        ],
+        "lint:check": [
+            "pint --parallel --test"
+        ],
+        "ci:check": [
+            "Composer\\Config::disableProcessTimeout",
+            "npm run check",
+            "npm run types:check",
+            "@test"
+        ],
+        "types:check": [
+            "phpstan analyse"
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@lint:check",
+            "@types:check",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "Fehlerhafte Versionsangabe bei Packagist (>=12.45.0|<13.27.0 trifft jede Version); tatsächlich betroffen <13.27.0, verlangt ^13.46 (EduKSX-Core#138)",
+                    "PKSA-8qx3-n5y5-vvnd": "Fehlerhafte Versionsangabe bei Packagist (<11.44.1|>=12|<12.1.1 trifft jede Version); tatsächlich betroffen <12.1.1, verlangt ^13.46 (EduKSX-Core#138)"
+                }
+            }
+        },
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

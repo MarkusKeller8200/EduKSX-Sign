@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="APP_FAKER_LOCALE" value="de_CH"/>
+        <env name="EDUKSX_AUTH_LOCAL" value="true"/>
+        <!-- fester Schlüssel für die Dateien, nur Tests -->
+        <env name="SIGN_FILES_KEY" value="base64:aWaYsBSeZbuLGkmG9WGuxWiPrZNJtojLIof6utdazCs="/>
+        <env name="SIGN_VIRUS_SCAN" value="none"/>
+        <env name="SIGN_SIGNATURE_DRIVER" value="fake"/>
+        <env name="SIGN_SEAL_DRIVER" value="fake"/>
+        <env name="SIGN_SYNC_DRIVER" value="fake"/>
+        <env name="SIGN_SYNC_FAKE_PATH" value="/tmp/eduksx-sign-test-cloud"/>
+        <env name="SIGN_CALLBACK_KEYS" value="time=test-schluessel-rueckmeldung-0123456789"/>
+        <env name="SIGN_CALLBACK_HOSTS" value="time.eduksx.example"/>
+        <env name="DEEPSIGN_WEBHOOK_SECRET" value="nur-fuer-tests-webhook-geheimnis"/>
+        <env name="EDUKSX_ORGANIZATION_ID" value="01937a00-0000-7000-8000-000000000001"/>
+        <env name="EDUKSX_EVENTS_KEYS" value="test-schluessel-nur-fuer-phpunit-0123456789"/>
+        <env name="EDUKSX_EVENTS_SOURCES" value="https://ident.eduksx.example"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="EDUKSX_MAIL_ENVIRONMENT" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

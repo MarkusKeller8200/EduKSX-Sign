@@ -1,0 +1,18 @@
+# Changelog – EduKSX-Sign
+
+Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versionen nach
+[Semantic Versioning](https://semver.org/lang/de/) (MAJOR.MINOR.PATCH). Neue Einträge kommen laufend unter
+**Unveröffentlicht**; `python3 .github/blueprint/release.py set X.Y.Z --commit` macht daraus eine Version.
+
+## [Unveröffentlicht]
+
+### Neu
+
+- **Meine Ablage:** Ordner, Hochladen, Versionen mit Prüfsumme, Anzeige von PDF, Word, Excel, Bild und Text.
+- **Bearbeiten:** PDF-Formulare ausfüllen, Text, Kommentar, Datum und Unterschriftsfeld setzen; einfache Word-Dokumente ändern; Umwandlung in PDF/A.
+- **Unterschriften einholen:** Assistent in vier Schritten mit Personen, Reihenfolge, Feldern, Platzhaltern `#sign#1#`, Frist und Erinnerung. Das Ergebnis liegt als `_sign.pdf` mit Signaturprotokoll neben dem Original.
+- **Zu unterschreiben:** Anfragen von Personen und Modulen direkt im Dokument unterschreiben, genehmigen oder mit Begründung ablehnen.
+- **Siegel, Prüfung, Abgleich:** Organisationssiegel, Prüfbericht für beliebige PDF und Abgleich mit einer Cloud-Ablage. Siegel und Abgleich laufen vorerst nur als Test.
+- **Für andere Module:** Prozess in einem Aufruf starten, Siegel, Prüfung und signierte Rückmeldung (`openapi/sign-v1.json`).
+- **Administration:** Konten, Zugänge für Module, Einsicht in eine fremde Ablage nur mit Begründung und Protokoll.
+- **Betrieb:** Docker-Image und `scripts/deploy-lokal.sh` für Checkout, Merge und Start im eigenen Docker.

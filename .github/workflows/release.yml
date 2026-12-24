@@ -1,0 +1,82 @@
+name: release
+
+# GitHub-Blueprint (docs/GITHUB-ABLAUF.md): Tag v<Version> und GitHub-Release anlegen, sobald main eine freigegebene
+# Version enthält (Versionsdatei + Abschnitt im CHANGELOG), für die es noch keinen Tag gibt – erst wenn die in
+# .github/blueprint.toml → release_nach genannten Workflows für diesen Commit grün sind. Läuft bei jedem Push:
+# so entsteht das Release auch, wenn erst ein nachgeschobener Commit (z. B. Formatkorrektur) grün wird.
+# Gibt es den Tag schon, endet der Lauf nach wenigen Sekunden (Developer Release).
+# Von Hand: Run workflow (z. B. nach einer Korrektur) oder mit «nachtragen» rückwirkende Tags aus der
+# konfigurierten Datei anlegen.
+# Release-Dateien ([release_dateien], z. B. Installer einer Desktop-Anwendung): Artefakte der release_nach-Läufe werden
+# angehängt, mit SHA256SUMS.txt und optional VirusTotal-Prüfung. Optional verschwinden nach einer finalen Version die
+# Release-Einträge ihrer Vorabversionen (versionierung.vorabversionen_aufraeumen; Tags bleiben).
+# Release-Regel (#120): eine finale Version erst, wenn ihr Meilenstein «X.Y.Z – …» keine offenen Issues mehr hat und
+# keines auf «_3 Beta-Test» steht; danach Meilenstein schliessen und den nächsten anlegen. DEV-Versionen: nie ein Release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      nachtragen:
+        description: "Rückwirkende Tags/Releases aus der Datei «nachtragen_datei» anlegen"
+        type: boolean
+        default: false
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+      nachtragen:
+        description: "Rückwirkende Tags/Releases aus der Datei «nachtragen_datei» anlegen"
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      VIRUSTOTAL_API_KEY:
+        required: false
+
+permissions:
+  contents: write
+  actions: write # Läufe lesen (release_nach) und Workflows aus nach_release starten
+  issues: write # Release-Regel (#120): Meilenstein prüfen, nach dem Release schliessen und den nächsten anlegen
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
+        env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
+      - name: Tag und Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }} # nur mit [release_dateien] virustotal = true
+        run: python3 .github/blueprint/release.py github-release --sha "$GITHUB_SHA" ${{ inputs.nachtragen && '--nachtragen' || '' }}
