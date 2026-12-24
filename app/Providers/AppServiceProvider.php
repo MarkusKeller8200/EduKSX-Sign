@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Providers;
+
+use App\Auth\TwoFactor;
+use App\Data\Catalog;
+use App\Data\SignPurposes;
+use App\Documents\ClamAvScanner;
+use App\Documents\NoVirusScanner;
+use App\Documents\VirusScanner;
+use App\Models\User;
+use App\Signature\ConnectorsSignatureService;
+use App\Signature\SignatureService;
+use EduKSX\Core\Access\Abilities;
+use EduKSX\Core\Auth\StepUp;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Schriften für TCPDF aus dem Repository; gelesen werden darf nur aus Arbeitsordnern und von dort
+        if (! defined('K_PATH_FONTS')) {
+            define('K_PATH_FONTS', resource_path('fonts/pdf').DIRECTORY_SEPARATOR);
+        }
+        if (! defined('K_ALLOWED_PATHS')) {
+            define('K_ALLOWED_PATHS', [resource_path('fonts/pdf'), sys_get_temp_dir()]);
+        }
+
+        $this->app->singleton(VirusScanner::class, fn (): VirusScanner => match ((string) config('sign.virus_scan.driver')) {
+            'clamav' => new ClamAvScanner((string) config('sign.virus_scan.host'), (int) config('sign.virus_scan.port'), (int) config('sign.virus_scan.timeout')),
+            'none' => new NoVirusScanner,
+            default => throw new InvalidArgumentException('SIGN_VIRUS_SCAN: clamav oder none.'),
+        });
+        $this->app->bind(SignatureService::class, fn (): SignatureService => new ConnectorsSignatureService(
+            (string) config('sign.signature.connector_url'), (string) config('sign.signature.connector_api_key'),
+            (bool) config('sign.signature.dry_run'), (int) config('sign.signature.timeout_seconds'),
+        ));
+
+        // Datenkatalog vor den Migrationen: StrictSchema::comment liest die Beschreibungen
+        Catalog::register();
+        SignPurposes::register();
+    }
+
+    public function boot(): void
+    {
+        Abilities::registerGates(fn (mixed $user): array => $user instanceof User ? $user->roleNames() : []);
+
+        StepUp::verifyUsing(fn (mixed $user, string $code): bool => $user instanceof User && app(TwoFactor::class)->check($user, $code));
+        StepUp::ownFactorUsing(fn (mixed $user): bool => $user instanceof User && $user->hasTotp());
+
+        RateLimiter::for('sign-login', fn (Request $request): Limit => Limit::perMinute(20)->by('login:'.$request->ip()));
+        RateLimiter::for('sign-api', fn (Request $request): Limit => Limit::perMinute(600)->by('api:'.($request->user()->id ?? $request->ip())));
+        RateLimiter::for('sign-code', fn (Request $request): Limit => Limit::perMinute(10)->by('code:'.($request->user()->id ?? $request->ip())));
+        RateLimiter::for('sign-modules', fn (Request $request): Limit => Limit::perMinute(300)->by('modules:'.$request->ip()));
+    }
+}
