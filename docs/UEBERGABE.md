@@ -11,7 +11,7 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 - Das ganze Modul liegt im Branch `claude/project-thread-6rfkw1`; Merge nur durch bzw. nach Freigabe von Projektverantwortliche:r.
 - Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
-- Prüfen: `composer ci:check` (84 Tests, parallel rund 7 Sekunden).
+- Prüfen: `composer ci:check` (85 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Documents\WorkFiles;
 use App\Enums\Role;
+use App\Pdf\PdfConverter;
 use App\Pdf\PdfInspector;
 use App\Pdf\Tools;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,5 +107,16 @@ final class PdfTest extends TestCase
         $this->artisan('sign:werkzeuge')->assertSuccessful();
         config(['sign.tools.soffice' => 'gibt-es-nicht']);
         $this->artisan('sign:werkzeuge')->assertFailed();
+    }
+
+    public function test_qpdf_only_gets_files_named_pdf(): void
+    {
+        WorkFiles::run(function (WorkFiles $work): void {
+            $strict = $work->write('qpdf-streng', "#!/bin/sh\nfor a in \"\$@\"; do [ ! -f \"\$a\" ] || case \"\$a\" in *.pdf) ;; *) exit 2;; esac; done\nexec qpdf \"\$@\"\n");
+            chmod($strict, 0700);
+            config(['sign.tools.qpdf' => $strict]);
+            $result = app(PdfConverter::class)->toPdfA($work->write('original', $this->pdf(1)), [], $work);
+            $this->assertStringStartsWith('%PDF', (string) file_get_contents($result));
+        });
     }
 }

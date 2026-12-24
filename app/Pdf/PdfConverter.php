@@ -74,6 +74,14 @@ final class PdfConverter
     /** @param  list<Mark>  $marks */
     private function build(string $pdf, PdfFile $info, array $marks, WorkFiles $work, ?string $appendix): string
     {
+        // Ubuntu erlaubt qpdf über AppArmor nur Dateien mit der Endung .pdf
+        if (! str_ends_with(strtolower($pdf), '.pdf')) {
+            $named = $work->path('eingang-'.bin2hex(random_bytes(4)).'.pdf');
+            if (! copy($pdf, $named)) {
+                throw new ConversionFailed('failed', 'Das Dokument lässt sich nicht lesen.');
+            }
+            $pdf = $named;
+        }
         $flat = $work->path('flach.pdf');
         // 3 = mit Warnungen erledigt (häufig bei PDF aus Büroprogrammen)
         $this->tools->run('qpdf', ['--generate-appearances', '--flatten-annotations=all', '--remove-restrictions', $pdf, $flat], $work, [0, 3]);
