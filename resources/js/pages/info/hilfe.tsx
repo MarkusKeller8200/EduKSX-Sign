@@ -68,7 +68,9 @@ export default function Help({ title }: { title: string }) {
                     </li>
                     <li>
                         Die Unterschrift schreiben Sie mit Finger, Stift oder
-                        Maus. Oder Sie geben Ihren Namen als Text ein.
+                        Maus. Oder Sie geben Ihren Namen als Text ein. Wenn Sie
+                        wollen, speichern Sie die Unterschrift in Ihrem Konto.
+                        Unter «Mein Konto» löschen Sie sie wieder.
                     </li>
                     <li>
                         Drücken Sie «Speichern». «Herunterladen» liefert das PDF
@@ -147,6 +149,12 @@ export default function Help({ title }: { title: string }) {
                     von Hand gleichgestellt. Welche Stufe ein Dokument braucht,
                     legt die Schulleitung oder der Rechtsdienst fest.
                 </p>
+                <h3>Anmelden mit dem Schulkonto</h3>
+                <p>
+                    Hat Ihre Schule das Schulkonto eingerichtet, verknüpfen Sie
+                    es zuerst unter «Mein Konto». Danach melden Sie sich mit dem
+                    Knopf auf der Anmeldeseite an.
+                </p>
                 <h3>Handy verloren oder Passwort vergessen</h3>
                 <p>
                     Mit einem Ersatzcode melden Sie sich trotzdem an. Fehlt auch
@@ -168,6 +176,13 @@ export default function Help({ title }: { title: string }) {
                         <Link href="/admin/konten">Konten</Link>: Personen
                         aufnehmen, Rollen vergeben, Zugang zurücksetzen und
                         Konten sperren. Das Startpasswort erscheint nur einmal.
+                        Gesperrte Konten werden mit ihrer Ablage nach 90 Tagen
+                        gelöscht. Sie erhalten 14 Tage vorher eine E-Mail.
+                    </li>
+                    <li>
+                        <Link href="/admin/anmeldung">Anmeldung</Link>:
+                        festlegen, ob sich Personen mit Passwort oder mit dem
+                        Schulkonto anmelden.
                     </li>
                     <li>
                         <Link href="/admin/angaben">Angaben der Schule</Link>:

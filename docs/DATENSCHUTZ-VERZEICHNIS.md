@@ -23,11 +23,12 @@ Rechtsgrundlage je Zeile: OFFEN, zu klären mit Fachperson (#2).
 
 | Zweck | Betroffene | Datenkategorien | Tabellen | Empfänger | Löschfrist | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Persönliche Arbeitsablage | Mitarbeitende; in Dokumenten genannte Personen | Dateien, Dateinamen, Anmerkungen, sichtbare Unterschrift auf einem Dokument (Linien oder Name, nicht im Konto gespeichert) | `folders`, `documents`, `document_versions`, `document_annotations` | nur die Person selbst | Person löscht selbst; Frist nach Austritt OFFEN | Im Test |
-| Unterschriften einholen | Startende, Unterzeichnende, Genehmigende | Name, E-Mail, Zeitpunkte, Prüfsummen, Begründung einer Ablehnung | `signature_processes`, `signature_process_*`, `signature_requests`, `signatures` | Beteiligte; anfragendes Modul; Signaturdienst (E-Mail, Dokument) | Dateien aus Modulen 90 Tage nach Abschluss; Nachweis: Frist OFFEN | Im Test |
-| Siegel | Mitarbeitende mit Siegelrecht | Zeitpunkt, Prüfsumme, Person | `seals` | Signaturdienst (später) | Frist OFFEN | In Arbeit |
+| Persönliche Arbeitsablage | Mitarbeitende; in Dokumenten genannte Personen | Dateien, Dateinamen, Anmerkungen, sichtbare Unterschrift auf einem Dokument (Linien oder Name) | `folders`, `documents`, `document_versions`, `document_annotations` | nur die Person selbst | Person löscht selbst; sonst 90 Tage nach Sperrung des Kontos | Im Test |
+| Sichtbare Unterschrift wiederverwenden (freiwillig) | Mitarbeitende | Linien der Unterschrift bzw. Name, verschlüsselt | `saved_signatures` | nur die Person selbst | Person löscht jederzeit; sonst mit dem Konto | Im Test |
+| Unterschriften einholen | Startende, Unterzeichnende, Genehmigende | Name, E-Mail, Zeitpunkte, Prüfsummen, Begründung einer Ablehnung | `signature_processes`, `signature_process_*`, `signature_requests`, `signatures` | Beteiligte; anfragendes Modul; Signaturdienst (E-Mail, Dokument) | Dateien aus Modulen 90 Tage nach Abschluss; Nachweis 10 Jahre nach Abschluss | Im Test |
+| Siegel | Mitarbeitende mit Siegelrecht | Zeitpunkt, Prüfsumme, Person | `seals` | Signaturdienst (später) | 10 Jahre | In Arbeit |
 | Abgleich mit Cloud-Ablage | Mitarbeitende | Dateien des gewählten Ordners, Protokoll | `sync_settings`, `sync_items`, `sync_events` | Microsoft 365 der Schule über EduKSX-Connectors (später) | Protokoll 90 Tage | In Arbeit |
-| Konten und Anmeldung | Mitarbeitende | Name, E-Mail, Rolle, zweiter Faktor, Passkeys | `users`, `passkeys` und Tabellen von `eduksx/core` | – | Frist nach Austritt OFFEN | Im Test |
+| Konten und Anmeldung | Mitarbeitende | Name, E-Mail, Rolle, zweiter Faktor, Passkeys; bei Anmeldung mit dem Schulkonto dessen Kennung | `users`, `passkeys`, `identity_links` und Tabellen von `eduksx/core` | Microsoft Entra der Schule, falls eingerichtet (nur Anmeldung) | 90 Tage nach Sperrung des Kontos | Im Test |
 | Einsicht in fremde Ablage | Mitarbeitende | Begründung, Zeitraum, Zugriffe | `storage_access_grants`, Sicherheitsprotokoll | Administration; die betroffene Person sieht jeden Zugriff unter «Mein Konto» | nach Sicherheitsprotokoll | Im Test |
 
 ## 3. Bekanntgaben und Unterauftragnehmer
@@ -48,7 +49,7 @@ KI-Dienste erhalten keine Daten.
 | Einsicht in fremde Ablage nur mit Begründung, 24 Stunden, mit Protokoll | Im Test |
 | Dokument nach Ablehnung, Rückzug oder Verfall für Beteiligte nicht mehr lesbar | Im Test |
 | Virenprüfung vor dem Ablegen, in Produktion Pflicht | In Arbeit |
-| Sicherung und Wiederherstellung mit RPO und RTO | Offen |
+| Sicherung verschlüsselt, Wiederherstellung mit Löschregister geprobt ([Betriebshandbuch](BETRIEB.md)); RPO und RTO im Betrieb | In Arbeit |
 
 ## 5. Rechte der Betroffenen
 
@@ -61,4 +62,4 @@ KI-Dienste erhalten keine Daten.
 
 ## 6. Verlauf
 
-- 2026-12-24: angelegt.
+- 2026-12-24: angelegt; Fristen, gespeicherte Unterschrift und Schulkonto nach Entscheid ergänzt.

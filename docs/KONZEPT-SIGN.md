@@ -50,8 +50,9 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Im Test |
 | SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Im Test |
 | SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | In Arbeit |
-| SG8 | Gespeichertes Bild der Unterschrift | rechtlich ohne Wirkung, nur bequem. Die Unterschrift aus F-04 gehört nur zu einem Dokument und wird nicht im Konto gespeichert | OFFEN | Offen |
-| SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | Identifikation für FES und QES klären; Zugang über `portal` | OFFEN | Offen |
+| SG8 | Gespeichertes Bild der Unterschrift | freiwillig: Die Person speichert ihre sichtbare Unterschrift verschlüsselt im Konto und kann sie jederzeit löschen. Rechtlich ohne Wirkung, nur bequem | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | später über EduKSX-Portal; 0.1.0 bleibt auf Personen mit Konto beschränkt. Identifikation für FES und QES dann klären | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| SG10 | Fristen | Ablage 90 Tage nach der Sperrung des Kontos löschen, Nachweise 10 Jahre nach Abschluss | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 
 ## 4. Abgleich mit EduKSX-Architektur
 
@@ -98,7 +99,7 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SGN-NF-02 | Dateien verschlüsselt im Objektspeicher in der Schweiz; Prüfsumme je Version; Virenprüfung beim Hochladen. | MUSS | In Arbeit |
 | SGN-NF-03 | Persönliche Ablage nur für die besitzende Person sichtbar (auch nicht für Administration ohne Protokoll und Begründung). | MUSS | Im Test |
 | SGN-NF-04 | Rendering von PDF/Word/Excel serverseitig oder mit geprüfter Komponente (Fremdkomponente nur mit Issue, Lizenz geprüft). | MUSS | Im Test |
-| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | In Arbeit |
+| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | Im Test |
 | SGN-NF-06 | Rückrufe an Module signiert (HMAC) und mit Wiederholung. | MUSS | Im Test |
 
 ## 6. Umsetzung
@@ -109,7 +110,7 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
   stehen nur Angaben dazu.
 - **Tabellen** (Schema `sign`): `folders`, `documents`, `document_versions`, `document_annotations`, `signature_processes`,
   `signature_process_participants`, `signature_process_fields`, `signature_process_events`, `signatures`, `seals`,
-  `signing_preferences`, `signature_requests`, `sync_settings`, `sync_items`, `sync_events`. Ablage und Einstellungen sind
+  `signing_preferences`, `saved_signatures`, `signature_requests`, `sync_settings`, `sync_items`, `sync_events`. Ablage und Einstellungen sind
   persönlich (`user_id`).
 - **API:** Ablage unter `/api/v1/me/…`, Prozesse unter `/api/v1/org/signature-processes`, Eingang `/api/v1/me/signature-requests`,
   Siegel `/api/v1/org/seals`. Andere Module starten einen Prozess mit `POST …/signature-processes/module-requests`: ein Aufruf mit
@@ -126,11 +127,11 @@ automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei 
 | Signaturdienst (F-13, NF-01) | Anbindung an DeepSign über EduKSX-Connectors (Vertrag 2.0), geprüft gegen dessen API mit nachgebautem DeepSign; Testdienst ohne Rechtswirkung mit Code per E-Mail | Zugang und Vertrag, Probelauf mit dem echten Dienst samt Lage der Felder ([Anleitung](SIGNATURDIENST.md)), Code auf das Mobiltelefon (Sache des Anbieters) | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | In Arbeit |
 | Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
 | Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | In Arbeit |
-| Dateien (NF-02) | verschlüsselt mit Prüfsumme; ClamAV anbindbar, in Produktion Pflicht | Objektspeicher in der Schweiz und ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
-| Grösse und Tempo (NF-05) | Grenze 100 MB | Messung mit grossen Dateien | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | In Arbeit |
+| Dateien (NF-02) | verschlüsselt mit Prüfsumme; Objektspeicher mit S3-Schnittstelle und ClamAV angebunden und erprobt ([Betriebshandbuch](BETRIEB.md)) | Anbieter in der Schweiz mit Vertrag, ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
+| Grösse und Tempo (NF-05) | Grenze 100 MB; bei 100 MB steht die erste Seite nach 0,5 Sekunden (lokal gemessen) | – | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Im Test |
 | Rückmeldung an Module (P-09, G-11) | idempotent, signiert, mit Wiederholung | Test mit EduKSX-Time und Staffing | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | In Arbeit |
-| Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey | OIDC mit dem Mandanten der Schule, zwei Notfallkonten | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
-| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Konto mit Ablage von Hand löschen, Einsicht mit Begründung | Entscheid zu den Fristen, danach automatisches Löschen | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | In Arbeit |
+| Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey, Schulkonto über OIDC (ab Werk aus), Notfallkonten; geprüft mit nachgebautem Mandanten | App-Registrierung beim Mandanten der Schule, Probe damit | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
+| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Einsicht mit Begründung; automatisches Löschen nach SG10 mit Hinweis 14 Tage vorher | – | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Im Test |
 | Oberfläche nach EduKSX-UI und KONZEPT-MODULVORLAGE §4.5 bis §4.7 | Rahmen, Kopfzeile mit Suche, Ansicht, Farbschema und Kontrast, Fusszeile, Sitemap aus den Menüdaten, Pflichtseiten W1 bis W13, Angaben der Schule aus der Administration, Hilfe mit Bildern | Rechteübersicht im Konto (RO29): Baustein und Daten sind in EduKSX-UI und EduKSX-Core noch nicht veröffentlicht | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | In Arbeit |
 | Datenlizenz (W10) | keine Daten zur Weiternutzung, sichtbar in Fusszeile und «Rechtliches» | – | – | Im Test |
 
@@ -166,12 +167,12 @@ Dokumente können besonders schützenswerte Angaben enthalten: Folgenabschätzun
 | Nr. | Prüfpunkt | Bereich | Status |
 | --- | --- | --- | --- |
 | SGN-P-01 | Signaturanbieter gewählt (anerkannt nach ZertES, Datenstandort Schweiz), Vertrag, Kosten je Signatur, Organisationszertifikat für das Siegel. | Recht | Offen |
-| SGN-P-02 | Rechtliche Einordnung der Stufen für die typischen Dokumente der Schule geklärt (welche brauchen QES/Schriftform?). | Recht | Offen |
-| SGN-P-03 | PDF/A-Konformität der Umwandlung mit Validator geprüft (PDF/A-2b); Anmerkungen korrekt eingebrannt. | Tests | Im Test |
+| SGN-P-02 | Rechtliche Einordnung der Stufen für die typischen Dokumente der Schule geklärt (welche brauchen QES/Schriftform?). Vorschlag: [SIGNATURSTUFEN](SIGNATURSTUFEN.md), Bestätigung fehlt. | Recht | In Arbeit |
+| SGN-P-03 | PDF/A-Konformität der Umwandlung mit Validator geprüft (PDF/A-2b); Anmerkungen korrekt eingebrannt. veraPDF bestätigt PDF/A-2b für Text, Word, Excel, Bild und PDF (24.12.2026). | Tests | Im Test |
 | SGN-P-04 | Signierte Ergebnisse mit unabhängigem Validator geprüft (gültig, unverändert, Zeitstempel). | Tests | Offen |
 | SGN-P-05 | Sperre signierter/versiegelter Dokumente nicht umgehbar (API, Abgleich aus der Cloud erzeugt Konflikt statt Überschreiben). | Sicherheit | Im Test |
 | SGN-P-06 | Zugriff auf persönliche Ablage durch Dritte ausgeschlossen bzw. nur protokolliert mit Begründung (z. B. Austritt). | Datenschutz | Im Test |
-| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | In Arbeit |
+| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | Im Test |
 | SGN-P-08 | Cloud-Abgleich: Rechte pro Person, keine organisationsweiten Schreibrechte; Konflikte und Löschungen getestet. | Sicherheit | In Arbeit |
 | SGN-P-09 | Modul-Anfragen idempotent, Rückruf signiert; Ende-zu-Ende-Test mit EduKSX-Time (Monatsvisum) und Staffing (Pensenvereinbarung). | Schnittstellen | In Arbeit |
 | SGN-P-10 | Fremdkomponenten (Rendering, Konverter) im Verzeichnis `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | Im Test |
@@ -181,21 +182,21 @@ Gemeinsame Prüfpunkte aller Module:
 | Nr. | Prüfpunkt | Bereich | Status |
 | --- | --- | --- | --- |
 | G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | In Arbeit |
-| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | In Arbeit |
+| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt ([Entwurf](SICHERHEITSKONZEPT.md), Prüfung durch Fachperson fehlt); Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | In Arbeit |
 | G-03 | Datenhaltung und Sicherungen in der Schweiz; Auftragsbearbeitungsvertrag mit dem Betreiber. | Datenschutz | Offen |
-| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | In Arbeit |
+| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | Im Test |
 | G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | In Arbeit |
-| G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | Offen |
-| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | In Arbeit |
+| G-06 | Mandantentrennung technisch durchgesetzt und mit Tests über zwei Mandanten belegt. Eine Instanz je Organisation, dazu ein Filter in jeder Abfrage; Row-Level-Security ist nach DB-Standard B1 für isolierte Module nicht verlangt. | Sicherheit | Im Test |
+| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | Im Test |
 | G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | Im Test |
-| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | In Arbeit |
+| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde ([Selbstprüfung](SICHERHEITSKONZEPT.md) gemacht, unabhängige Prüfung fehlt); CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | In Arbeit |
 | G-10 | OpenAPI-Beschreibung vollständig, Konformitätstests gegen die laufende API grün (Fehlerformat, ETag/If-Match, Seiten). | Schnittstellen | Im Test |
 | G-11 | Ereignisse an andere Module beschrieben, mit Wiederholung bei Ausfall und Idempotenz. | Schnittstellen | In Arbeit |
 | G-12 | Barrierefreiheit WCAG 2.1 AA geprüft (Tastatur, Screenreader, Kontrast, Status nicht nur über Farbe). | Bedienung | In Arbeit |
 | G-13 | Auftritt nach CI MarKusSXCH; keine Fremd-/Herstellernamen; Begriffe über EduKSX-Glossary. | Bedienung | Im Test |
-| G-14 | Sicherung und Wiederherstellung getestet; RTO/RPO dokumentiert und eingehalten. | Betrieb | In Arbeit |
-| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; Betriebshandbuch vorhanden. | Betrieb | In Arbeit |
-| G-16 | Datenübernahme aus Prototyp bzw. Altsystem getestet; Testdaten des Prototyps nicht in der Produktion. | Betrieb | Offen |
+| G-14 | Sicherung und Wiederherstellung getestet (Probe 24.12.2026); RTO/RPO dokumentiert und eingehalten (RPO braucht WAL-Archivierung im Betrieb). | Betrieb | In Arbeit |
+| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; [Betriebshandbuch](BETRIEB.md) vorhanden. | Betrieb | Im Test |
+| G-16 | Datenübernahme aus Prototyp bzw. Altsystem getestet; Testdaten des Prototyps nicht in der Produktion. Nicht anwendbar: Prototyp ohne echte Daten, kein Altsystem; Testdaten sind in Produktion gesperrt. | Betrieb | Im Test |
 | G-17 | Abnahme durch Projektverantwortliche:r mit Pilotschule; Schulung und Hilfetexte bereit. | Abnahme | Offen |
 
 ## 8. Offene Punkte
@@ -203,10 +204,10 @@ Gemeinsame Prüfpunkte aller Module:
 | Punkt | Verbindlichkeit | Status |
 | --- | --- | --- |
 | Vertrag und Kosten je Signatur, Organisationszertifikat für das Siegel ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10), [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11)) | OFFEN | Offen |
-| Welche Dokumente der Schule brauchen welche Signaturstufe? ([#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15)) | ZU PRÜFEN | Offen |
+| Welche Dokumente der Schule brauchen welche Signaturstufe? ([#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15)): Vorschlag in [SIGNATURSTUFEN](SIGNATURSTUFEN.md) | ZU PRÜFEN | In Arbeit |
 | Komponenten für PDF-Anzeige (pdf.js), Word-Bearbeitung (eigener Code) und PDF/A-Umwandlung (LibreOffice, Ghostscript, qpdf), Lizenzen in `docs/third-party.json` | ZU PRÜFEN | Im Test |
 | Lage der Felder beim Anbieter: EduKSX-Connectors verlangt Punkte ab dem unteren Rand, so umgesetzt; am Testkonto zu bestätigen ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10)) | ZU PRÜFEN | Offen |
-| SG5 bis SG9 (SG8: [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13), SG9: [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14)) | EMPFOHLEN / OFFEN | Offen |
+| SG5 bis SG7 | EMPFOHLEN | Offen |
 
 ## 9. Quellen
 
@@ -226,5 +227,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: SG8, SG9 und SG10 (Fristen) per Kachel entschieden und umgesetzt; Schulkonto, Notfallkonten, Sicherung, Betriebshandbuch,
+  Sicherheitskonzept und Vorschlag zu den Signaturstufen ergänzt.
 - 2026-12-24: SGN-F-04 um Kästchen, sichtbare Unterschrift und Herunterladen mit Einträgen ergänzt (Auftrag im Chat, #23).
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.2.4, Pflichtenheft und Chats zusammengeführt; SG3 per Kachel entschieden.

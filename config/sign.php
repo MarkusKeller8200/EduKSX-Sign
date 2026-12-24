@@ -93,6 +93,7 @@ return [
         'second_factor' => (bool) env('SIGN_SECOND_FACTOR', true),
         // Zugriff auf eine fremde Ablage (SGN-P-06): Gültigkeit in Stunden
         'grant_hours' => 24,
+        'session_hours' => 12,  // längste Dauer einer Sitzung, auch bei dauernder Nutzung
     ],
 
     'retention' => [

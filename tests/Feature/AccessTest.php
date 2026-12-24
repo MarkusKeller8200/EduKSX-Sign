@@ -87,6 +87,13 @@ final class AccessTest extends TestCase
         $this->get('/ablage')->assertOk();
     }
 
+    public function test_a_session_ends_after_twelve_hours_even_when_used(): void
+    {
+        $user = $this->person();
+        $this->signedIn($user)->withSession(['auth.two_factor_confirmed_at' => now()->subHours(11)->getTimestamp()])->get('/ablage')->assertOk();
+        $this->signedIn($user)->withSession(['auth.two_factor_confirmed_at' => now()->subHours(12)->getTimestamp()])->get('/ablage')->assertRedirect('/anmelden');
+    }
+
     public function test_disabled_accounts_and_start_passwords(): void
     {
         $user = $this->person(Role::Staff, ['password_changed_at' => null]);

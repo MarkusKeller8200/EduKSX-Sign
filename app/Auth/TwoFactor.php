@@ -29,9 +29,12 @@ final class TwoFactor
         return (bool) config('sign.access.second_factor') || ! app()->environment(['local', 'testing']);
     }
 
+    /** Nach der Höchstdauer endet auch eine Sitzung, die dauernd genutzt wird (OWASP ASVS V7). */
     public static function confirmed(Request $request): bool
     {
-        return $request->session()->has(self::CONFIRMED);
+        $since = $request->session()->get(self::CONFIRMED);
+
+        return is_int($since) && now()->getTimestamp() - $since < (int) config('sign.access.session_hours') * 3600;
     }
 
     /** Passwort war richtig; der zweite Schritt folgt. */

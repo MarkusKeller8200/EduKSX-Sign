@@ -21,3 +21,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Angaben der Schule:** Name, Anschrift und Kontakte pflegt die Administration; sie stehen im Impressum und unter «Datenschutz».
 - **Startpasswörter:** `scripts/deploy-lokal.sh` schreibt sie in eine Datei auf dem eigenen Computer, `--neue-passwoerter` setzt die Testkonten zurück.
 - **DeepSign:** Anbindung über EduKSX-Connectors an deren heutigen Vertrag (2.0) angepasst. Erinnerungen verschickt DeepSign mit dem Link, abgeholte und zurückgezogene Dokumente werden dort gelöscht, zu grosse Dokumente vor dem Senden abgelehnt. `php artisan sign:signaturdienst` prüft die Einrichtung; Anleitung in `docs/SIGNATURDIENST.md`.
+- **Unterschrift speichern:** Die sichtbare Unterschrift lässt sich freiwillig im Konto speichern, verschlüsselt und jederzeit löschbar (#13).
+- **Austritt:** Gesperrte Konten verschwinden mit ihrer Ablage nach 90 Tagen, die Administration erhält 14 Tage vorher eine Nachricht. Nachweise bleiben 10 Jahre (#16).
+- **Schulkonto:** Anmeldung über den Microsoft-Mandanten der Schule mit zwei Notfallkonten, ab Werk ausgeschaltet (#17).
+- **Sicherung:** tägliche verschlüsselte Sicherung der Datenbank und Löschregister, damit Gelöschtes nach dem Zurückspielen gelöscht bleibt; `php artisan sign:dateien-pruefen` findet fehlende Dateien (#21).
+- **Objektspeicher:** Dateien wahlweise in einem Speicher mit S3-Schnittstelle, weiterhin vor dem Ablegen verschlüsselt (#21).
+- **Unterlagen:** Betriebshandbuch, Sicherheitskonzept und Vorschlag zu den Signaturstufen (#15, #21).

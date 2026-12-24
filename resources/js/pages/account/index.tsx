@@ -230,8 +230,9 @@ function SavedSignature() {
                 <div className="flex max-w-xl flex-col items-start gap-3">
                     <SignaturePreview content={content} />
                     <DeleteButton
-                        itemName="Unterschrift"
-                        itemKind="Gespeicherte Unterschrift"
+                        itemName="Gespeichert"
+                        itemKind="Unterschrift"
+                        consequence="Dokumente, in denen sie schon steht, bleiben unverändert."
                         size="sm"
                         onDelete={() =>
                             void run(
