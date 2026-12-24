@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Accounts\AccountService;
 use App\Enums\DocumentStatus;
 use App\Enums\ProcessStatus;
 use App\Enums\Role;
@@ -12,6 +13,7 @@ use App\Models\SignatureProcess;
 use App\Models\SignatureRequest;
 use App\Models\User;
 use App\Processes\Maintenance;
+use App\Support\Refused;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -92,6 +94,34 @@ final class SignatureProcessTest extends TestCase
         $this->assertStringContainsString('ohne Rechtswirkung', $text);
         unlink($file);
         $this->get("/api/v1/org/signature-processes/{$done->id}/protocol")->assertOk();
+    }
+
+    public function test_leaving_people_keep_running_processes_and_the_evidence_of_others(): void
+    {
+        Mail::fake();
+        [$owner, $first, $second] = [$this->person(), $this->person(), $this->person()];
+        $process = $this->send($owner, $this->draft($owner, [$this->signer($first), $this->signer($second)]));
+        $accounts = app(AccountService::class);
+        $second->forceFill(['disabled_at' => now()])->save();
+        $reason = null;
+        try {
+            $accounts->delete($second);
+        } catch (Refused $e) {
+            $reason = $e->reason;
+        }
+        $this->assertSame('account_in_use', $reason);
+        $second->forceFill(['disabled_at' => null])->save();
+        $this->sign($first);
+        $this->sign($second);
+        $row = SignatureProcess::query()->findOrFail($process['id']);
+        $this->assertSame(ProcessStatus::Completed, $row->status);
+        $this->travel(91)->days();
+        app(Maintenance::class)->prune();
+        $this->assertNull($row->refresh()->work_storage_key);
+
+        $owner->forceFill(['disabled_at' => now()])->save();
+        $accounts->delete($owner);
+        $this->assertSame($owner->name, $row->refresh()->senderLabel());
     }
 
     public function test_decline_unlocks_the_original_and_tells_nobody_else(): void

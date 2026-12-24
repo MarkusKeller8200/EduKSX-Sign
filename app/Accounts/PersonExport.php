@@ -15,6 +15,7 @@ use App\Models\SyncEvent;
 use App\Models\SyncSetting;
 use App\Models\User;
 use App\Support\LocalTime;
+use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 use ZipArchive;
 
@@ -59,7 +60,8 @@ final class PersonExport
             ])->all(),
             'signature_processes' => SignatureProcess::query()->where('initiator_id', $user->id)->with(['participants', 'fields', 'events', 'initiator'])->get()->map(fn (SignatureProcess $p): array => Present::process($p, true))->all(),
             'signature_requests' => SignatureRequest::query()->where('user_id', $user->id)->with(['process.initiator', 'participant'])->get()->map(fn (SignatureRequest $r): array => Present::request($r))->all(),
-            'saved_signature' => SavedSignature::query()->where('user_id', $user->id)->first()?->content,
+            // nur für die Person selbst, nie bei der Einsicht durch die Administration
+            'saved_signature' => Auth::id() === $user->id ? SavedSignature::query()->where('user_id', $user->id)->first()?->content : null,
             'sync' => Present::sync(SyncSetting::query()->where('user_id', $user->id)->first()),
             'sync_events' => SyncEvent::query()->where('user_id', $user->id)->orderBy('id')->get()->map(fn (SyncEvent $e): array => ['occurred_at' => LocalTime::iso($e->occurred_at), 'text' => $e->text])->all(),
         ];

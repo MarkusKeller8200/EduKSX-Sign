@@ -228,19 +228,16 @@ final class DocumentService
         if ($type === DocumentType::Pdf) {
             return $version->storage_key;
         }
-        $cache = 'sign.preview.'.$version->id;
-        $known = cache()->get($cache);
-        if (is_string($known) && $this->vault->exists($known)) {
-            return $known;
+        $preview = FileVault::previewKey($version->storage_key);
+        if ($this->vault->exists($preview)) {
+            return $preview;
         }
 
-        return WorkFiles::run(function (WorkFiles $work) use ($version, $type, $name, $cache): string {
+        return WorkFiles::run(function (WorkFiles $work) use ($version, $type, $name, $preview): string {
             $path = $work->path('original');
             $this->vault->copyTo($version->storage_key, $path);
-            $key = $this->vault->put($this->converter->toPdf($path, $type, FileName::extension($name), $work));
-            cache()->put($cache, $key, now()->addDays(7));
 
-            return $key;
+            return $this->vault->put($this->converter->toPdf($path, $type, FileName::extension($name), $work), $preview);
         });
     }
 
@@ -261,11 +258,7 @@ final class DocumentService
     {
         $keys = [];
         foreach ($document->versions()->get() as $version) {
-            $keys[] = $version->storage_key;
-            $preview = cache()->pull('sign.preview.'.$version->id);
-            if (is_string($preview)) {
-                $keys[] = $preview;
-            }
+            array_push($keys, $version->storage_key, FileVault::previewKey($version->storage_key));
         }
 
         return $keys;

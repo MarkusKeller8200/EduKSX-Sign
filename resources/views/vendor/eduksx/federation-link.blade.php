@@ -35,7 +35,7 @@
                 <div class="flex flex-col gap-1.5">
                     <label for="code" class="text-sm font-medium">{{ __('eduksx::auth.federation_link_code') }}</label>
                     <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20" aria-describedby="code-hint" class="{{ $input }}">
-                    <p id="code-hint" class="text-sm text-muted-foreground">{{ __('eduksx::auth.federation_link_code_hint') }}</p>
+                    <p id="code-hint" class="text-sm text-muted-foreground">Nötig, sobald Ihr Konto einen zweiten Faktor hat.</p>
                 </div>
                 <button type="submit" class="inline-flex h-9 w-fit cursor-pointer items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ __('eduksx::auth.federation_link_submit') }}</button>
             </form>

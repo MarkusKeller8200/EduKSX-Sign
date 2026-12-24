@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Documents\FileVault;
 use App\Models\DocumentVersion;
 use App\Models\SignatureProcess;
 use Illuminate\Console\Command;
@@ -28,7 +29,7 @@ class CheckFiles extends Command
         $files = array_fill_keys($disk->allFiles('v1'), true);
         $missing = array_diff_key($known, $files);
         $limit = now()->subHours(self::MIN_AGE_HOURS)->getTimestamp();
-        $spare = array_filter(array_keys(array_diff_key($files, $known)), fn (string $key): bool => $disk->lastModified($key) < $limit);
+        $spare = array_filter(array_keys(array_diff_key($files, $known, array_fill_keys(array_map(FileVault::previewKey(...), array_keys($known)), true))), fn (string $key): bool => $disk->lastModified($key) < $limit);
 
         $this->line('Einträge: '.count($known).', Dateien: '.count($files).', fehlend: '.count($missing).', ohne Eintrag: '.count($spare));
         foreach (array_keys($missing) as $key) {

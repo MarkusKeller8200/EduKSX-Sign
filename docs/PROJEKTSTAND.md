@@ -35,4 +35,4 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. 
 - `app/Auth` zweiter Faktor, Schulkonto (`FederatedAccounts`). `app/Accounts` Konten, Export, Löschen nach Austritt. `app/Support/Erasures`
   hält Löschungen für das Zurückspielen fest.
 - `app/Modules` Anfragen anderer Module und Rückmeldungen. API unter `/api/v1`, beschrieben in `openapi/sign-v1.json`.
-- Prüfen: `composer ci:check` (118 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
+- Prüfen: `composer ci:check` (123 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.

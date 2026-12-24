@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Accounts\RestoredAccounts;
 use App\Auth\FederatedAccounts;
 use App\Auth\TwoFactor;
 use App\Data\Catalog;
@@ -18,8 +19,10 @@ use App\Support\Erasures;
 use App\Support\LocalTime;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\StepUp;
+use EduKSX\Core\Backup\BackupRestore;
 use EduKSX\Core\Federation\Events\BreakGlassLogin;
 use EduKSX\Core\Federation\Events\FederationGraceEnding;
+use EduKSX\Core\Federation\Events\IdentityLinkChanged;
 use EduKSX\Core\Federation\Federation;
 use EduKSX\Core\Http\SearchIndex;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -78,6 +81,8 @@ class AppServiceProvider extends ServiceProvider
 
         Erasures::register();
         Federation::accountsUsing(app(FederatedAccounts::class));
+        Event::listen(IdentityLinkChanged::class, fn (IdentityLinkChanged $event) => FederatedAccounts::tell(User::query()->find($event->accountId)));
+        BackupRestore::after('sign-accounts', RestoredAccounts::apply(...));
         Event::listen(BreakGlassLogin::class, fn () => self::tellAdmins('Anmeldung mit einem Notfallkonto', ['Eben hat sich jemand mit einem Notfallkonto angemeldet. War das nicht abgesprochen, handeln Sie sofort: Konto auf dem Server zurücksetzen und das Sicherheitsprotokoll prüfen.']));
         Event::listen(FederationGraceEnding::class, fn (FederationGraceEnding $event) => self::tellAdmins('Frist zum Verknüpfen läuft bald ab', ['Am '.$event->endsAt->setTimezone(LocalTime::ZONE)->format('d.m.Y').' endet die Frist. '.count($event->accountIds).' Konten sind noch nicht mit dem Schulkonto verknüpft.']));
 

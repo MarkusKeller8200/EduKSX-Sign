@@ -80,10 +80,12 @@ nochmals, damit niemand wieder auftaucht.
 php artisan eduksx:wiederherstellen <id> --probelauf
 php artisan eduksx:wiederherstellen <id> --bestaetigen=<id>   # fragt nach dem privaten Schlüssel, ohne Anzeige
 php artisan sign:dateien-pruefen                              # fehlen Dateien, diese aus der Sicherung holen
-php artisan sign:dateien-pruefen --aufraeumen                 # Dateien ohne Eintrag löschen
+php artisan sign:dateien-pruefen --aufraeumen                 # einen Tag später: Dateien ohne Eintrag löschen
 ```
 
 Die Fassung der Anwendung muss zur Sicherung passen. Vorher legt der Befehl selbst eine Sicherung an, danach sind alle Sitzungen beendet.
+Sperren, Rollen und zurückgesetzte Zugänge seit der Sicherung gelten weiter; wessen Zugang zurückgesetzt wurde, braucht ein neues
+Startpasswort. **Selbst geänderte Passwörter** kommen dagegen aus der Sicherung: Personen mit bekannt gewordenem Passwort nochmals zurücksetzen.
 
 ### Ziele
 
@@ -102,7 +104,7 @@ wiederholen, danach monatlich.
 | --- | --- | --- | --- |
 | Gesperrtes Konto mit Ablage | 90 Tage nach der Sperrung; 14 Tage vorher Nachricht an die Administration. Wartet, solange noch Prozesse laufen | `SIGN_DEPARTED_ACCOUNT_DAYS` | Im Test |
 | Nachweise abgeschlossener Prozesse und Siegel | 10 Jahre nach Abschluss | `SIGN_EVIDENCE_YEARS` | Im Test |
-| Dateien aus anderen Modulen | 90 Tage nach Abschluss | `config/sign.php` | Im Test |
+| Arbeitsfassung jedes Prozesses und Ergebnis für andere Module | 90 Tage nach Abschluss | `config/sign.php` | Im Test |
 | Protokoll des Abgleichs | 90 Tage | `config/sign.php` | Im Test |
 | Sicherungen | 30 Tage | `config/eduksx.php` | Im Test |
 
@@ -117,6 +119,7 @@ Beschlossen am 24.12.2026. Wer die Fristen ändert, passt auch das [Verzeichnis 
 | Rückmeldungen an Module | `sign.callbacks: endgültig nicht zugestellt` | Im Test |
 | Virenprüfung | `sign.virus_scan: clamd nicht erreichbar` | Im Test |
 | Sicherung | `eduksx:sicherungen` zeigt eine Sicherung, die jünger als 26 Stunden ist | Im Test |
+| Dateien | monatlich `sign:dateien-pruefen`; `sign.erasure` im Protokoll heisst, eine Löschung fehlt im Löschregister | Im Test |
 | Speicherplatz | freier Platz unter 20 Prozent | Offen |
 | Laufzeiten | Vergleichswerte unten | Im Test |
 

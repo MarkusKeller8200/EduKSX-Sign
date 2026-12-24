@@ -113,6 +113,8 @@ final class RetentionTest extends TestCase
         $this->assertStringNotContainsString('strokes', (string) DB::table('saved_signatures')->sole()->content);
         $this->assertStringNotContainsString('strokes', (string) DB::table('data_changes')->get()->toJson());
         $this->api($other, 'GET', '/me/saved-signature')->assertJsonPath('data.content', null);
+        $this->assertNull(app(PersonExport::class)->data($user)['saved_signature'], 'Einsicht durch die Administration');
+        $this->signedIn($user);
         $this->assertSame($content, app(PersonExport::class)->data($user)['saved_signature']);
         $this->api($other, 'DELETE', '/me/saved-signature')->assertNoContent();
         $this->assertSame(1, SavedSignature::query()->count());

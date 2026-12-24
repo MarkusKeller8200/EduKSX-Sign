@@ -12,7 +12,7 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - Das Modul liegt auf `main` (PR 3, 22, 24 und 25 vom 24.12.2026). Die übrigen Punkte aus dem Konzept kommen als eigener PR.
 - Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
 - Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
-- Prüfen: `composer ci:check` (118 Tests, parallel rund 7 Sekunden).
+- Prüfen: `composer ci:check` (123 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 
@@ -87,6 +87,7 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
   Objektspeicher mit S3, schneller Aufbau grosser PDF, Höchstdauer einer Sitzung, Tests zu Mandanten und Rechten.
 - Zwei Lücken geschlossen: Protokolle von Abgleich und Prozessen hatten keinen Filter nach Organisation.
 - Neue Unterlagen: Betriebshandbuch, Sicherheitskonzept mit ASVS-Selbstprüfung, Vorschlag zu den Signaturstufen.
+- Unabhängige Datenschutzprüfung mit neun Befunden, alle behoben: [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md).
 - Das Schulkonto ist nur mit einem nachgebauten Mandanten geprüft, der Objektspeicher nur mit SeaweedFS.
 
 ## Entscheide

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Auth\FederatedAccounts;
 use App\Enums\Role;
+use App\Mail\LoginLinkChanged;
 use App\Mail\LoginNotice;
 use App\Models\User;
 use EduKSX\Core\Auth\Totp;
@@ -69,9 +70,11 @@ final class SchoolLoginTest extends TestCase
         $this->get('/anmelden/extern/verknuepfen')->assertOk()->assertSee('name="password"', false);
         $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'falsch'])->assertSessionHasErrors('login');
         $this->assertGuest();
-        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim'])->assertRedirect('/anmelden/code');
+        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim'])->assertSessionHasErrors('login');
         $this->assertGuest();
-        $this->post('/anmelden/code', ['code' => Totp::code('JBSWY3DPEHPK3PXP')])->assertRedirect('/ablage');
+        $this->assertSame(0, DB::table('identity_links')->count(), 'Passwort allein darf kein fremdes Schulkonto anhängen');
+        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim', 'code' => Totp::code('JBSWY3DPEHPK3PXP')])->assertRedirect('/ablage');
+        Mail::assertQueued(LoginLinkChanged::class, 1);
         $this->assertAuthenticatedAs($user);
         $this->get('/ablage')->assertOk();
         $this->assertSame(1, User::query()->count());
@@ -112,7 +115,7 @@ final class SchoolLoginTest extends TestCase
         $location = $this->signedIn($user)->withHeaders(['X-Inertia' => 'true'])->post('/konto/schulkonto')->assertStatus(409)->headers->get('X-Inertia-Location');
         $this->flushHeaders();
         $this->comeBack((string) $location)->assertRedirect('/anmelden/extern/verknuepfen');
-        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim']);
+        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim', 'code' => Totp::code('JBSWY3DPEHPK3PXP')]);
         $this->assertTrue(IdentityLinks::isLinked($user->id));
         $this->signedIn($user)->get('/konto')->assertInertia(fn (AssertableInertia $page) => $page->where('school.linked', true)->where('school.removable', true));
         $this->signedIn($user)->delete('/konto/schulkonto')->assertRedirect('/anmelden');
@@ -150,6 +153,13 @@ final class SchoolLoginTest extends TestCase
         $this->post('/admin/konten/'.$emergency->id.'/zuruecksetzen')->assertSessionHasErrors('action');
     }
 
+    public function test_resetting_access_also_removes_the_link(): void
+    {
+        $user = $this->linked($this->person());
+        $this->signedIn($this->person(Role::Admin))->post('/admin/konten/'.$user->id.'/zuruecksetzen')->assertSessionHasNoErrors();
+        $this->assertFalse(IdentityLinks::isLinked($user->id));
+    }
+
     public function test_deleting_an_account_forgets_the_link(): void
     {
         $user = $this->linked($this->person());
@@ -161,7 +171,7 @@ final class SchoolLoginTest extends TestCase
     private function linked(User $user): User
     {
         $this->signInAtSchool();
-        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim', 'code' => Totp::code('JBSWY3DPEHPK3PXP')])->assertRedirect($user->role === Role::Admin ? '/ablage' : '/anmelden/code');
+        $this->post('/anmelden/extern/verknuepfen', ['login' => $user->email, 'password' => 'geheim-geheim-geheim', 'code' => Totp::code('JBSWY3DPEHPK3PXP')])->assertRedirect('/ablage');
         $this->flushSession();
         app('auth')->forgetGuards();
         $user->refresh()->forceFill(['two_factor_last_step' => null])->save();

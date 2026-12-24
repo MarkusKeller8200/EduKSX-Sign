@@ -53,7 +53,15 @@ final class FederatedAccounts implements AccountResolver, ManagesIdentityLinks, 
 
     public function verifyPassword(Authenticatable $account, #[\SensitiveParameter] string $password): bool
     {
-        return Hash::check($password, (string) self::user($account)->password);
+        $user = self::user($account);
+        if (! Hash::check($password, (string) $user->password)) {
+            return false;
+        }
+
+        // Der Core fragt beim Verknüpfen nur Verwaltungskonten nach dem Code. Mit dem Passwort allein könnte sonst jemand
+        // das eigene Schulkonto an ein fremdes Konto hängen und dessen zweiten Faktor umgehen.
+        return $this->isPrivileged($user) || ! request()->routeIs('eduksx.federation.link.confirm') || ! TwoFactor::required() || ! $user->hasTotp()
+            || $this->verifySecondFactor($user, (string) request()->string('code'));
     }
 
     public function verifySecondFactor(Authenticatable $account, #[\SensitiveParameter] string $code): bool
@@ -143,7 +151,18 @@ final class FederatedAccounts implements AccountResolver, ManagesIdentityLinks, 
 
     public function linkChanged(Authenticatable $account, string $provider, string $change): void
     {
-        Mail::to(self::user($account)->email)->queue(new LoginLinkChanged);
+        // Verknüpfen und Lösen meldet schon `tell`; hier nur, was ohne Änderung der Verknüpfung geschieht
+        if ($change !== 'unlinked') {
+            self::tell(self::user($account));
+        }
+    }
+
+    /** Bei jeder Verknüpfung und jedem Lösen, egal auf welchem Weg (Ereignis des Core). */
+    public static function tell(?User $user): void
+    {
+        if ($user !== null && $user->isActive()) {
+            Mail::to($user->email)->queue(new LoginLinkChanged);
+        }
     }
 
     private static function user(Authenticatable $account): User

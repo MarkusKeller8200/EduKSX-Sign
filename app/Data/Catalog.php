@@ -146,7 +146,7 @@ final class Catalog
                 'reminder_days' => ['Erinnerung', 'Abstand in Tagen', C::Internal],
                 'reminded_at' => ['Zuletzt erinnert am', 'Erinnerung an offene Beteiligte', C::Internal],
                 'seal_after' => ['Danach versiegeln', 'mit dem Siegel der Organisation', C::Internal],
-                'work_storage_key' => ['Arbeitsfassung', 'PDF/A im Objektspeicher, nach dem Abschluss gelöscht', C::Internal],
+                'work_storage_key' => ['Arbeitsfassung', 'PDF/A im Objektspeicher, 90 Tage nach dem Abschluss gelöscht', C::Internal],
                 'work_sha256' => ['Prüfsumme der Arbeitsfassung', 'das unterschreiben alle', C::Internal],
                 'work_page_count' => ['Seiten', 'Seitenzahl der Arbeitsfassung', C::Internal],
                 'source_lock_version' => ['Bearbeitungsstand des Originals', 'zeigt, ob die Arbeitsfassung noch zum Dokument passt', C::Internal],

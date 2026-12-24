@@ -93,8 +93,8 @@ final class Maintenance
                 }
             });
         }
-        // Dateien aus Modulen sind nur zwischengespeichert; der Nachweis (Protokoll, Prüfsumme) bleibt
-        $old = SignatureProcess::query()->whereNotNull('source_module')->where('completed_at', '<', now()->subDays((int) config('sign.retention.module_process_days')))
+        // Arbeitsfassung und Ergebnis für Module sind nur zwischengespeichert; der Nachweis (Protokoll, Prüfsumme) bleibt
+        $old = SignatureProcess::query()->where('completed_at', '<', now()->subDays((int) config('sign.retention.process_file_days')))
             ->where(fn ($q) => $q->whereNotNull('work_storage_key')->orWhereNotNull('result_storage_key'))->get();
         foreach ($old as $process) {
             $keys = [$process->work_storage_key, $process->result_storage_key];

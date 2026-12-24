@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Support\LocalTime;
 use App\Support\Refused;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Gesperrte Konten nach der Frist samt Ablage löschen (SGN-P-07, Issue 16). Vorher erhält die Administration eine
@@ -43,6 +45,9 @@ final class DepartedAccounts
                     $this->accounts->delete($user);
                 } catch (Refused) {
                     // noch laufende Prozesse: steht in der Verwaltung der Konten, der nächste Lauf versucht es wieder
+                } catch (Throwable $e) {
+                    // ein Fehler darf die übrigen Konten nicht aufhalten
+                    Log::error('sign.accounts: Konto nicht gelöscht', ['account' => $user->id, 'exception' => $e::class]);
                 }
             }
         }
@@ -55,7 +60,7 @@ final class DepartedAccounts
         foreach ($groups as $organization => $users) {
             $users->each(fn (User $u): bool => $u->forceFill(['deletion_announced_at' => now()])->save());
             $first = $users->map(fn (User $u): ?CarbonImmutable => self::dueAt($u))->filter()->min();
-            $admins = User::query()->where('organization_id', $organization)->where('role', Role::Admin->value)->whereNull('disabled_at')->pluck('email');
+            $admins = User::query()->where('organization_id', $organization)->where('role', Role::Admin->value)->where('is_emergency', false)->whereNull('disabled_at')->pluck('email');
             foreach ($admins as $email) {
                 Mail::to($email)->queue(new AccountDeletionAnnounced($users->count(), (string) $first?->setTimezone(LocalTime::ZONE)->format('d.m.Y')));
             }

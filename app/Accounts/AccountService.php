@@ -4,6 +4,7 @@ namespace App\Accounts;
 
 use App\Documents\FileVault;
 use App\Documents\FolderService;
+use App\Enums\ParticipantStatus;
 use App\Enums\ProcessStatus;
 use App\Enums\Role;
 use App\Models\Document;
@@ -68,7 +69,7 @@ final class AccountService
         });
     }
 
-    /** Neues Startpasswort, zweiter Faktor und Passkeys weg: für Personen, die sich nicht mehr anmelden können. */
+    /** Neues Startpasswort, zweiter Faktor, Passkeys und Verknüpfung mit dem Schulkonto weg: für Personen, die sich nicht mehr anmelden können. */
     public function resetAccess(User $user): string
     {
         $password = self::startPassword();
@@ -78,6 +79,7 @@ final class AccountService
                 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null,
             ])->save();
             Passkeys::forgetAccount($user->id);
+            IdentityLinks::forgetAccount($user->id);
             self::endSessions([$user->id]);
             self::log('account.access_reset', $user);
         });
@@ -92,11 +94,13 @@ final class AccountService
             throw new Refused('account_active', 'Bitte das Konto zuerst sperren.');
         }
         $running = SignatureProcess::query()->where('initiator_id', $user->id)->where('status', ProcessStatus::Running->value)->exists()
-            || SignatureRequest::query()->where('user_id', $user->id)->where('status', 'open')->exists();
+            || SignatureRequest::query()->where('user_id', $user->id)->where('status', 'open')->exists()
+            // nacheinander: auch wer noch nicht an der Reihe ist
+            || SignatureProcess::query()->where('status', ProcessStatus::Running->value)->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->whereIn('status', [ParticipantStatus::Open->value, ParticipantStatus::Notified->value]))->exists();
         if ($running) {
             throw new Refused('account_in_use', 'Die Person hat noch laufende Prozesse oder offene Anfragen. Bitte diese zuerst abschliessen oder zurückziehen.');
         }
-        $keys = DocumentVersion::query()->where('user_id', $user->id)->pluck('storage_key')->all();
+        $keys = DocumentVersion::query()->where('user_id', $user->id)->pluck('storage_key')->flatMap(fn (string $key): array => [$key, FileVault::previewKey($key)])->all();
         DB::transaction(function () use ($user, $keys): void {
             self::log('account.deleted', $user);
             Passkeys::forgetAccount($user->id);
@@ -108,6 +112,8 @@ final class AccountService
                 }
                 $draft->delete();
             }
+            // der Nachweis der anderen nennt weiterhin, wer den Prozess gestartet hat
+            SignatureProcess::query()->where('initiator_id', $user->id)->whereNull('sender_label')->update(['sender_label' => $user->name]);
             // Ordner verweisen auf Dokumente mit «restrict»: zuerst die Dokumente
             Document::query()->where('user_id', $user->id)->get()->each->delete();
             $user->delete();

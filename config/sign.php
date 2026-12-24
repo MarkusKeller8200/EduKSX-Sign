@@ -100,7 +100,7 @@ return [
         // offene Prozesse verfallen so viele Tage nach ihrer Frist
         'expire_after_due_days' => 30,
         // Dateien und Angaben abgeschlossener Prozesse aus Modulen (Zwischenspeicher, kein Archiv)
-        'module_process_days' => 90,
+        'process_file_days' => 90,
         // gesperrte Konten samt Ablage (Entscheid 24.12.2026, Issue 16); 0 = nur von Hand löschen
         'departed_account_days' => (int) env('SIGN_DEPARTED_ACCOUNT_DAYS', 90),
         // so viele Tage vorher erhält die Administration eine Ankündigung

@@ -25,7 +25,7 @@ Hosts.
 | --- | --- | --- | --- |
 | Fremder Zugriff auf eine Ablage | jede Abfrage an Person und Organisation gebunden; Prüfung des einzelnen Rechts | `RightsTest`, `TenantTest`, `AccessTest` | Im Test |
 | Übernommenes Konto | zweiter Faktor Pflicht, Passkey, Bremse bei Fehlversuchen, erneute Bestätigung bei heiklen Schritten | `AccessTest` | Im Test |
-| Falsch verknüpftes Schulkonto | Verknüpfen nur angemeldet und mit Bestätigung; nie automatisch über die E-Mail-Adresse; Mail bei jeder Änderung | `SchoolLoginTest` | Im Test |
+| Falsch verknüpftes Schulkonto | Verknüpfen nur mit Passwort und eigenem zweitem Faktor; nie automatisch über die E-Mail-Adresse; Mail bei jeder Änderung | `SchoolLoginTest` | Im Test |
 | Missbrauch durch Administration | Einsicht nur lesend, 24 Stunden, mit Begründung; die Person sieht sie | `AccessTest` | Im Test |
 | Diebstahl von Datenträger oder Sicherung | Dateien, gespeicherte Unterschrift und Sicherungen verschlüsselt; Schlüssel getrennt | `StorageTest`, `BackupTest` | Im Test |
 | Veränderung nach der Unterschrift | Prüfsummen je Schritt, gesperrte Dokumente, Prüfbericht | `SignatureProcessTest` | Im Test |

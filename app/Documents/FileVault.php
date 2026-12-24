@@ -23,10 +23,16 @@ final class FileVault
 
     private const OVERHEAD = SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES;
 
-    /** Datei verschlüsselt ablegen; gibt den Speicherort zurück. */
-    public function put(string $path): string
+    /** Umgewandelte Anzeige neben ihrer Datei, damit sie beim Löschen nie übrig bleibt. */
+    public static function previewKey(string $key): string
     {
-        $key = 'v1/'.date('Y').'/'.Str::lower(Str::random(40));
+        return $key.'-vorschau';
+    }
+
+    /** Datei verschlüsselt ablegen; gibt den Speicherort zurück. */
+    public function put(string $path, ?string $key = null): string
+    {
+        $key ??= 'v1/'.date('Y').'/'.Str::lower(Str::random(40));
         $source = fopen($path, 'rb');
         $target = tmpfile();
         if ($source === false || $target === false) {
