@@ -101,7 +101,9 @@ final class AccountService
             Passkeys::forgetAccount($user->id);
             // Entwürfe gehören zur Person; abgeschlossene Prozesse bleiben als Nachweis der anderen Beteiligten
             foreach (SignatureProcess::query()->where('initiator_id', $user->id)->where('status', ProcessStatus::Draft->value)->get() as $draft) {
-                $keys[] = (string) $draft->work_storage_key;
+                if ($draft->work_storage_key !== null) {
+                    $keys[] = $draft->work_storage_key;
+                }
                 $draft->delete();
             }
             // Ordner verweisen auf Dokumente mit «restrict»: zuerst die Dokumente

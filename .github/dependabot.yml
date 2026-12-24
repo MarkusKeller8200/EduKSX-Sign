@@ -12,3 +12,40 @@ updates:
     groups:
       github_actions:
         patterns: ["*"]
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+      exclude: ["eduksx/core"]
+    groups:
+      composer:
+        patterns: ["*"]
+        exclude-patterns: ["eduksx/core"]
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+      exclude: ["@eduksx/ui"]
+    groups:
+      npm:
+        patterns: ["*"]
+        exclude-patterns: ["@eduksx/ui"]
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    groups:
+      docker:
+        patterns: ["*"]

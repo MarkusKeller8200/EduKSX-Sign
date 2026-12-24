@@ -1,57 +1,46 @@
 # Übergabe an einen neuen Chat – EduKSX-Sign
 
-Stand: **JJJJ-MM-TT (hh:mm)** – ein Satz zum Stand (letztes Release, laufender Meilenstein, was im Beta-Test ist).
-[PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
-`docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
-danach wird er geschlossen.
-Kopien im Claude-Projekt: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
+Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell),
+[PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzept in [KONZEPT-SIGN.md](KONZEPT-SIGN.md). Bei jeder Übergabe nachführen.
 
-## Start nächster Chat (Übergabe JJJJ-MM-TT, hh:mm)
+## Start nächster Chat (Übergabe 2026-12-24)
 
-**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
+**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → KONZEPT-SIGN.md.
 
 **Stand Code und CI**
 
-- `main` = `abc1234` (kurz, was der letzte Commit war). Arbeitsbaum sauber? CI auf `main` grün?
-- Letztes Release **v0.1.0** (Datum). Release in Arbeit? Nächstes nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (Anzahl Tests, Dauer); weitere Prüfungen mit Befehl.
+- Das ganze Modul liegt im Branch `claude/project-thread-6rfkw1`; Merge nur durch bzw. nach Freigabe von Projektverantwortliche:r.
+- Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
+- Prüfen: `composer ci:check` (84 Tests, parallel rund 7 Sekunden).
 
-**Offene Issues und ihr Status**
+**Offene Punkte**
 
-| Issue | Meilenstein   | Status         | Inhalt / Testliste                                               |
-| ----- | ------------- | -------------- | ---------------------------------------------------------------- |
-| #1    | 0.2.0 – Thema | `_3 Beta-Test` | was zu testen ist                                                |
-| #2    | Funktionen    | `_1 bereit`    | **nicht umgesetzt** – erst auf Wort von Projektverantwortliche:r |
-
-Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
-
-**Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
-
-- #n – Kurztext (oder «keine»)
-
-**Abgelegte Dateien aus Chats:** `docs/plan/…`, `docs/berichte/…`, `docs/entscheide/…`, `docs/pruefung/…` (oder «keine»)
+| Punkt | Wer | Status |
+| --- | --- | --- |
+| Modul lokal testen (`scripts/deploy-lokal.sh`) und abnehmen | Projektverantwortliche:r | Offen |
+| Einstellungen auf GitHub anwenden (Regeln für `main`, Beschreibung, Umgebungen, Dependabot): Workflow «Einstellungen anwenden» oder `apply.py --nur-github` | Projektverantwortliche:r | Offen |
+| DSFA bzw. Vorabkontrolle (#2) | Projektverantwortliche:r | Offen |
+| Profile für Siegel und OneDrive in EduKSX-Connectors | EduKSX-Connectors | Offen |
+| Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | Offen |
+| SG8, SG9, Austritt und Fristen entscheiden | Projektverantwortliche:r | Offen |
 
 **Hinweise für die Arbeit**
 
-- Werkzeuge, Testdaten, Stolpersteine (z. B. Cache, Zugänge, was nur von Hand geht).
+- Neue Rechte in `config/eduksx.php`, danach `php artisan eduksx:rollen-rechte`. Neue Tabellenfelder brauchen einen Eintrag im Datenkatalog.
+- `openapi/sign-v1.json` wird von Hand gepflegt; `ConformanceTest` vergleicht sie mit den Routen.
+- Bricht ein Auftrag an den Signaturdienst mitten im Aufruf ab, endet der Prozess als fehlgeschlagen und wird nie von selbst nochmals
+  gesendet: Es ist offen, ob Einladungen hinausgingen. Vor einem neuen Versuch beim Anbieter nachsehen.
+- Umlaute in Dateinamen und Word-Umwandlung brauchen die Schriften aus dem Image; in der Entwicklung `php artisan sign:werkzeuge`.
 
-**Arbeitsregeln** (siehe AGENTS.md)
-
-- Jedes Thema aus dem Chat → Issue mit Testliste; Status `_1 bereit` → `_2 in Arbeit` → `_3 Beta-Test`.
-- Verbesserungen aus dem Test nur als Issue anlegen; umsetzen erst nach Freigabe.
-- Releases nur nach ausdrücklicher Freigabe; `VERSION`, Tags und Releases nicht anfassen.
-- Löschen nur nach Rückfrage.
+**Arbeitsregeln** (siehe AGENTS.md): Jedes Thema als Issue mit `triage`, Releases, Tags und `VERSION` nur nach Freigabe, Löschen nur nach Rückfrage.
 
 ## Sitzungen
 
-Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
-gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+### Sitzung 2026-12-24 – Modul erstellt
 
-### Sitzung JJJJ-MM-TT (hh:mm–) – Thema
-
-- …
+- Blueprint angewendet, Modul nach KONZEPT-SIGN umgesetzt, geprüft und dokumentiert.
+- Vorlage: EduKSX-Planner enthält nur Konzepte und keinen Code. Als Vorlage diente der klickbare Prototyp «signatur» in EduKSX-Prototyp.
 
 ## Entscheide
 
-Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
-gehören zusätzlich in AGENTS.md.
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.
