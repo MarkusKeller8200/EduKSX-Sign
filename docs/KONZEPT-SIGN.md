@@ -121,16 +121,21 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 Freigegeben von Projektverantwortliche:r im Chat am 24.12.2026, vorerst zum Testen mit erfundenen Daten. «Im Test» heisst: umgesetzt und
 automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei «In Arbeit» noch fehlt:
 
-| Punkt | Umgesetzt | Fehlt | Status |
-| --- | --- | --- | --- |
-| Signaturdienst (F-13, NF-01) | Anbindung an EduKSX-Connectors, geprüft gegen den nachgestellten Vertrag; Testdienst ohne Rechtswirkung mit Code per E-Mail | Vertrag und Zugang, Probelauf mit dem echten Dienst, Einheit der Feldpositionen, Code auf das Mobiltelefon (Sache des Anbieters) | In Arbeit |
-| Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | In Arbeit |
-| Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | In Arbeit |
-| Dateien (NF-02) | verschlüsselt mit Prüfsumme; ClamAV anbindbar, in Produktion Pflicht | Objektspeicher in der Schweiz und ClamAV im Betrieb | In Arbeit |
-| Grösse und Tempo (NF-05) | Grenze 100 MB | Messung mit grossen Dateien | In Arbeit |
-| Rückmeldung an Module (P-09, G-11) | idempotent, signiert, mit Wiederholung | Test mit EduKSX-Time und Staffing | In Arbeit |
-| Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey | OIDC mit dem Mandanten der Schule, zwei Notfallkonten | In Arbeit |
-| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Konto mit Ablage von Hand löschen, Einsicht mit Begründung | Entscheid zu den Fristen, danach automatisches Löschen | In Arbeit |
+| Punkt | Umgesetzt | Fehlt | Issue | Status |
+| --- | --- | --- | --- | --- |
+| Signaturdienst (F-13, NF-01) | Anbindung an EduKSX-Connectors, geprüft gegen den nachgestellten Vertrag; Testdienst ohne Rechtswirkung mit Code per E-Mail | Vertrag und Zugang, Probelauf mit dem echten Dienst, Einheit der Feldpositionen, Code auf das Mobiltelefon (Sache des Anbieters) | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | In Arbeit |
+| Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
+| Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | In Arbeit |
+| Dateien (NF-02) | verschlüsselt mit Prüfsumme; ClamAV anbindbar, in Produktion Pflicht | Objektspeicher in der Schweiz und ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
+| Grösse und Tempo (NF-05) | Grenze 100 MB | Messung mit grossen Dateien | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | In Arbeit |
+| Rückmeldung an Module (P-09, G-11) | idempotent, signiert, mit Wiederholung | Test mit EduKSX-Time und Staffing | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | In Arbeit |
+| Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey | OIDC mit dem Mandanten der Schule, zwei Notfallkonten | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
+| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Konto mit Ablage von Hand löschen, Einsicht mit Begründung | Entscheid zu den Fristen, danach automatisches Löschen | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | In Arbeit |
+| Oberfläche nach EduKSX-UI und KONZEPT-MODULVORLAGE §4.5 bis §4.7 | Rahmen, Kopfzeile mit Suche, Ansicht, Farbschema und Kontrast, Fusszeile, Sitemap aus den Menüdaten, Pflichtseiten W1 bis W13, Angaben der Schule aus der Administration, Hilfe mit Bildern | Rechteübersicht im Konto (RO29): Baustein und Daten sind in EduKSX-UI und EduKSX-Core noch nicht veröffentlicht | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | In Arbeit |
+| Datenlizenz (W10) | keine Daten zur Weiternutzung, sichtbar in Fusszeile und «Rechtliches» | – | – | Im Test |
+
+Standards: `eduksx/core` setzt DB-Standard 1.5 und API-Standard 1.1.1 um, so steht es im Manifest. Die Versionen 1.6 und 1.4 sind in
+EduKSX-Architektur im Test und kommen mit einem Update von Core.
 
 ### Rechte
 
@@ -197,11 +202,11 @@ Gemeinsame Prüfpunkte aller Module:
 
 | Punkt | Verbindlichkeit | Status |
 | --- | --- | --- |
-| Vertrag und Kosten je Signatur, Organisationszertifikat für das Siegel | OFFEN | Offen |
-| Welche Dokumente der Schule brauchen welche Signaturstufe? | ZU PRÜFEN | Offen |
+| Vertrag und Kosten je Signatur, Organisationszertifikat für das Siegel ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10), [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11)) | OFFEN | Offen |
+| Welche Dokumente der Schule brauchen welche Signaturstufe? ([#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15)) | ZU PRÜFEN | Offen |
 | Komponenten für PDF-Anzeige (pdf.js), Word-Bearbeitung (eigener Code) und PDF/A-Umwandlung (LibreOffice, Ghostscript, qpdf), Lizenzen in `docs/third-party.json` | ZU PRÜFEN | Im Test |
-| Einheit der Feldpositionen beim Anbieter (Punkte oder Millimeter), offen in EduKSX-Architektur `spec/` | ZU PRÜFEN | Offen |
-| SG5 bis SG9 | EMPFOHLEN / OFFEN | Offen |
+| Einheit der Feldpositionen beim Anbieter (Punkte oder Millimeter), offen in EduKSX-Architektur `spec/` ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10)) | ZU PRÜFEN | Offen |
+| SG5 bis SG9 (SG8: [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13), SG9: [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14)) | EMPFOHLEN / OFFEN | Offen |
 
 ## 9. Quellen
 

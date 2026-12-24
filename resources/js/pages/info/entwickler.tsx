@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { CodeBlock } from '@eduksx/ui';
-import Prose from '@/components/prose';
+import { CodeBlock, Prose } from '@eduksx/ui';
 import PlainLayout from '@/layouts/plain-layout';
 
 const EXAMPLE = `curl -X POST https://sign.schule.example/api/v1/org/signature-processes/module-requests \\

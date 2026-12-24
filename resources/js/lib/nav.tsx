@@ -7,6 +7,7 @@ import {
     KeyRound,
     LayoutDashboard,
     Plug,
+    School,
     Send,
     Settings,
     Users,
@@ -73,6 +74,12 @@ const ADMIN: Entry[] = [
         label: 'Zugänge für Module',
         icon: Plug,
         ability: 'service_accounts.manage',
+    },
+    {
+        href: '/admin/angaben',
+        label: 'Angaben der Schule',
+        icon: School,
+        ability: 'settings.manage',
     },
     {
         href: '/admin/ablage-zugriff',

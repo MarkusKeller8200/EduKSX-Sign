@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\AppVersion;
+use App\Support\Operator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,17 +20,10 @@ final class InfoController
         'datenschutz' => ['Datenschutz', 'Welche Daten EduKSX-Sign bearbeitet, wer sie sieht und wann sie gelöscht werden.'],
         'rechtliches' => ['Rechtliches', 'Lizenz, Haftung und Stufen der elektronischen Unterschrift.'],
         'impressum' => ['Impressum', 'Verantwortung und Kontakt.'],
-        'versionen' => ['Versionen', 'Was sich in EduKSX-Sign geändert hat.'],
+        'versionen' => ['Das ist neu', 'Was sich in EduKSX-Sign geändert hat.'],
         'ki-hinweise' => ['Hinweise zu KI', 'Wie künstliche Intelligenz an der Entwicklung beteiligt ist.'],
-        'entwickler' => ['Für Entwicklerinnen und Entwickler', 'Quellcode, Schnittstelle und Einbindung in andere Module.'],
+        'entwickler' => ['Für die Entwicklung', 'Quellcode, Schnittstelle und Einbindung in andere Module.'],
         'api/docs' => ['API', 'Endpunkte von EduKSX-Sign.'],
-    ];
-
-    /** Seiten der angemeldeten Person für die Sitemap: Adresse → Titel, Recht */
-    public const APP_PAGES = [
-        'ablage' => ['Meine Ablage', 'documents.read'], 'eingang' => ['Zu unterschreiben', 'requests.write'], 'prozesse' => ['Signaturprozesse', 'processes.read'],
-        'pruefen' => ['PDF prüfen', 'seals.verify'], 'abgleich' => ['Abgleich mit OneDrive', 'sync.write'], 'konto' => ['Mein Konto', null],
-        'admin' => ['Administration', 'administration.access'], 'admin/konten' => ['Konten', 'users.manage'], 'admin/module' => ['Zugänge für Module', 'service_accounts.manage'], 'admin/ablage-zugriff' => ['Zugriff auf eine Ablage', 'storage.inspect'],
     ];
 
     public function start(Request $request): Response|RedirectResponse
@@ -47,6 +39,9 @@ final class InfoController
             $props['changelog'] = (string) @file_get_contents(base_path('CHANGELOG.md'));
             $props['version'] = AppVersion::release();
         }
+        if ($page === 'impressum' || $page === 'datenschutz') {
+            $props['operator'] = Operator::data();
+        }
         if ($page === 'api/docs') {
             $props['operations'] = self::operations();
         }
@@ -54,33 +49,10 @@ final class InfoController
         return Inertia::render('info/'.str_replace('/', '-', $page), $props);
     }
 
+    /** Inhalt kommt aus den Menüdaten der Oberfläche (resources/js/lib/nav.tsx und sitemap-pages.ts). */
     public function sitemap(): Response
     {
-        $public = [['href' => '/', 'title' => 'Startseite']];
-        foreach (self::PAGES as $path => [$title]) {
-            $public[] = ['href' => '/'.$path, 'title' => $title];
-        }
-        $app = [];
-        foreach (self::APP_PAGES as $path => [$title, $ability]) {
-            if (auth()->check() && ($ability === null || Gate::allows($ability))) {
-                $app[] = ['href' => '/'.$path, 'title' => $title];
-            }
-        }
-
-        return Inertia::render('info/sitemap', ['public' => $public, 'app' => $app]);
-    }
-
-    public function sitemapXml(): HttpResponse
-    {
-        $urls = implode('', array_map(fn (string $path): string => '<url><loc>'.e(url($path)).'</loc></url>', ['/', ...array_map(fn (string $p): string => '/'.$p, array_keys(self::PAGES))]));
-
-        return new HttpResponse('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=utf-8']);
-    }
-
-    /** Interne Anwendung mit persönlichen Dokumenten: gar nicht in Suchmaschinen (eduksx.search_index bleibt aus). */
-    public function robots(): HttpResponse
-    {
-        return new HttpResponse("User-agent: *\nDisallow: /\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        return Inertia::render('info/sitemap');
     }
 
     public function openapi(): BinaryFileResponse

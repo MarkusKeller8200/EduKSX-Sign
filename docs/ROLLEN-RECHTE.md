@@ -14,6 +14,7 @@
 | `seals.verify` | Signaturen und Siegel eines PDF prüfen | `sign:seals.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `seals.write` | Siegel der Organisation anbringen | `sign:seals.write` | normal |  |  | ✓ |  | ✓ | ✓ |
 | `service_accounts.manage` | Zugänge für andere Module verwalten | `sign:service_accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `settings.manage` | Angaben der Schule pflegen | `sign:settings.admin` | privileged |  |  | ✓ |  |  | ✓ |
 | `storage.inspect` | Fremde Ablage mit Begründung befristet ansehen | `sign:storage.admin` | privileged, besonders schützenswert |  |  | ✓ |  |  | – |
 | `sync.write` | Eigenen Abgleich mit OneDrive einrichten | `sign:sync.write` | normal |  | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `users.manage` | Konten verwalten | `sign:users.admin` | privileged |  |  | ✓ |  |  | ✓ |

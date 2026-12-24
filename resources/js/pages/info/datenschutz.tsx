@@ -1,4 +1,5 @@
-import Prose from '@/components/prose';
+import { Prose } from '@eduksx/ui';
+import OperatorDetails from '@/components/operator-details';
 import PlainLayout from '@/layouts/plain-layout';
 
 export default function Privacy({ title }: { title: string }) {
@@ -11,6 +12,7 @@ export default function Privacy({ title }: { title: string }) {
                     (IDG) des Kantons Zürich. Diese Seite beschreibt, was die
                     Software tut; die Angaben der Schule gehen vor.
                 </p>
+                <OperatorDetails fields={['name', 'privacy_contact']} />
                 <h2>Welche Daten</h2>
                 <ul>
                     <li>

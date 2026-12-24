@@ -1,4 +1,5 @@
-import Prose from '@/components/prose';
+import { Prose } from '@eduksx/ui';
+import OperatorDetails from '@/components/operator-details';
 import PlainLayout from '@/layouts/plain-layout';
 
 export default function Imprint({ title }: { title: string }) {
@@ -15,6 +16,9 @@ export default function Imprint({ title }: { title: string }) {
                     die Schule, die sie betreibt. Fragen zu Konto und Dokumenten
                     beantwortet deren Administration.
                 </p>
+                <OperatorDetails
+                    fields={['name', 'address', 'contact', 'privacy_contact']}
+                />
                 <h2>Software</h2>
                 <p>
                     Fehler und Wünsche zur Software nimmt das Projekt auf{' '}

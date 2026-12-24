@@ -1,4 +1,4 @@
-import Prose from '@/components/prose';
+import { Prose } from '@eduksx/ui';
 import PlainLayout from '@/layouts/plain-layout';
 
 export default function Legal({ title }: { title: string }) {
@@ -32,6 +32,19 @@ export default function Legal({ title }: { title: string }) {
                     laufenden Version ist in der Fusszeile verlinkt. Die
                     Lizenzen der verwendeten Bausteine stehen im Quellcode unter{' '}
                     <code>docs/LIZENZEN.md</code>.
+                </p>
+                <h2 id="daten">Daten</h2>
+                <p>
+                    EduKSX-Sign gibt keine Daten zur Weiternutzung frei.
+                    Dokumente, Unterschriften und Protokolle gehören den
+                    Beteiligten und der Schule. Auch über die API erhält sie
+                    nur, wer dazu berechtigt ist.
+                </p>
+                <h2>Nutzung</h2>
+                <p>
+                    EduKSX-Sign ist für dienstliche Dokumente der Schule
+                    bestimmt. Konten sind persönlich; Passwort, Codes und
+                    Passkeys gibt niemand weiter.
                 </p>
                 <h2>Haftung</h2>
                 <p>

@@ -15,11 +15,12 @@
 | Anbindung an EduKSX-Connectors (Signatur) | NF-01, SG4 | unveröffentlicht | In Arbeit |
 | Siegel, Abgleich (nur Test) | F-12, F-15 | unveröffentlicht | In Arbeit |
 | Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
+| Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |
 | Docker-Image, lokales Deployment, CI | – | unveröffentlicht | Im Test |
 
 ## Offen bzw. geplant
 
-Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8.
+Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. Jeder offene Punkt ist ein Issue, die Liste steht in [UEBERGABE](UEBERGABE.md).
 
 ## Technik
 
@@ -29,4 +30,4 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8.
   Dienst, Abschluss, läuft in der Warteschlange), `Maintenance` (Zeitplan).
 - `app/Signature`, `app/Seals`, `app/Sync` Treiber `connectors`, `fake`, `off`; `fake` ist in Produktion gesperrt.
 - `app/Modules` Anfragen anderer Module und Rückmeldungen. API unter `/api/v1`, beschrieben in `openapi/sign-v1.json`.
-- Prüfen: `composer ci:check` (85 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.
+- Prüfen: `composer ci:check` (89 Tests), dazu in der CI PostgreSQL 18 und Bau des Images.

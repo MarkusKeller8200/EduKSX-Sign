@@ -1,11 +1,23 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Alert, BrandWordmark, cn } from '@eduksx/ui';
+import {
+    Alert,
+    AppHeader,
+    AuthLayout,
+    cn,
+    useViewAlign,
+    useViewWidth,
+    viewAlignClass,
+    viewWidthClass,
+} from '@eduksx/ui';
 import type { ReactNode } from 'react';
+import HeaderTools from '@/components/header-tools';
+import InertiaLinks from '@/components/inertia-links';
 import SiteFooter from '@/components/site-footer';
 import { FOCUS_RING } from '@/lib/focus';
+import { PUBLIC_PAGES } from '@/lib/sitemap-pages';
 import type { SharedProps } from '@/types/shared';
 
-/** Schlanker Rahmen ohne Menü: Anmeldung (schmal) sowie Start, Hilfe und Rechtliches. */
+/** Rahmen ohne Menü: Anmeldung (`narrow`, Baustein `AuthLayout` ohne Kopfzeile) sowie Start, Hilfe und Rechtliches. */
 export default function PlainLayout({
     title,
     narrow = false,
@@ -16,67 +28,88 @@ export default function PlainLayout({
     children: ReactNode;
 }) {
     const { auth, flash } = usePage<SharedProps>().props;
-    const width = narrow ? 'max-w-md' : 'max-w-4xl';
+    const [view, setView] = useViewWidth();
+    const [align] = useViewAlign();
+    const width = viewWidthClass(view, 'info');
+    const status = flash.status ? (
+        <Alert variant="info" announce>
+            {flash.status}
+        </Alert>
+    ) : null;
+
+    if (narrow) {
+        return (
+            <div className="flex min-h-screen flex-col">
+                <Head title={title} />
+                <main id="inhalt" className="flex flex-1 flex-col">
+                    <AuthLayout
+                        title={title}
+                        brand="education"
+                        suffix="Sign"
+                        className="flex-1"
+                    >
+                        <div className="flex flex-col gap-4">
+                            {status}
+                            {children}
+                        </div>
+                    </AuthLayout>
+                </main>
+                <SiteFooter />
+            </div>
+        );
+    }
 
     return (
         <div className="flex min-h-screen flex-col">
             <Head title={title} />
-            <header className="border-b border-border">
-                <div
-                    className={cn(
-                        'mx-auto flex items-center justify-between gap-4 px-6 py-3',
-                        width,
-                    )}
-                >
+            <a
+                href="#inhalt"
+                className={cn(
+                    'sr-only bg-background text-sm focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-(--layer-dialog) focus:px-3 focus:py-2 focus:shadow-md',
+                    FOCUS_RING,
+                )}
+            >
+                Zum Inhalt springen
+            </a>
+            <InertiaLinks>
+                <AppHeader product="Sign" brand="education" homeUrl="/">
                     <Link
-                        href="/"
-                        className={FOCUS_RING}
-                        aria-label="EduKSX-Sign, Startseite"
+                        href={auth ? '/ablage' : '/anmelden'}
+                        className={cn(
+                            'text-sm font-medium whitespace-nowrap hover:underline',
+                            FOCUS_RING,
+                        )}
                     >
-                        <BrandWordmark brand="education" suffix="Sign" />
+                        {auth ? 'Meine Ablage' : 'Anmelden'}
                     </Link>
-                    {narrow ? null : (
-                        <nav
-                            aria-label="Hauptnavigation"
-                            className="flex gap-4 text-sm"
-                        >
-                            <Link
-                                href="/hilfe"
-                                className={cn('hover:underline', FOCUS_RING)}
-                            >
-                                Hilfe
-                            </Link>
-                            <Link
-                                href={auth ? '/ablage' : '/anmelden'}
-                                className={cn(
-                                    'font-medium hover:underline',
-                                    FOCUS_RING,
-                                )}
-                            >
-                                {auth ? 'Meine Ablage' : 'Anmelden'}
-                            </Link>
-                        </nav>
-                    )}
-                </div>
-            </header>
+                    <HeaderTools
+                        pages={PUBLIC_PAGES.map((p) => ({
+                            label: p.label,
+                            href: p.path,
+                        }))}
+                        view={view}
+                        onViewChange={setView}
+                    />
+                </AppHeader>
+            </InertiaLinks>
             <main
                 id="inhalt"
                 className={cn(
-                    'mx-auto flex w-full flex-1 flex-col gap-6 p-6',
+                    'flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6',
+                    viewAlignClass(align, false),
                     width,
                 )}
             >
                 <h1 className="text-2xl font-semibold tracking-tight">
                     {title}
                 </h1>
-                {flash.status ? (
-                    <Alert variant="info" announce>
-                        {flash.status}
-                    </Alert>
-                ) : null}
+                {status}
                 {children}
             </main>
-            <SiteFooter alignClassName="mx-auto" widthClassName="max-w-4xl" />
+            <SiteFooter
+                widthClassName={width}
+                alignClassName={viewAlignClass(align, false)}
+            />
         </div>
     );
 }

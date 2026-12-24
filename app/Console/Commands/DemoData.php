@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
 /** Erfundene Personen und Dokumente zum Ausprobieren; nur in local. */
 class DemoData extends Command
 {
-    protected $signature = 'sign:testdaten';
+    protected $signature = 'sign:testdaten {--neue-passwoerter : Bestehende Testkonten zurücksetzen (Startpasswort neu, zweiter Faktor weg)}';
 
     protected $description = 'Erfundene Konten und Dokumente anlegen (nur in der Umgebung local)';
 
@@ -34,8 +34,9 @@ class DemoData extends Command
         OrganizationContext::set($organization);
         $rows = [];
         foreach (self::PEOPLE as [$name, $email, $role]) {
-            if (User::query()->where('email', $email)->exists()) {
-                $rows[] = [$email, $role->label(), '(besteht schon)'];
+            $existing = User::query()->where('email', $email)->first();
+            if ($existing !== null) {
+                $rows[] = [$email, $role->label(), $this->option('neue-passwoerter') ? $accounts->resetAccess($existing) : '(besteht schon)'];
 
                 continue;
             }
@@ -43,7 +44,9 @@ class DemoData extends Command
             WorkFiles::run(function (WorkFiles $work) use ($user, $documents, $overlay): void {
                 $folder = Folder::query()->where('user_id', $user->id)->where('name', 'Verträge')->value('id');
                 $pdf = $overlay->protocol('Pensenvereinbarung (Beispiel)', [
-                    ['label' => 'Person', 'value' => 'erfunden'], ['label' => 'Pensum', 'value' => '80 %'], ['label' => 'Schuljahr', 'value' => '2026/27'], ['label' => 'Unterschrift', 'value' => '#sign#1#'],
+                    ['label' => 'Person', 'value' => 'erfunden'], ['label' => 'Pensum', 'value' => '80 %'], ['label' => 'Schuljahr', 'value' => '2026/27'],
+                    // Platz über dem Platzhalter, dort steht danach die Unterschrift
+                    ['label' => ' ', 'value' => ' '], ['label' => ' ', 'value' => ' '], ['label' => ' ', 'value' => ' '], ['label' => 'Unterschrift', 'value' => '#sign#1#'],
                 ], [['time' => 'Hinweis', 'text' => 'Beispieldokument ohne echte Angaben.']], []);
                 $documents->upload($user, $folder, $work->write('beispiel.pdf', $pdf), 'Pensenvereinbarung.pdf');
             });
