@@ -16,7 +16,7 @@ final class SealController extends ApiController
     public function store(Request $request, SealService $seals): JsonResponse
     {
         $data = $request->validate(['document_id' => ['required', 'uuid'], ...self::rules()]);
-        $result = $seals->seal($this->document($request, $data['document_id']), $this->user($request), SealLevel::from($data['seal_level'] ?? 'advanced'), Jurisdiction::from($data['jurisdiction'] ?? 'zertes'), (bool) ($data['is_visible'] ?? true));
+        $result = $seals->seal($this->document($request, $data['document_id']), $this->user($request), SealLevel::tryFrom($data['seal_level'] ?? ''), Jurisdiction::from($data['jurisdiction'] ?? 'zertes'), (bool) ($data['is_visible'] ?? true));
 
         return $this->withETag(Present::document($result), $result, 201)->withHeaders(['Location' => '/api/v1/me/documents/'.$result->id]);
     }

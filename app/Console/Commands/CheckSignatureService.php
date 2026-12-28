@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\Jurisdiction;
 use App\Enums\SignatureLevel;
 use App\Pdf\Overlay;
+use App\Seals\ConnectorsSeal;
 use App\Signature\ConnectorsSignatureService;
 use App\Signature\SignatureDocument;
 use App\Signature\SignatureException;
@@ -32,7 +33,7 @@ final class CheckSignatureService extends Command
         'invalid_request' => 'EduKSX-Connectors nimmt den Auftrag nicht an. Ist dort DEEPSIGN_WEBHOOK_SECRET gesetzt?',
     ];
 
-    public function handle(SignatureService $service, Overlay $overlay): int
+    public function handle(SignatureService $service, ConnectorsSeal $seal, Overlay $overlay): int
     {
         if (Drivers::signature() !== 'connectors') {
             $this->warn('Der Signaturdienst ist nicht angeschlossen (SIGN_SIGNATURE_DRIVER='.Drivers::signature().').');
@@ -55,11 +56,29 @@ final class CheckSignatureService extends Command
         $this->line(($state->canDelete ? 'ok    ' : 'Info  ').'Löschen nach der Abholung (DEEPSIGN_LOESCHEN=1), sonst löscht DeepSign nach 14 Tagen');
         $webhook = (string) config('sign.signature.webhook_secret') !== '' && $state->hasWebhookSecret;
         $this->line(($webhook ? 'ok    ' : 'Info  ').'Meldungen von DeepSign (DEEPSIGN_WEBHOOK_SECRET an beiden Orten), sonst Abfrage alle 15 Minuten');
+        $sealReady = Drivers::seal() !== 'connectors' || $this->sealReady($seal);
         if (config('sign.signature.dry_run')) {
             $this->warn('SIGN_SIGNATURE_DRY_RUN ist eingeschaltet: Prozesse werden nicht gesendet.');
         }
 
-        return $accepted && $state->signedIn && $state->canWrite ? self::SUCCESS : self::FAILURE;
+        return $accepted && $state->signedIn && $state->canWrite && $sealReady ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** Liest nur, welche Siegel das Konto benutzen darf; bringt keines an. */
+    private function sealReady(ConnectorsSeal $seal): bool
+    {
+        try {
+            $seal->sealId();
+        } catch (SignatureException $e) {
+            $this->line('FEHLT '.($e->errorCode === 'not_configured'
+                ? 'Siegel bei DeepSign: keines oder mehrere gefunden. Bei mehreren SIGN_SEAL_ID setzen'
+                : 'Siegel bei DeepSign: Abfrage misslungen ('.$e->errorCode.')'));
+
+            return false;
+        }
+        $this->line('ok    Siegel der Organisation bei DeepSign gefunden');
+
+        return true;
     }
 
     /** Probelauf erzwingen, unabhängig von der Einstellung. */

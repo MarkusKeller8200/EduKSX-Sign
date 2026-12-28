@@ -125,7 +125,7 @@ automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei 
 | Punkt | Umgesetzt | Fehlt | Issue | Status |
 | --- | --- | --- | --- | --- |
 | Signaturdienst (F-13, NF-01) | Anbindung an DeepSign über EduKSX-Connectors (Vertrag 2.0), geprüft gegen dessen API mit nachgebautem DeepSign; Testdienst ohne Rechtswirkung mit Code per E-Mail | Zugang und Vertrag, Probelauf mit dem echten Dienst samt Lage der Felder ([Anleitung](SIGNATURDIENST.md)), Code auf das Mobiltelefon (Sache des Anbieters) | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | In Arbeit |
-| Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
+| Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf`, Anbindung an DeepSign | Probelauf mit dem freigeschalteten Siegel bei DeepSign | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
 | Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | In Arbeit |
 | Dateien (NF-02) | verschlüsselt mit Prüfsumme; Objektspeicher mit S3-Schnittstelle und ClamAV angebunden und erprobt ([Betriebshandbuch](BETRIEB.md)) | Anbieter in der Schweiz mit Vertrag, ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
 | Grösse und Tempo (NF-05) | Grenze 100 MB; bei 100 MB steht die erste Seite nach 0,5 Sekunden (lokal gemessen) | – | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Im Test |

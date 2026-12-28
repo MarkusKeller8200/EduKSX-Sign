@@ -13,7 +13,8 @@
 | Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | unveröffentlicht | Im Test |
 | Prüfbericht | F-17 | unveröffentlicht | Im Test |
 | Anbindung an DeepSign über EduKSX-Connectors, Vertrag 2.0 ([Anleitung](SIGNATURDIENST.md)) | NF-01, SG4 | unveröffentlicht | Im Test |
-| Siegel, Abgleich (nur Test) | F-12, F-15 | unveröffentlicht | In Arbeit |
+| Siegel über DeepSign (gegen nachgestellten Dienst geprüft, Probelauf offen) | F-12 | unveröffentlicht | In Arbeit |
+| Abgleich (nur Test) | F-15 | unveröffentlicht | In Arbeit |
 | Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
 | Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |
 | Schulkonto über OIDC, Notfallkonten (nur mit nachgebautem Mandanten geprüft) | G-05 | unveröffentlicht | Im Test |

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\SealLevel;
 use App\Enums\SignatureLevel;
 use RuntimeException;
 
@@ -15,7 +16,7 @@ final class Drivers
 
     public static function seal(): string
     {
-        return self::driver('seal', ['off', 'fake']);
+        return self::driver('seal', ['off', 'fake', 'connectors']);
     }
 
     public static function sync(): string
@@ -29,6 +30,16 @@ final class Drivers
         return match (self::signature()) {
             'fake' => SignatureLevel::values(),
             'connectors' => array_values(array_intersect(SignatureLevel::values(), (array) config('sign.signature.levels'))),
+            default => [],
+        };
+    }
+
+    /** @return list<string> wählbare Stufen des Siegels; ein echtes Zertifikat hat genau eine */
+    public static function sealLevels(): array
+    {
+        return match (self::seal()) {
+            'fake' => SealLevel::values(),
+            'connectors' => [SealLevel::from((string) config('sign.seal.level'))->value],
             default => [],
         };
     }

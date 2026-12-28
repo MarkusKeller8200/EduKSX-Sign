@@ -74,7 +74,7 @@ final class ModuleController
         abort_if($file === null || is_array($file), 422);
 
         return WorkFiles::run(fn (WorkFiles $work): Response => FileResponse::bytes((string) file_get_contents($seals->sealForModule(
-            $organization, $module, $file->getPathname(), $file->getClientOriginalName(), SealLevel::from($data['seal_level'] ?? 'advanced'), Jurisdiction::from($data['jurisdiction'] ?? 'zertes'), (bool) ($data['is_visible'] ?? true), $work,
+            $organization, $module, $file->getPathname(), $file->getClientOriginalName(), SealLevel::tryFrom($data['seal_level'] ?? ''), Jurisdiction::from($data['jurisdiction'] ?? 'zertes'), (bool) ($data['is_visible'] ?? true), $work,
         )), 'Versiegelt.pdf', 'application/pdf'));
     }
 

@@ -30,7 +30,7 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 | DSFA bzw. Vorabkontrolle mit Fachperson, dazu [SICHERHEITSKONZEPT.md](SICHERHEITSKONZEPT.md), Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
 | Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
 | Signaturdienst: Zugang zu DeepSign beschaffen, Vertrag und Probelauf nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
-| Siegel: Profil und Zertifikat | EduKSX-Connectors, Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | Offen |
+| Siegel: angebunden, Probelauf mit dem freigeschalteten Siegel nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
 | Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | Offen |
 | Test mit EduKSX-Time und Staffing | wartet auf diese Module | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | Offen |
 | Rechteübersicht im Konto, fertige Version von `@eduksx/ui` | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | Offen |
@@ -94,6 +94,9 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 - Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): SG5 bis SG7 beschlossen; Fremdkomponenten bestätigt (#4); gemeinsame Skills
   aus EduKSX-Registry für 0.2.0; Anfrage an die Datenschutzstelle vorbereiten (#2).
+- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): DeepSign und das freigeschaltete Siegel mit dem bestehenden Vertrag testen
+  (#10, #11), nur mit erfundenen Dokumenten; Signaturstufen als unbestätigter Vorschlag in der Hilfe (#15); Schulkonto direkt im
+  Mandanten der Schule (#17); Speicher bei einem Schweizer Anbieter, zuerst drei vergleichen (#21).
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Kacheln): Ablage 90 Tage nach Sperrung, Nachweise 10 Jahre (SG10); Unterschrift
   freiwillig im Konto speichern (SG8); externe Personen später über EduKSX-Portal (SG9).
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit

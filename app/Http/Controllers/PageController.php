@@ -39,7 +39,7 @@ final class PageController
             'documents' => $query->limit(1000)->get()->map(Present::document(...)),
             'folderId' => $folderId, 'search' => $search,
             'usage' => ['used' => $documents->usedBytes($user), 'quota' => (int) config('sign.files.quota_bytes'), 'maxUpload' => (int) config('sign.files.max_bytes')],
-            'virusScan' => $scanner->active(), 'signatureAvailable' => Drivers::signature() !== 'off', 'sealAvailable' => Drivers::seal() !== 'off',
+            'virusScan' => $scanner->active(), 'signatureAvailable' => Drivers::signature() !== 'off', 'sealLevels' => Drivers::sealLevels(),
         ]);
     }
 
@@ -53,7 +53,7 @@ final class PageController
             'document' => Present::document($document), 'pageCount' => $document->currentVersion()->page_count,
             'annotations' => $document->annotations->map(Present::annotation(...))->values(),
             'folderName' => $document->folder?->name, 'process' => $process !== null ? ['id' => $process->id, 'number' => $process->number, 'status' => $process->status->value, 'status_label' => $process->status->label()] : null,
-            'signatureAvailable' => Drivers::signature() !== 'off', 'sealAvailable' => Drivers::seal() !== 'off',
+            'signatureAvailable' => Drivers::signature() !== 'off', 'sealLevels' => Drivers::sealLevels(),
         ]);
     }
 

@@ -28,7 +28,8 @@ Stand: 2026-12-24 · Vorschlag, keine Rechtsberatung · Rechtlich bestätigt: **
 
 ## Bis zur Bestätigung
 
-EduKSX-Sign schreibt keine Stufe vor. Wer sendet, wählt sie; die Hilfe sagt, dass nur die QES der Unterschrift von Hand gleichgestellt ist.
+EduKSX-Sign schreibt keine Stufe vor. Wer sendet, wählt sie. Die Hilfe zeigt diesen Vorschlag mit dem Hinweis, dass er rechtlich nicht
+bestätigt ist (Entscheid vom 28.12.2026). Ändert sich die Tabelle, die Hilfe (`resources/js/pages/info/hilfe.tsx`) nachführen.
 Im Testbetrieb hat keine Stufe eine Rechtswirkung.
 
 ## Zu klären

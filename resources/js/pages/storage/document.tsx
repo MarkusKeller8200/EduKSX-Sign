@@ -65,7 +65,7 @@ type Props = {
         status_label: string;
     } | null;
     signatureAvailable: boolean;
-    sealAvailable: boolean;
+    sealLevels: string[];
 };
 
 type Version = {
@@ -132,7 +132,7 @@ function Content({
     folderName,
     process,
     signatureAvailable,
-    sealAvailable,
+    sealLevels,
 }: Props) {
     const { auth } = usePage<SharedProps>().props;
     const can = auth?.can ?? {};
@@ -329,7 +329,7 @@ function Content({
                   },
               ]
             : []),
-        ...(can['seals.write'] && sealAvailable
+        ...(can['seals.write'] && sealLevels.length > 0
             ? [
                   {
                       id: 'seal',
@@ -647,6 +647,7 @@ function Content({
             {sealing ? (
                 <SealDialog
                     document={document}
+                    levels={sealLevels}
                     onClose={() => setSealing(false)}
                 />
             ) : null}
