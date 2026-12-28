@@ -881,7 +881,7 @@
     {
       "id": "php-apache",
       "group": "laufzeit",
-      "name": "PHP mit Apache (Docker-Image php:8.5-apache)",
+      "name": "PHP mit Apache (Docker-Image php:8.6-apache)",
       "use": "Laufzeit im Image",
       "license": "PHP-3.01 AND Apache-2.0",
       "vermarkten": "frei",

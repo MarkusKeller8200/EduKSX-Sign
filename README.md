@@ -31,7 +31,7 @@ Name, Port, Branch und Ordner stehen am Anfang des Skripts. Der Name des Contain
 
 ## Entwickeln
 
-PHP 8.5, Composer, Node 26, dazu LibreOffice, Ghostscript, qpdf und Poppler.
+PHP 8.6, Composer, Node 26, dazu LibreOffice, Ghostscript, qpdf und Poppler.
 
 ```bash
 composer setup                      # Abhängigkeiten, .env, Datenbank, Oberfläche

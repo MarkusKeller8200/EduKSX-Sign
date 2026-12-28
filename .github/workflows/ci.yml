@@ -63,10 +63,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # Tags für die Release-Prüfung
 
-      - name: PHP 8.5
+      - name: PHP 8.6
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: gd, zip
           tools: composer:v2
           coverage: none
@@ -136,10 +136,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: PHP 8.5
+      - name: PHP 8.6
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: gd, zip, pdo_pgsql
           tools: composer:v2
           coverage: none
