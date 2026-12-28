@@ -4,7 +4,6 @@ import {
     BrandWordmark,
     Breadcrumbs,
     cn,
-    EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -89,7 +88,7 @@ export default function AppShell({
                                     suffix="Sign"
                                 />
                             }
-                            mark={<EduksxIcon name="sign" size={28} />}
+                            module="sign"
                             homeHref="/ablage"
                         />
                     </InertiaLinks>
@@ -116,6 +115,8 @@ export default function AppShell({
                             <SideNavUser
                                 name={auth.user.name}
                                 detail={auth.user.role}
+                                email=""
+                                role={auth.user.role}
                                 items={[
                                     {
                                         id: 'konto',

@@ -34,6 +34,15 @@
       }
     },
     {
+      "id": "font-space-grotesk",
+      "group": "laufzeit",
+      "name": "Space Grotesk Variable (über @fontsource-variable/space-grotesk 5.3.1)",
+      "use": "Titelschrift der Stile Campus und Bühne, selbst ausgeliefert unter resources/css/fonts/",
+      "license": "OFL-1.1",
+      "vermarkten": "frei",
+      "url": "https://github.com/floriankarsten/space-grotesk"
+    },
+    {
       "id": "npm:@inertiajs/react",
       "group": "laufzeit",
       "name": "@inertiajs/react",
