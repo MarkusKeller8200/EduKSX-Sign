@@ -68,7 +68,12 @@ return [
 
     // Organisationssiegel: heute kein Profil in EduKSX-Connectors, darum nur «fake» (Test) oder «off»
     'seal' => [
+        // connectors: Siegel bei DeepSign, Adresse und Schlüssel wie unter «signature»
         'driver' => env('SIGN_SEAL_DRIVER', 'off'),
+        // Kennung des Siegels bei DeepSign; leer = das einzige des Kontos
+        'id' => (string) env('SIGN_SEAL_ID', ''),
+        // Stufe des Zertifikats: advanced oder qualified
+        'level' => (string) env('SIGN_SEAL_LEVEL', 'advanced'),
         // Versiegeln durch Module (Client Credentials) nur, wenn die Organisation es erlaubt
         'modules_allowed' => (bool) env('SIGN_SEAL_MODULES', false),
     ],

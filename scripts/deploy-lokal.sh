@@ -84,6 +84,8 @@ bauen() {
 starten() { # $1 = Image
     local dienst=(--env SIGN_SIGNATURE_DRIVER=fake)
     if [ -f "$DIENSTDATEI" ]; then dienst=(--env SIGN_SIGNATURE_DRIVER=connectors --env-file "$(anzeigepfad "$DIENSTDATEI")"); fi
+    # echtes Siegel nur, wenn die Datei es ausdrücklich einschaltet; --env ginge der Datei sonst vor
+    grep -qs '^SIGN_SEAL_DRIVER=' "$DIENSTDATEI" || dienst+=(--env SIGN_SEAL_DRIVER=fake)
     docker run --detach --name "$CONTAINER" --label "$KENNZEICHEN" --init --restart unless-stopped \
         --security-opt no-new-privileges:true \
         --publish "127.0.0.1:$PORT:80" --volume "$CONTAINER-daten:/var/www/html/storage" \
@@ -91,7 +93,7 @@ starten() { # $1 = Image
         --env SESSION_SECURE_COOKIE=false --env EDUKSX_AUTH_LOCAL=true \
         --env MAIL_MAILER=log --env MAIL_LOG_CHANNEL=stderr --env MAIL_FROM_ADDRESS=sign@schule.example \
         --add-host host.docker.internal:host-gateway "${dienst[@]}" \
-        --env SIGN_SEAL_DRIVER=fake --env SIGN_SYNC_DRIVER=fake \
+        --env SIGN_SYNC_DRIVER=fake \
         "$1" > /dev/null
 }
 

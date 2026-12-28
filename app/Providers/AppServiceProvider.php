@@ -13,6 +13,7 @@ use App\Documents\VirusScanner;
 use App\Enums\Role;
 use App\Mail\LoginNotice;
 use App\Models\User;
+use App\Seals\ConnectorsSeal;
 use App\Signature\ConnectorsSignatureService;
 use App\Signature\SignatureService;
 use App\Support\Erasures;
@@ -59,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(SignatureService::class, fn (): SignatureService => new ConnectorsSignatureService(
             (string) config('sign.signature.connector_url'), (string) config('sign.signature.connector_api_key'),
+            (bool) config('sign.signature.dry_run'), (int) config('sign.signature.timeout_seconds'),
+        ));
+        $this->app->bind(ConnectorsSeal::class, fn (): ConnectorsSeal => new ConnectorsSeal(
+            (string) config('sign.signature.connector_url'), (string) config('sign.signature.connector_api_key'), (string) config('sign.seal.id'),
             (bool) config('sign.signature.dry_run'), (int) config('sign.signature.timeout_seconds'),
         ));
 

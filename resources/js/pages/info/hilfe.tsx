@@ -146,8 +146,38 @@ export default function Help({ title }: { title: string }) {
                 <p>
                     Es gibt einfache, fortgeschrittene und qualifizierte
                     Unterschriften. Nur die qualifizierte ist der Unterschrift
-                    von Hand gleichgestellt. Welche Stufe ein Dokument braucht,
-                    legt die Schulleitung oder der Rechtsdienst fest.
+                    von Hand gleichgestellt.
+                </p>
+                <p>
+                    <strong>
+                        Diese Liste ist ein Vorschlag und rechtlich nicht
+                        bestätigt.
+                    </strong>{' '}
+                    Im Zweifel entscheidet die Schulleitung oder der
+                    Rechtsdienst.
+                </p>
+                <ul>
+                    <li>
+                        <strong>Qualifiziert:</strong> Lehrvertrag, Vertrag mit
+                        Konkurrenzverbot, Verzicht auf Entschädigung von
+                        Überstunden oder anderer Probezeit, Abtretung einer
+                        Forderung, Verfügung.
+                    </li>
+                    <li>
+                        <strong>Fortgeschritten:</strong> andere Arbeitsverträge
+                        nach Obligationenrecht, Pensenvereinbarung,
+                        Funktionsbeschrieb, Zusammenarbeitsvertrag, Auftrag,
+                        Offerte, Protokoll eines Mitarbeitergesprächs.
+                    </li>
+                    <li>
+                        <strong>Einfach:</strong> Monatsvisum der Arbeitszeit,
+                        Spesen, interne Genehmigung, Quittung für Schlüssel oder
+                        Geräte.
+                    </li>
+                </ul>
+                <p>
+                    Verlangt ein Reglement oder ein Vertrag die Schriftform,
+                    braucht es immer die qualifizierte Unterschrift.
                 </p>
                 <h3>Anmelden mit dem Schulkonto</h3>
                 <p>

@@ -37,7 +37,7 @@ type Props = {
     usage: { used: number; quota: number; maxUpload: number };
     virusScan: boolean;
     signatureAvailable: boolean;
-    sealAvailable: boolean;
+    sealLevels: string[];
 };
 
 type Open =
@@ -66,7 +66,7 @@ export default function Storage({
     usage,
     virusScan,
     signatureAvailable,
-    sealAvailable,
+    sealLevels,
 }: Props) {
     const { auth } = usePage<SharedProps>().props;
     const can = auth?.can ?? {};
@@ -152,7 +152,7 @@ export default function Storage({
                       },
                   ]
                 : []),
-            ...(can['seals.write'] && sealAvailable && convertible
+            ...(can['seals.write'] && sealLevels.length > 0 && convertible
                 ? [
                       {
                           id: 'seal',
@@ -461,7 +461,11 @@ export default function Storage({
                 />
             ) : null}
             {open?.kind === 'seal' ? (
-                <SealDialog document={open.document} onClose={close} />
+                <SealDialog
+                    document={open.document}
+                    levels={sealLevels}
+                    onClose={close}
+                />
             ) : null}
         </AppShell>
     );
@@ -645,14 +649,21 @@ function NameDialog({
     );
 }
 
+const SEAL_LEVELS: Record<string, string> = {
+    advanced: 'fortgeschritten',
+    qualified: 'qualifiziert (geregelt)',
+};
+
 export function SealDialog({
     document,
+    levels,
     onClose,
 }: {
     document: SignDocument;
+    levels: string[];
     onClose: () => void;
 }) {
-    const [level, setLevel] = useState('advanced');
+    const [level, setLevel] = useState(levels[0]);
     const [visible, setVisible] = useState(true);
     const { busy, run } = useAction();
 
@@ -696,10 +707,11 @@ export function SealDialog({
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
                     >
-                        <option value="advanced">fortgeschritten</option>
-                        <option value="qualified">
-                            qualifiziert (geregelt)
-                        </option>
+                        {levels.map((value) => (
+                            <option key={value} value={value}>
+                                {SEAL_LEVELS[value]}
+                            </option>
+                        ))}
                     </NativeSelect>
                 </Field>
                 <Checkbox
