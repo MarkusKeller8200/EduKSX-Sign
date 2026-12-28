@@ -2,6 +2,7 @@ import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
     Cloud,
     FileCheck,
+    Files,
     FolderOpen,
     Inbox,
     KeyRound,
@@ -107,20 +108,27 @@ export function navigation(
                 id: e.href,
                 href: e.href,
                 icon: <e.icon aria-hidden />,
-                label:
-                    e.href === '/eingang' && openRequests > 0
-                        ? `${e.label} (${openRequests})`
-                        : e.label,
+                label: e.label,
+                ...(e.href === '/eingang'
+                    ? { count: openRequests, countLabel: 'offen' }
+                    : {}),
             }));
     const admin = links(ADMIN);
 
     return [
-        { id: 'sign', label: 'Dokumente', items: links(MAIN) },
+        {
+            id: 'sign',
+            label: 'Dokumente',
+            short: 'Dokumente',
+            icon: <Files aria-hidden />,
+            items: links(MAIN),
+        },
         ...(admin.length > 0
             ? [
                   {
                       id: 'admin',
                       label: 'Administration',
+                      short: 'Admin',
                       icon: <Settings aria-hidden />,
                       items: admin,
                   },

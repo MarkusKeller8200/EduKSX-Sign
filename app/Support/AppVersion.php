@@ -26,19 +26,17 @@ final class AppVersion
             'helpHref' => '/hilfe',
             'privacyHref' => '/datenschutz',
             'legalHref' => '/rechtliches',
+            'imprintHref' => '/impressum',
+            'apiHref' => '/api/docs',
+            'developerHref' => '/entwickler',
+            'aiHref' => '/ki-hinweise',
+            // Kein Datensatz zur Weiternutzung (W10); Einzelheiten unter «Rechtliches»
+            'dataLicense' => 'Keine offenen Daten',
+            'pagesUrl' => config('sign.footer.pages') ?: null,
+            'sponsorUrl' => config('sign.footer.donate') ?: null,
             // AGPL-3.0 §13: Quellcode der laufenden Version
             'sourceUrl' => $repository.($known ? '/tree/'.$build : ''),
             'issuesUrl' => config('sign.footer.issues') ?: null,
-            'links' => array_values(array_filter([
-                ['label' => 'Impressum', 'href' => '/impressum'],
-                ['label' => 'API', 'href' => '/api/docs'],
-                ['label' => 'Entwicklung', 'href' => '/entwickler'],
-                ['label' => 'KI-Hinweise', 'href' => '/ki-hinweise'],
-                // Kein Datensatz zur Weiternutzung (W10); Einzelheiten unter «Rechtliches»
-                ['label' => 'Keine offenen Daten', 'href' => '/rechtliches#daten'],
-                ['label' => 'Projektseite', 'href' => (string) config('sign.footer.pages'), 'external' => true],
-                ['label' => 'Projekt unterstützen', 'href' => (string) config('sign.footer.donate'), 'external' => true],
-            ], fn (array $link): bool => $link['href'] !== '')),
         ];
     }
 }
