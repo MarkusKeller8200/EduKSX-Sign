@@ -92,6 +92,8 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 
 ## Entscheide
 
+- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): SG5 bis SG7 beschlossen; Fremdkomponenten bestätigt (#4); gemeinsame Skills
+  aus EduKSX-Registry für 0.2.0; Anfrage an die Datenschutzstelle vorbereiten (#2).
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Kacheln): Ablage 90 Tage nach Sperrung, Nachweise 10 Jahre (SG10); Unterschrift
   freiwillig im Konto speichern (SG8); externe Personen später über EduKSX-Portal (SG9).
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit

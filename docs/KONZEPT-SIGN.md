@@ -47,9 +47,9 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SG2 | Ergebnis | Suffix `_sign` im Ursprungsordner | BESCHLOSSEN 20.11.2026 | Erledigt 🟢 |
 | SG3 | Eigene Ablage? | ja, persönliche Arbeitsablage wie im Prototyp. Sie ist kein Archiv und keine Ablage der Organisation. Ändert die Modulkarte `sign` («keine eigene Dokumentablage»), in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Offen |
 | SG4 | Anbindung des Anbieters | nur über EduKSX-Connectors (`apis/deepsign`, Profil `deepsign-signature`), nie direkt | BESCHLOSSEN 18.12.2026 (Architektur #134) | Erledigt 🟢 |
-| SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Im Test |
-| SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Im Test |
-| SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | In Arbeit |
+| SG5 | Suffix beim Versiegeln | `_seal` | BESCHLOSSEN 28.12.2026 (Kachel) | Im Test |
+| SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | BESCHLOSSEN 28.12.2026 (Kachel) | Im Test |
+| SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | BESCHLOSSEN 28.12.2026 (Kachel) | In Arbeit |
 | SG8 | Gespeichertes Bild der Unterschrift | freiwillig: Die Person speichert ihre sichtbare Unterschrift verschlüsselt im Konto und kann sie jederzeit löschen. Rechtlich ohne Wirkung, nur bequem | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 | SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | später über EduKSX-Portal; 0.1.0 bleibt auf Personen mit Konto beschränkt. Identifikation für FES und QES dann klären | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 | SG10 | Fristen | Ablage 90 Tage nach der Sperrung des Kontos löschen, Nachweise 10 Jahre nach Abschluss | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
@@ -83,13 +83,13 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SGN-F-09 | Nachricht, Frist, Erinnerung; Senden prüft, dass jede unterschreibende Person ein Feld hat. | MUSS | Assistent Schritt 4 | Im Test |
 | SGN-F-10 | Prozessübersicht mit Status, Protokoll, Erinnern, Zurückziehen; Ablehnung mit Begründung. | MUSS | Signaturprozesse | Im Test |
 | SGN-F-11 | Ergebnis nach der letzten Unterschrift als `<Name>_sign.pdf` mit Signaturprotokoll im Ordner des Originals; Original und Ergebnis gesperrt. | MUSS (BESCHLOSSEN) | Abschluss | Im Test |
-| SGN-F-12 | Versiegeln mit dem Organisationssiegel (fortgeschritten/qualifiziert, Rechtsraum, sichtbar); Ergebnis `<Name>_seal.pdf`. | MUSS | Versiegeln (Suffix ZU PRÜFEN) | In Arbeit |
+| SGN-F-12 | Versiegeln mit dem Organisationssiegel (fortgeschritten/qualifiziert, Rechtsraum, sichtbar); Ergebnis `<Name>_seal.pdf`. | MUSS | Versiegeln (SG5) | In Arbeit |
 | SGN-F-13 | Eingang «Zu unterschreiben» für Anfragen aus Staffing, Time, Flow, Codex, Portal und Intranet mit Frist; Unterschrift direkt im Dokument, FES mit Code aufs Mobiltelefon. | MUSS | Zu unterschreiben | In Arbeit |
 | SGN-F-14 | Schnittstelle für Module: Prozess mit Dokument und Unterzeichnenden in einem Aufruf, Rückruf bei Abschluss, Siegel, Prüfung. | MUSS | Einbindung | Im Test |
 | SGN-F-15 | Abgleich mit der persönlichen Cloud-Ablage (OneDrive) inkl. Unterordner: Zielordner, Richtung, Intervall, Konfliktregel, Ordnerabgleich, Protokoll. | SOLL | Synchronisation | In Arbeit |
 | SGN-F-16 | Bearbeiten signierter Dokumente nur als Kopie ohne Signaturen. | MUSS | Entscheide | Im Test |
 | SGN-F-17 | Signaturen und Siegel eines beliebigen PDF prüfen (Prüfbericht). | SOLL | `/pruefen` | Im Test |
-| SGN-F-18 | Kopie erhaltener Unterschriften im Ordner «Unterzeichnet erhalten». | KANN | ZU PRÜFEN | Im Test |
+| SGN-F-18 | Kopie erhaltener Unterschriften im Ordner «Unterzeichnet erhalten». | KANN | Kachel 28.12.2026 (SG6) | Im Test |
 
 ### 5.2 Nicht fachlich
 
@@ -207,7 +207,6 @@ Gemeinsame Prüfpunkte aller Module:
 | Welche Dokumente der Schule brauchen welche Signaturstufe? ([#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15)): Vorschlag in [SIGNATURSTUFEN](SIGNATURSTUFEN.md) | ZU PRÜFEN | In Arbeit |
 | Komponenten für PDF-Anzeige (pdf.js), Word-Bearbeitung (eigener Code) und PDF/A-Umwandlung (LibreOffice, Ghostscript, qpdf), Lizenzen in `docs/third-party.json` | ZU PRÜFEN | Im Test |
 | Lage der Felder beim Anbieter: EduKSX-Connectors verlangt Punkte ab dem unteren Rand, so umgesetzt; am Testkonto zu bestätigen ([#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10)) | ZU PRÜFEN | Offen |
-| SG5 bis SG7 | EMPFOHLEN | Offen |
 
 ## 9. Quellen
 
@@ -227,6 +226,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-28: SG5, SG6 und SG7 per Kachel beschlossen.
 - 2026-12-24: SG8, SG9 und SG10 (Fristen) per Kachel entschieden und umgesetzt; Schulkonto, Notfallkonten, Sicherung, Betriebshandbuch,
   Sicherheitskonzept und Vorschlag zu den Signaturstufen ergänzt.
 - 2026-12-24: SGN-F-04 um Kästchen, sichtbare Unterschrift und Herunterladen mit Einträgen ergänzt (Auftrag im Chat, #23).
