@@ -102,8 +102,8 @@ wiederholen, danach monatlich.
 
 | Was | Frist | Einstellung | Status |
 | --- | --- | --- | --- |
-| Gesperrtes Konto mit Ablage | 90 Tage nach der Sperrung; 14 Tage vorher Nachricht an die Administration. Wartet, solange noch Prozesse laufen | `SIGN_DEPARTED_ACCOUNT_DAYS` | Im Test |
-| Nachweise abgeschlossener Prozesse und Siegel | 10 Jahre nach Abschluss | `SIGN_EVIDENCE_YEARS` | Im Test |
+| Gesperrtes Konto mit Ablage | 90 Tage nach der Sperrung; 14 Tage vorher Nachricht an die Administration. Wartet, solange noch Prozesse laufen | `SIGN_DEPARTED_ACCOUNT_DAYS` | Erledigt |
+| Nachweise abgeschlossener Prozesse und Siegel | 10 Jahre nach Abschluss | `SIGN_EVIDENCE_YEARS` | Erledigt |
 | Arbeitsfassung jedes Prozesses und Ergebnis für andere Module | 90 Tage nach Abschluss | `config/sign.php` | Im Test |
 | Protokoll des Abgleichs | 90 Tage | `config/sign.php` | Im Test |
 | Sicherungen | 30 Tage | `config/eduksx.php` | Im Test |
