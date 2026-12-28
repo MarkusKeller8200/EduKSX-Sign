@@ -1,40 +1,35 @@
 # Übergabe an einen neuen Chat – EduKSX-Sign
 
-Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell),
+Stand: **2026-12-28** – Version 0.1.0, erste Fassung des Moduls. [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell),
 [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzept in [KONZEPT-SIGN.md](KONZEPT-SIGN.md). Bei jeder Übergabe nachführen.
 
-## Start nächster Chat (Übergabe 2026-12-24)
+## Start nächster Chat (Übergabe 2026-12-28)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → KONZEPT-SIGN.md.
 
 **Stand Code und CI**
 
-- Das Modul liegt auf `main` (PR 3, 22, 24 und 25 vom 24.12.2026). Die übrigen Punkte aus dem Konzept kommen als eigener PR.
+- Das Modul liegt auf `main` (PR 3, 22, 24, 25 und 28 vom 24.12.2026, PR 29 vom 28.12.2026).
 - Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
-- Letztes Release: keines. `VERSION` bleibt unverändert bis zur Freigabe.
+- Letztes Release: 0.1.0. Nächste Version: Meilenstein «0.2.0 – Abnahme und Datenschutz», danach «0.3.0 – Anbindungen und Betrieb».
 - Prüfen: `composer ci:check` (123 Tests, parallel rund 7 Sekunden).
 
 **Offene Punkte**
 
-| Punkt | Wer | Issue | Status |
-| --- | --- | --- | --- |
-| Modul lokal testen (`scripts/deploy-lokal.cmd`) und abnehmen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#9](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/9) | Offen |
-| PDF-Editor testen, Meilenstein 0.1.0 | Projektverantwortliche:r | [#23](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/23) | Im Test |
-| Gespeicherte Unterschrift testen (SG8) | Projektverantwortliche:r | [#13](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/13) | Im Test |
-| Externe Personen: beschlossen, folgt mit EduKSX-Portal (SG9) | Projektverantwortliche:r | [#14](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/14) | Im Test |
-| Fristen und Löschen testen | Projektverantwortliche:r | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Im Test |
-| Grosse Dateien: gemessen, Ziel erreicht | Projektverantwortliche:r | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Im Test |
-| Schulkonto: App bei Entra registrieren, Probe nach [BETRIEB.md](BETRIEB.md) Abschnitt 4 | Projektverantwortliche:r | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
-| Betrieb: Anbieter für den Speicher in der Schweiz, ClamAV, WAL-Archivierung, Sicherung der Dateien und Schlüssel | Projektverantwortliche:r | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
-| Signaturstufen: Vorschlag [SIGNATURSTUFEN.md](SIGNATURSTUFEN.md) rechtlich bestätigen | Projektverantwortliche:r | [#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15) | In Arbeit |
-| DSFA bzw. Vorabkontrolle mit Fachperson, dazu [SICHERHEITSKONZEPT.md](SICHERHEITSKONZEPT.md), Meilenstein 0.1.0 | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | Offen |
-| Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | Offen |
-| Signaturdienst: Zugang zu DeepSign beschaffen, Vertrag und Probelauf nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | Offen |
-| Siegel: angebunden, Probelauf mit dem freigeschalteten Siegel nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
-| Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | Offen |
-| Test mit EduKSX-Time und Staffing | wartet auf diese Module | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | Offen |
-| Rechteübersicht im Konto, fertige Version von `@eduksx/ui` | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | Offen |
-| Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | – | Offen |
+| Punkt | Wer | Issue | Version | Status |
+| --- | --- | --- | --- | --- |
+| Modul lokal testen (`scripts/deploy-lokal.cmd`) und abnehmen | Projektverantwortliche:r | [#9](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/9) | 0.2.0 | Offen |
+| Schulkonto: App bei Entra registrieren, Probe nach [BETRIEB.md](BETRIEB.md) Abschnitt 4 | Projektverantwortliche:r | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | 0.3.0 | In Arbeit |
+| Betrieb: Speicher bei Infomaniak einrichten ([BETRIEB.md](BETRIEB.md) Abschnitt 2), ClamAV, WAL-Archivierung, Sicherung der Dateien und Schlüssel | Projektverantwortliche:r | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | 0.3.0 | In Arbeit |
+| Signaturstufen: Vorschlag [SIGNATURSTUFEN.md](SIGNATURSTUFEN.md) rechtlich bestätigen | Projektverantwortliche:r | [#15](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/15) | 0.3.0 | In Arbeit |
+| DSFA bzw. Vorabkontrolle mit Fachperson, dazu [SICHERHEITSKONZEPT.md](SICHERHEITSKONZEPT.md) | Projektverantwortliche:r | [#2](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/2) | 0.2.0 | Offen |
+| Fremdkomponenten bestätigen | Projektverantwortliche:r | [#4](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/4) | 0.3.0 | Offen |
+| Signaturdienst: Zugang zu DeepSign beschaffen, Vertrag und Probelauf nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#10](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/10) | 0.3.0 | Offen |
+| Siegel: angebunden, Probelauf mit dem freigeschalteten Siegel nach [SIGNATURDIENST.md](SIGNATURDIENST.md) | Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | 0.3.0 | In Arbeit |
+| Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | 0.3.0 | Offen |
+| Test mit EduKSX-Time und Staffing | wartet auf diese Module | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | 0.3.0 | Offen |
+| Rechteübersicht im Konto | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | 0.3.0 | Offen |
+| Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | – | – | Offen |
 
 **Hinweise für die Arbeit**
 
@@ -90,18 +85,10 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - Unabhängige Datenschutzprüfung mit neun Befunden, alle behoben: [DATENSCHUTZ-AUFLAGEN.md](DATENSCHUTZ-AUFLAGEN.md).
 - Das Schulkonto ist nur mit einem nachgebauten Mandanten geprüft, der Objektspeicher nur mit SeaweedFS.
 
-## Entscheide
+### Sitzung 2026-12-28 – Version 0.1.0
 
-- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): SG5 bis SG7 beschlossen; Fremdkomponenten bestätigt (#4); gemeinsame Skills
-  aus EduKSX-Registry für 0.2.0; Anfrage an die Datenschutzstelle vorbereiten (#2).
-- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): DeepSign und das freigeschaltete Siegel mit dem bestehenden Vertrag testen
-  (#10, #11), nur mit erfundenen Dokumenten; Signaturstufen als unbestätigter Vorschlag in der Hilfe (#15); Schulkonto direkt im
-  Mandanten der Schule (#17); Speicher bei einem Schweizer Anbieter, zuerst drei vergleichen (#21).
-- Entscheid 2026-12-24 (Projektverantwortliche:r, Kacheln): Ablage 90 Tage nach Sperrung, Nachweise 10 Jahre (SG10); Unterschrift
-  freiwillig im Konto speichern (SG8); externe Personen später über EduKSX-Portal (SG9).
-- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
-  Finger, Stift oder als Text. SG8 später am selben Tag entschieden.
-- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.
+- Issues #13, #14, #16, #19 und #23 auf Auftrag abgehakt und geschlossen. Geschlossene Issues gehören zu 0.1.0, #2 und #9 zu 0.2.0,
+  alle übrigen zu 0.3.0.
 
 ### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
 
@@ -110,3 +97,17 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - Kommt später eine Content-Security-Policy dazu, muss sie `img-src data:` erlauben (Modul-Symbole).
 - `[lokal] aktiv` steht auf «auto»: `docker/lokal.sh` (Blueprint #246) fehlt noch, «Konformität prüfen» weist darauf hin. Bis dahin gilt
   `scripts/deploy-lokal.sh`.
+
+## Entscheide
+
+- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): SG5 bis SG7 beschlossen; Fremdkomponenten bestätigt (#4); gemeinsame Skills
+  aus EduKSX-Registry für 0.2.0; Anfrage an die Datenschutzstelle vorbereiten (#2).
+- Entscheid 2026-12-28 (Projektverantwortliche:r, Kacheln): DeepSign und das freigeschaltete Siegel mit dem bestehenden Vertrag testen
+  (#10, #11), nur mit erfundenen Dokumenten; Signaturstufen als unbestätigter Vorschlag in der Hilfe (#15); Schulkonto direkt im
+  Mandanten der Schule (#17); Speicher bei Infomaniak, verglichen mit cloudscale und Exoscale (#21).
+- Entscheid 2026-12-28 (Projektverantwortliche:r, Chat): Version 0.1.0 veröffentlichen; offene Issues in die Folge-Releases verschieben.
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Kacheln): Ablage 90 Tage nach Sperrung, Nachweise 10 Jahre (SG10); Unterschrift
+  freiwillig im Konto speichern (SG8); externe Personen später über EduKSX-Portal (SG9).
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
+  Finger, Stift oder als Text. SG8 später am selben Tag entschieden.
+- Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.

@@ -26,6 +26,18 @@ muss die Daten in der Schweiz halten (Vertrag nötig, G-03). EduKSX-Sign verschl
 Inhalt noch Dateinamen. Der Zugang braucht nur Lesen, Schreiben, Auflisten und Löschen in diesem einen Bucket. Versionierung im Bucket
 einschalten und alte Fassungen nach 30 Tagen löschen lassen.
 
+**Anbieter:** Infomaniak, Entscheid vom 28.12.2026 ([#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21)). Angaben aus der
+[Doku](https://docs.infomaniak.cloud/s3aas/), Stand Dezember 2026, noch nicht erprobt.
+
+| Punkt | Angabe | Status |
+| --- | --- | --- |
+| Konto, Public-Cloud-Projekt und [Vertrag zur Datenverarbeitung](https://www.infomaniak.com/documents/privacy/DPA/Vereinbarung_zur_Datenverarbeitung_(DPA).pdf) | durch die Schule; Vertrag von der Fachperson prüfen lassen (#2) | Offen |
+| Adresse | `SIGN_S3_ENDPOINT=https://s3.gva1.infomaniak.cloud` oder `https://s3.gva2.infomaniak.cloud`, beide in Genf; `SIGN_S3_PATH_STYLE=true` | Offen |
+| Region und Schlüssel | `SIGN_S3_REGION` nach Angabe im Konto; Schlüssel nur in die Umgebung des Servers | Offen |
+| Alte Fassungen löschen | Die Doku nennt nur das Löschen aktueller Dateien. Mit einem Test-Bucket prüfen, ob `NoncurrentVersionExpiration` wirkt. Sonst löscht nur ein eigener Lauf alte Fassungen, und gelöschte Dateien blieben bis dahin erhalten | Offen |
+| Object Lock | nicht einschalten: Es verhindert das Löschen und lässt sich nicht mehr ausschalten | Offen |
+| Kopie im zweiten Rechenzentrum | möglich, kostet nochmals den Speicherpreis; Löschungen müssen auch dort ankommen | Offen |
+
 Ein Wechsel mit bestehenden Dateien: Anwendung anhalten, alle Dateien unter `v1/` mit gleichem Namen kopieren, umschalten, dann
 `php artisan sign:dateien-pruefen`.
 
@@ -102,8 +114,8 @@ wiederholen, danach monatlich.
 
 | Was | Frist | Einstellung | Status |
 | --- | --- | --- | --- |
-| Gesperrtes Konto mit Ablage | 90 Tage nach der Sperrung; 14 Tage vorher Nachricht an die Administration. Wartet, solange noch Prozesse laufen | `SIGN_DEPARTED_ACCOUNT_DAYS` | Im Test |
-| Nachweise abgeschlossener Prozesse und Siegel | 10 Jahre nach Abschluss | `SIGN_EVIDENCE_YEARS` | Im Test |
+| Gesperrtes Konto mit Ablage | 90 Tage nach der Sperrung; 14 Tage vorher Nachricht an die Administration. Wartet, solange noch Prozesse laufen | `SIGN_DEPARTED_ACCOUNT_DAYS` | Erledigt |
+| Nachweise abgeschlossener Prozesse und Siegel | 10 Jahre nach Abschluss | `SIGN_EVIDENCE_YEARS` | Erledigt |
 | Arbeitsfassung jedes Prozesses und Ergebnis für andere Module | 90 Tage nach Abschluss | `config/sign.php` | Im Test |
 | Protokoll des Abgleichs | 90 Tage | `config/sign.php` | Im Test |
 | Sicherungen | 30 Tage | `config/eduksx.php` | Im Test |

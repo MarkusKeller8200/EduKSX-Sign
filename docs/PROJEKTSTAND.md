@@ -1,26 +1,26 @@
 # EduKSX-Sign – Projektstand
 
-> Stand 2026-12-24: Erste Fassung des Moduls umgesetzt, bereit zum Testen mit erfundenen Daten. Echter Signaturdienst, Siegel und
-> OneDrive warten auf Vertrag bzw. Profile in EduKSX-Connectors.
+> Stand 2026-12-28: Version 0.1.0, erste Fassung des Moduls für Tests mit erfundenen Daten. Abnahme (#9) und DSFA (#2) folgen mit
+> 0.2.0. Echter Signaturdienst, Siegel und OneDrive warten auf Vertrag bzw. Profile in EduKSX-Connectors (0.3.0).
 
 ## Umgesetzt
 
 | Bereich | Konzept | Seit Version | Status |
 | --- | --- | --- | --- |
-| Ablage mit Ordnern, Versionen, Verschlüsselung | F-01 bis F-03, NF-02, NF-03 | unveröffentlicht | Im Test |
-| PDF ausfüllen und ergänzen (Text, Kästchen, Haken, Datum, sichtbare Unterschrift), Word bearbeiten, PDF/A | F-04 bis F-06, F-16 | unveröffentlicht | Im Test |
-| Signaturprozess, Eingang, Ergebnis mit Protokoll | F-07 bis F-11, F-13, F-18 | unveröffentlicht | Im Test |
-| Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | unveröffentlicht | Im Test |
-| Prüfbericht | F-17 | unveröffentlicht | Im Test |
-| Anbindung an DeepSign über EduKSX-Connectors, Vertrag 2.0 ([Anleitung](SIGNATURDIENST.md)) | NF-01, SG4 | unveröffentlicht | Im Test |
-| Siegel über DeepSign (gegen nachgestellten Dienst geprüft, Probelauf offen) | F-12 | unveröffentlicht | In Arbeit |
-| Abgleich (nur Test) | F-15 | unveröffentlicht | In Arbeit |
-| Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | unveröffentlicht | Im Test |
-| Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | unveröffentlicht | Im Test |
-| Schulkonto über OIDC, Notfallkonten (nur mit nachgebautem Mandanten geprüft) | G-05 | unveröffentlicht | Im Test |
-| Gespeicherte Unterschrift, Löschfristen | SG8, SG10, P-07, G-04 | unveröffentlicht | Im Test |
-| Sicherung mit Löschregister, Objektspeicher S3, [Betriebshandbuch](BETRIEB.md) | NF-02, G-14, G-15 | unveröffentlicht | Im Test |
-| Docker-Image, lokales Deployment, CI | – | unveröffentlicht | Im Test |
+| Ablage mit Ordnern, Versionen, Verschlüsselung | F-01 bis F-03, NF-02, NF-03 | 0.1.0 | Im Test |
+| PDF ausfüllen und ergänzen (Text, Kästchen, Haken, Datum, sichtbare Unterschrift), Word bearbeiten, PDF/A | F-04 bis F-06, F-16 | 0.1.0 | Im Test |
+| Signaturprozess, Eingang, Ergebnis mit Protokoll | F-07 bis F-11, F-13, F-18 | 0.1.0 | Im Test |
+| Schnittstelle für Module mit Rückmeldung | F-14, NF-06 | 0.1.0 | Im Test |
+| Prüfbericht | F-17 | 0.1.0 | Im Test |
+| Anbindung an DeepSign über EduKSX-Connectors, Vertrag 2.0 ([Anleitung](SIGNATURDIENST.md)) | NF-01, SG4 | 0.1.0 | Im Test |
+| Siegel mit Testdienst; Anbindung an DeepSign (gegen nachgestellten Dienst geprüft, Probelauf offen) | F-12 | 0.1.0, Anbindung unveröffentlicht | In Arbeit |
+| Abgleich (nur Test) | F-15 | 0.1.0 | In Arbeit |
+| Konten, zweiter Faktor, Passkey, Module, fremde Ablage | G-05, P-06 | 0.1.0 | Im Test |
+| Sitemap, Pflichtseiten, Angaben der Schule | KONZEPT-MODULVORLAGE §4.5, §4.7 | 0.1.0 | Im Test |
+| Schulkonto über OIDC, Notfallkonten (nur mit nachgebautem Mandanten geprüft) | G-05 | 0.1.0 | Im Test |
+| Gespeicherte Unterschrift, Löschfristen | SG8, SG10, P-07, G-04 | 0.1.0 | Erledigt |
+| Sicherung mit Löschregister, Objektspeicher S3, [Betriebshandbuch](BETRIEB.md) | NF-02, G-14, G-15 | 0.1.0 | Im Test |
+| Docker-Image, lokales Deployment, CI | – | 0.1.0 | Im Test |
 
 ## Offen bzw. geplant
 

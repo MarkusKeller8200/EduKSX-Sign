@@ -8,6 +8,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Neu
 
+- **Siegel der Schule:** lässt sich über DeepSign anbringen, ab Werk ausgeschaltet. `php artisan sign:signaturdienst` prüft auch das Siegel (#11).
+
+### Geändert
+
+- **Hilfe:** nennt je Dokument einen Vorschlag für die Signaturstufe, mit dem Hinweis, dass er rechtlich nicht bestätigt ist (#15).
+- **Für die Entwicklung:** gemeinsame Skills aus EduKSX-Registry, geprüfte Stände der Fremdkomponenten (#4).
+
+## [0.1.0] – 2026-12-28
+
+### Neu
+
 - **Meine Ablage:** Ordner, Hochladen, Versionen mit Prüfsumme, Anzeige von PDF, Word, Excel, Bild und Text.
 - **Bearbeiten:** PDF-Formulare ausfüllen, Text, Kommentar, Haken und Datum setzen; einfache Word-Dokumente ändern; Umwandlung in PDF/A.
 - **PDF ergänzen:** beschriftete Werkzeuge, Kästchen zum Ankreuzen, Unterschrift mit Finger, Stift, Maus oder als Text; «Herunterladen» liefert das PDF mit den Einträgen, das Original bleibt erhalten (#23).
