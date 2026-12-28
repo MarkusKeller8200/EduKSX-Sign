@@ -14,6 +14,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 - **Hilfe:** nennt je Dokument einen Vorschlag für die Signaturstufe, mit dem Hinweis, dass er rechtlich nicht bestätigt ist (#15).
 - **Für die Entwicklung:** gemeinsame Skills aus EduKSX-Registry, geprüfte Stände der Fremdkomponenten (#4).
+- **Technik:** PHP 8.6 in Bau und Betrieb, Vite+ 1.11 und die übrigen Bibliotheken der Oberfläche auf dem Stand vom 28.12.2026.
 
 ## [0.1.0] – 2026-12-28
 
