@@ -27,3 +27,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Sicherung:** tägliche verschlüsselte Sicherung der Datenbank und Löschregister, damit Gelöschtes nach dem Zurückspielen gelöscht bleibt; `php artisan sign:dateien-pruefen` findet fehlende Dateien (#21).
 - **Objektspeicher:** Dateien wahlweise in einem Speicher mit S3-Schnittstelle, weiterhin vor dem Ablegen verschlüsselt (#21).
 - **Unterlagen:** Betriebshandbuch, Sicherheitskonzept und Vorschlag zu den Signaturstufen (#15, #21).
+
+### Geändert
+
+- **EduKSX-UI 0.18.0:** Stile Klassisch, Campus, Bühne und Clay mit passenden Modul-Symbolen unter «Erscheinungsbild». Das Modul-Icon steht in Kopfzeile und Seitenleiste, offene Anfragen als Zahl im Menü, eingeklappt zeigt das Menü Symbol und Kurzwort. Die Ansicht «Mobil» entfällt, die Fusszeile nennt die Pflichtlinks in der gemeinsamen Reihenfolge. Titelschrift Space Grotesk selbst ausgeliefert, Bilder der Hilfe neu aufgenommen (#20).
+- **Blueprint 0.17.0:** Workflow für die Projektseite in zwei Schritten, Korrekturen an Meilensteinen und Konformitätsprüfung.

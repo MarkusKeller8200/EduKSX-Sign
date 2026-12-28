@@ -27,7 +27,7 @@ Siehe [KONZEPT-SIGN](KONZEPT-SIGN.md), «Stand der Umsetzung» und Abschnitt 8. 
 
 ## Technik
 
-- Laravel 13 mit `eduksx/core`, Inertia und React mit `@eduksx/ui`. SQLite oder PostgreSQL 18.
+- Laravel 13 mit `eduksx/core`, Inertia und React mit `@eduksx/ui` 0.18.0. Blueprint 0.17.0. SQLite oder PostgreSQL 18.
 - `app/Documents` Ablage, Versionen, verschlüsselte Dateien (`FileVault`), Virenprüfung. `app/Pdf` Umwandlung, Anmerkungen, Prüfbericht.
 - `app/Processes` Ablauf: `ProcessService` (Entwurf, Senden, Zurückziehen), `RequestService` (Eingang), `ProcessFinisher` (Auftrag an den
   Dienst, Abschluss, läuft in der Warteschlange), `Maintenance` (Zeitplan).

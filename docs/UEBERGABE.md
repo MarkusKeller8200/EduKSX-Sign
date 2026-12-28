@@ -97,3 +97,11 @@ Stand: **2026-12-24** – erste Fassung des Moduls, kein Release. [PROJEKTSTAND.
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
   Finger, Stift oder als Text. SG8 später am selben Tag entschieden.
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.
+
+### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
+
+- Blueprint von 0.17.0-beta.1 auf 0.17.0, `@eduksx/ui` von 0.14.0-beta.1 auf 0.18.0. Alle Punkte «Übernahme nötig» dazwischen geprüft.
+- Bei jedem Update von `@eduksx/ui` den Text von `colorSchemeInitScript()` nach `resources/views/partials/color-scheme.blade.php` übernehmen.
+- Kommt später eine Content-Security-Policy dazu, muss sie `img-src data:` erlauben (Modul-Symbole).
+- `[lokal] aktiv` steht auf «auto»: `docker/lokal.sh` (Blueprint #246) fehlt noch, «Konformität prüfen» weist darauf hin. Bis dahin gilt
+  `scripts/deploy-lokal.sh`.

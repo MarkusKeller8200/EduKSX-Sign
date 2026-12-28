@@ -72,7 +72,12 @@ export default function PlainLayout({
                 Zum Inhalt springen
             </a>
             <InertiaLinks>
-                <AppHeader product="Sign" brand="education" homeUrl="/">
+                <AppHeader
+                    product="Sign"
+                    brand="education"
+                    currentModule="sign"
+                    homeUrl="/"
+                >
                     <Link
                         href={auth ? '/ablage' : '/anmelden'}
                         className={cn(
