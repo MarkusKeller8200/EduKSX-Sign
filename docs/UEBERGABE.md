@@ -9,7 +9,7 @@ Stand: **2026-12-28** – Version 0.1.0, erste Fassung des Moduls. [PROJEKTSTAND
 
 **Stand Code und CI**
 
-- Das Modul liegt auf `main` (PR 3, 22, 24, 25 und 28 vom 24.12.2026).
+- Das Modul liegt auf `main` (PR 3, 22, 24, 25 und 28 vom 24.12.2026, PR 29 vom 28.12.2026).
 - Die Einstellungen auf GitHub sind angewendet: `main` ist geschützt (PR, Prüfungen `ci` und `postgres`, nur Squash oder Rebase).
 - Letztes Release: 0.1.0. Nächste Version: Meilenstein «0.2.0 – Abnahme und Datenschutz», danach «0.3.0 – Anbindungen und Betrieb».
 - Prüfen: `composer ci:check` (123 Tests, parallel rund 7 Sekunden).
@@ -28,7 +28,7 @@ Stand: **2026-12-28** – Version 0.1.0, erste Fassung des Moduls. [PROJEKTSTAND
 | Siegel: Profil und Zertifikat | EduKSX-Connectors, Projektverantwortliche:r | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | 0.3.0 | Offen |
 | Abgleich mit OneDrive: Profil | EduKSX-Connectors | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | 0.3.0 | Offen |
 | Test mit EduKSX-Time und Staffing | wartet auf diese Module | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | 0.3.0 | Offen |
-| Rechteübersicht im Konto, fertige Version von `@eduksx/ui` | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | 0.3.0 | Offen |
+| Rechteübersicht im Konto | wartet auf EduKSX-UI und EduKSX-Core | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | 0.3.0 | Offen |
 | Modulkarte `sign` nachführen (SG3: eigene Ablage) | EduKSX-Architektur | – | – | Offen |
 
 **Hinweise für die Arbeit**
@@ -90,6 +90,14 @@ Stand: **2026-12-28** – Version 0.1.0, erste Fassung des Moduls. [PROJEKTSTAND
 - Issues #13, #14, #16, #19 und #23 auf Auftrag abgehakt und geschlossen. Geschlossene Issues gehören zu 0.1.0, #2 und #9 zu 0.2.0,
   alle übrigen zu 0.3.0.
 
+### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
+
+- Blueprint von 0.17.0-beta.1 auf 0.17.0, `@eduksx/ui` von 0.14.0-beta.1 auf 0.18.0. Alle Punkte «Übernahme nötig» dazwischen geprüft.
+- Bei jedem Update von `@eduksx/ui` den Text von `colorSchemeInitScript()` nach `resources/views/partials/color-scheme.blade.php` übernehmen.
+- Kommt später eine Content-Security-Policy dazu, muss sie `img-src data:` erlauben (Modul-Symbole).
+- `[lokal] aktiv` steht auf «auto»: `docker/lokal.sh` (Blueprint #246) fehlt noch, «Konformität prüfen» weist darauf hin. Bis dahin gilt
+  `scripts/deploy-lokal.sh`.
+
 ## Entscheide
 
 - Entscheid 2026-12-28 (Projektverantwortliche:r, Chat): Version 0.1.0 veröffentlichen; offene Issues in die Folge-Releases verschieben.
@@ -98,11 +106,3 @@ Stand: **2026-12-28** – Version 0.1.0, erste Fassung des Moduls. [PROJEKTSTAND
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): PDF-Editor mit Text, Kästchen, Haken, Datum und Unterschrift; Unterschrift mit
   Finger, Stift oder als Text. SG8 später am selben Tag entschieden.
 - Entscheid 2026-12-24 (Projektverantwortliche:r, Chat): Umsetzung des Moduls freigegeben; der Container heisst `eduksx-signr`.
-
-### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
-
-- Blueprint von 0.17.0-beta.1 auf 0.17.0, `@eduksx/ui` von 0.14.0-beta.1 auf 0.18.0. Alle Punkte «Übernahme nötig» dazwischen geprüft.
-- Bei jedem Update von `@eduksx/ui` den Text von `colorSchemeInitScript()` nach `resources/views/partials/color-scheme.blade.php` übernehmen.
-- Kommt später eine Content-Security-Policy dazu, muss sie `img-src data:` erlauben (Modul-Symbole).
-- `[lokal] aktiv` steht auf «auto»: `docker/lokal.sh` (Blueprint #246) fehlt noch, «Konformität prüfen» weist darauf hin. Bis dahin gilt
-  `scripts/deploy-lokal.sh`.
