@@ -50,9 +50,9 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SG5 | Suffix beim Versiegeln | `_seal` | EMPFOHLEN | Im Test |
 | SG6 | Unterschriften aus Anfragen anderer Module | Kopie im Ordner «Unterzeichnet erhalten» | EMPFOHLEN | Im Test |
 | SG7 | Abgleich mit OneDrive | über EduKSX-Connectors, Rechte je Person und nur auf den gewählten Zielordner | EMPFOHLEN | In Arbeit |
-| SG8 | Gespeichertes Bild der Unterschrift | freiwillig: Die Person speichert ihre sichtbare Unterschrift verschlüsselt im Konto und kann sie jederzeit löschen. Rechtlich ohne Wirkung, nur bequem | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
-| SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | später über EduKSX-Portal; 0.1.0 bleibt auf Personen mit Konto beschränkt. Identifikation für FES und QES dann klären | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
-| SG10 | Fristen | Ablage 90 Tage nach der Sperrung des Kontos löschen, Nachweise 10 Jahre nach Abschluss | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| SG8 | Gespeichertes Bild der Unterschrift | freiwillig: Die Person speichert ihre sichtbare Unterschrift verschlüsselt im Konto und kann sie jederzeit löschen. Rechtlich ohne Wirkung, nur bequem | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt |
+| SG9 | Externe Unterzeichnende (Eltern, Behörden ohne Konto) | später über EduKSX-Portal; 0.1.0 bleibt auf Personen mit Konto beschränkt. Identifikation für FES und QES dann klären | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt |
+| SG10 | Fristen | Ablage 90 Tage nach der Sperrung des Kontos löschen, Nachweise 10 Jahre nach Abschluss | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt |
 
 ## 4. Abgleich mit EduKSX-Architektur
 
@@ -99,7 +99,7 @@ Zustand eines Dokuments: `bearbeitbar` → `in_signatur` → `signiert` (gesperr
 | SGN-NF-02 | Dateien verschlüsselt im Objektspeicher in der Schweiz; Prüfsumme je Version; Virenprüfung beim Hochladen. | MUSS | In Arbeit |
 | SGN-NF-03 | Persönliche Ablage nur für die besitzende Person sichtbar (auch nicht für Administration ohne Protokoll und Begründung). | MUSS | Im Test |
 | SGN-NF-04 | Rendering von PDF/Word/Excel serverseitig oder mit geprüfter Komponente (Fremdkomponente nur mit Issue, Lizenz geprüft). | MUSS | Im Test |
-| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | Im Test |
+| SGN-NF-05 | Uploads bis 100 MB, Vorschau der ersten Seite < 2 s. | SOLL | Erledigt |
 | SGN-NF-06 | Rückrufe an Module signiert (HMAC) und mit Wiederholung. | MUSS | Im Test |
 
 ## 6. Umsetzung
@@ -128,10 +128,10 @@ automatisch geprüft, Abnahme durch Projektverantwortliche:r steht aus. Was bei 
 | Siegel (F-12) | Ablauf, Rechte, sichtbares Siegel, `_seal.pdf` mit Testsiegel | Profil in EduKSX-Connectors, Organisationszertifikat | [#11](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/11) | In Arbeit |
 | Abgleich (F-15, SG7, P-08) | Richtung, Intervall, Konflikte, Protokoll mit einer Test-Cloud | Profil für OneDrive in EduKSX-Connectors, Rechte je Person | [#12](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/12) | In Arbeit |
 | Dateien (NF-02) | verschlüsselt mit Prüfsumme; Objektspeicher mit S3-Schnittstelle und ClamAV angebunden und erprobt ([Betriebshandbuch](BETRIEB.md)) | Anbieter in der Schweiz mit Vertrag, ClamAV im Betrieb | [#21](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/21) | In Arbeit |
-| Grösse und Tempo (NF-05) | Grenze 100 MB; bei 100 MB steht die erste Seite nach 0,5 Sekunden (lokal gemessen) | – | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Im Test |
+| Grösse und Tempo (NF-05) | Grenze 100 MB; bei 100 MB steht die erste Seite nach 0,5 Sekunden (lokal gemessen) | – | [#19](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/19) | Erledigt |
 | Rückmeldung an Module (P-09, G-11) | idempotent, signiert, mit Wiederholung | Test mit EduKSX-Time und Staffing | [#18](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/18) | In Arbeit |
 | Anmeldung (G-05) | Passwort mit zweitem Faktor, Passkey, Schulkonto über OIDC (ab Werk aus), Notfallkonten; geprüft mit nachgebautem Mandanten | App-Registrierung beim Mandanten der Schule, Probe damit | [#17](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/17) | In Arbeit |
-| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Einsicht mit Begründung; automatisches Löschen nach SG10 mit Hinweis 14 Tage vorher | – | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Im Test |
+| Austritt (P-07, G-04) | Konto sperren, Ablage exportieren, Einsicht mit Begründung; automatisches Löschen nach SG10 mit Hinweis 14 Tage vorher | – | [#16](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/16) | Erledigt |
 | Oberfläche nach EduKSX-UI und KONZEPT-MODULVORLAGE §4.5 bis §4.7 | Rahmen, Kopfzeile mit Suche, Ansicht, Farbschema und Kontrast, Fusszeile, Sitemap aus den Menüdaten, Pflichtseiten W1 bis W13, Angaben der Schule aus der Administration, Hilfe mit Bildern | Rechteübersicht im Konto (RO29): Baustein und Daten sind in EduKSX-UI und EduKSX-Core noch nicht veröffentlicht | [#20](https://github.com/MarkusKeller8200/EduKSX-Sign/issues/20) | In Arbeit |
 | Datenlizenz (W10) | keine Daten zur Weiternutzung, sichtbar in Fusszeile und «Rechtliches» | – | – | Im Test |
 
@@ -172,7 +172,7 @@ Dokumente können besonders schützenswerte Angaben enthalten: Folgenabschätzun
 | SGN-P-04 | Signierte Ergebnisse mit unabhängigem Validator geprüft (gültig, unverändert, Zeitstempel). | Tests | Offen |
 | SGN-P-05 | Sperre signierter/versiegelter Dokumente nicht umgehbar (API, Abgleich aus der Cloud erzeugt Konflikt statt Überschreiben). | Sicherheit | Im Test |
 | SGN-P-06 | Zugriff auf persönliche Ablage durch Dritte ausgeschlossen bzw. nur protokolliert mit Begründung (z. B. Austritt). | Datenschutz | Im Test |
-| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | Im Test |
+| SGN-P-07 | Vorgehen bei Austritt festgelegt (Ablage übergeben, exportieren, löschen nach Frist). | Datenschutz | Erledigt |
 | SGN-P-08 | Cloud-Abgleich: Rechte pro Person, keine organisationsweiten Schreibrechte; Konflikte und Löschungen getestet. | Sicherheit | In Arbeit |
 | SGN-P-09 | Modul-Anfragen idempotent, Rückruf signiert; Ende-zu-Ende-Test mit EduKSX-Time (Monatsvisum) und Staffing (Pensenvereinbarung). | Schnittstellen | In Arbeit |
 | SGN-P-10 | Fremdkomponenten (Rendering, Konverter) im Verzeichnis `third-party.json` mit Lizenz und Pflege eingetragen. | Betrieb | Im Test |
