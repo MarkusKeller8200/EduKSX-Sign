@@ -15,6 +15,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Hilfe:** nennt je Dokument einen Vorschlag für die Signaturstufe, mit dem Hinweis, dass er rechtlich nicht bestätigt ist (#15).
 - **Für die Entwicklung:** gemeinsame Skills aus EduKSX-Registry, geprüfte Stände der Fremdkomponenten (#4).
 
+### Behoben
+
+- **Sicherheit:** PHP-Pakete mit gemeldeten Lücken aktualisiert.
+
 ## [0.1.0] – 2026-12-28
 
 ### Neu
